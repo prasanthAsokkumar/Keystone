@@ -546,5 +546,25 @@ extension SelfTest {
         model.context.delete(visitorEntry)
         model.save()
         model.notice = nil
+
+        // S-035 Medicines
+        let patient = Member(name: "Selftest Patient")
+        model.context.insert(patient)
+        model.save()
+        model.newMedicine(for: patient)
+        model.medicineForm?.name = "Selftest tablets"
+        model.medicineForm?.morning = true
+        model.medicineForm?.evening = true
+        model.medicineForm?.stockText = "20"
+        model.medicineForm?.countedOn = Day.today.date()
+        model.medicineForm?.packText = "30"
+        let tablets = model.saveMedicineForm()
+        check("S-035 runs out on the counted day plus stock over the daily dose", tablets?.supply.runsOutOn == Day.today.adding(days: 9))
+        if let tablets { model.refill(tablets) }
+        check("S-035 Refilled adds one pack, counted today", tablets?.stock == 50 && tablets?.countedOn == .today)
+        model.undoManager?.removeAllActions()
+        model.delete(patient)
+        check("S-034 deleting a member deletes their medicines", !model.fetch(Medicine.self).contains { $0.name == "Selftest tablets" })
+        model.notice = nil
     }
 }

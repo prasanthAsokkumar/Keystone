@@ -414,7 +414,7 @@ Depends: S-034
 Acceptance:
 - [unit] Runs out on = counted day + stock ÷ daily dose; "as needed" has no date.
 - [snap] `form-medicine` matches 43.
-Status: todo
+Status: done (alerts on the Overview and as reminders come with M3; the form shows in the inspector, checked by the self-test)
 
 ### S-036 Add a job and record sick days
 As the user, I add a job with whom to tell and by when, then use "Ill today" / "Accident" and "Back at work".

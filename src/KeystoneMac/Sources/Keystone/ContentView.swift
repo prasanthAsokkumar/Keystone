@@ -76,6 +76,8 @@ struct ContentView: View {
             GoalForm()
         } else if model.memberForm != nil {
             MemberForm()
+        } else if model.medicineForm != nil {
+            MedicineForm()
         } else {
             EntryForm()
         }

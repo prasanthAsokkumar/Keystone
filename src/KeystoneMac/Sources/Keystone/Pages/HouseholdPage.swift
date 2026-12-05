@@ -17,7 +17,8 @@ struct HouseholdPage: View {
                     VStack(alignment: .leading, spacing: Space.lg) {
                         ProfileCard(member: member)
                         HealthCard(member: member)
-                        GuideNote("Kept only on this Mac. A guide, not medical advice.")
+                        MedicinesCard(member: member)
+                        GuideNote("Kept only on this Mac. Medicine amounts are what you enter; follow your doctor and the package leaflet. A guide, not medical advice.")
                     }
                     .gridProbe("member", area: "household")
                     .frame(maxWidth: Layout.contentMaxWidth, alignment: .leading)
@@ -127,6 +128,100 @@ private struct HealthCard: View {
                     }
                 }
             }
+        }
+    }
+}
+
+/// The member's medicines: dose and times, what it's for, how long the supply lasts, and one-click refill (S-035).
+private struct MedicinesCard: View {
+    @Environment(AppModel.self) private var model
+    @Query private var all: [Medicine]
+    let member: Member
+
+    var body: some View {
+        let today = Day.today
+        let medicines = all.filter { $0.member === member }.sorted { ($0.hasStopped(today: today) ? 1 : 0, $0.name) < ($1.hasStopped(today: today) ? 1 : 0, $1.name) }
+        DashboardCard("Medicines") {
+            Button("Add Medicine", systemImage: "plus") { model.newMedicine(for: member) }
+                .help("Add a medicine for \(member.name)")
+        } content: {
+            if medicines.isEmpty {
+                Text("Add what \(member.name) takes regularly. With the number on hand, Keystone knows when it runs out.")
+                    .foregroundStyle(.secondary)
+            } else {
+                VStack(spacing: 0) {
+                    ForEach(Array(medicines.enumerated()), id: \.element.id) { index, medicine in
+                        if index > 0 { Divider() }
+                        MedicineRow(medicine: medicine, today: today)
+                    }
+                }
+            }
+        }
+    }
+}
+
+private struct MedicineRow: View {
+    @Environment(AppModel.self) private var model
+    let medicine: Medicine
+    let today: Day
+
+    var body: some View {
+        let supply = medicine.supply
+        let runsOut = supply.runsOutOn
+        let soon = runsOut.map { $0 <= today.adding(days: MedicineSupply.alertDays) } ?? false
+        let stopped = medicine.hasStopped(today: today)
+        HStack(alignment: .firstTextBaseline, spacing: Space.md) {
+            Image(systemName: "pills")
+                .foregroundStyle(.secondary)
+                .frame(width: Layout.rowIconWidth)
+            VStack(alignment: .leading, spacing: Space.xs) {
+                Text([medicine.name, medicine.strength].filter { !$0.isEmpty }.joined(separator: " ")).font(.body.weight(.medium))
+                Text([medicine.doseText, medicine.timesText, medicine.reason].filter { !$0.isEmpty }.joined(separator: " · "))
+                    .font(.callout).foregroundStyle(.secondary)
+                if stopped, let end = medicine.endsOn {
+                    Text("Stopped \(Formats.date(end))").font(.callout).foregroundStyle(.secondary)
+                } else if let runsOut, let left = supply.stock(on: today) {
+                    Label("Enough until \(Formats.date(runsOut)) · \(AppModel.units(left)) left", systemImage: "exclamationmark.triangle")
+                        .labelStyle(WarningLabelStyle(warns: soon))
+                        .font(.callout)
+                        .foregroundStyle(soon ? Tone.warning : .secondary)
+                }
+                if let until = medicine.prescriptionUntil, !stopped {
+                    Text("Prescription valid until \(Formats.date(until))")
+                        .font(.callout)
+                        .foregroundStyle(until <= today.adding(days: 14) ? Tone.warning : .secondary)
+                }
+            }
+            Spacer()
+            if medicine.packSize != nil && !medicine.asNeeded && !stopped {
+                Button("Refilled", systemImage: "arrow.triangle.2.circlepath") { model.refill(medicine) }
+                    .controlSize(.small)
+                    .help("Add one pack of \(AppModel.units(medicine.packSize ?? 0)), counted today")
+            }
+        }
+        .padding(.vertical, Space.sm)
+        .opacity(stopped ? 0.6 : 1)
+        .contentShape(.rect)
+        .hoverFill()
+        .onTapGesture(count: 2) { model.edit(medicine) }
+        .contextMenu {
+            Button("Edit") { model.edit(medicine) }
+            if medicine.packSize != nil { Button("Refilled") { model.refill(medicine) } }
+            Divider()
+            Button("Delete", role: .destructive) { model.delete(medicine) }
+        }
+        .accessibilityElement(children: .combine)
+        .accessibilityAction(named: "Edit") { model.edit(medicine) }
+    }
+}
+
+/// The warning icon shows only when it runs out soon.
+private struct WarningLabelStyle: LabelStyle {
+    let warns: Bool
+    func makeBody(configuration: Configuration) -> some View {
+        HStack(spacing: Space.xs) {
+            if warns { configuration.icon }
+            configuration.title
         }
     }
 }

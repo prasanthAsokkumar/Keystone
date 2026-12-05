@@ -77,8 +77,41 @@ enum SeedData {
         insertAssets(into: model, today: today, members: [lukas, anna, sofia])
         insertPensions(into: model, today: today, members: [lukas, anna, sofia])
         insertGoals(into: model, today: today, savings: savings)
+        insertMedicines(into: model, today: today, members: [lukas, anna, sofia])
         // Entries start 14 months back, too short for last year's rate: the Meiers entered one by hand.
         model.settings.taxRate = 14
+        model.save()
+    }
+
+    /// Anna's hay fever tablets run out next week; Lukas takes a thyroid tablet every morning.
+    static func insertMedicines(into model: AppModel, today: Day, members: [Member]) {
+        let (lukas, anna) = (members[0], members[1])
+        let antihistamine = Medicine(name: "Antihistamine")
+        antihistamine.strength = "10 mg"
+        antihistamine.member = anna
+        antihistamine.unit = "tablet"
+        antihistamine.morning = true
+        antihistamine.reason = "Hay fever"
+        antihistamine.stock = 12
+        antihistamine.countedOn = today.adding(days: -3)
+        antihistamine.packSize = 30
+        let thyroid = Medicine(name: "Levothyroxine")
+        thyroid.strength = "50 µg"
+        thyroid.member = lukas
+        thyroid.unit = "tablet"
+        thyroid.morning = true
+        thyroid.reason = "Thyroid"
+        thyroid.stock = 70
+        thyroid.countedOn = today.adding(days: -20)
+        thyroid.packSize = 100
+        thyroid.prescriptionUntil = today.adding(months: 2)
+        let ibuprofen = Medicine(name: "Ibuprofen")
+        ibuprofen.strength = "400 mg"
+        ibuprofen.member = anna
+        ibuprofen.unit = "tablet"
+        ibuprofen.asNeeded = true
+        ibuprofen.reason = "Headache"
+        [antihistamine, thyroid, ibuprofen].forEach(model.context.insert)
         model.save()
     }
 

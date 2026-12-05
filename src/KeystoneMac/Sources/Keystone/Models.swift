@@ -16,6 +16,8 @@ final class Member {
     var conditions: String = ""
     var familyDoctor: String = ""
     var emergencyContact: String = ""
+    /// Medicines go with the member (S-035).
+    @Relationship(deleteRule: .cascade, inverse: \Medicine.member) var medicines: [Medicine] = []
     var createdAt: Date = Date.now
     var uuid: UUID = UUID()
 
@@ -516,4 +518,48 @@ final class SavingsGoal {
         self.name = name
         self.target = target
     }
+}
+
+/// A medicine someone takes: dose and times, supply counted on a day, and the prescription (S-035).
+@Model
+final class Medicine {
+    /// "Ibuprofen", "Euthyrox".
+    var name: String = ""
+    /// "400 mg", "50 µg".
+    var strength: String = ""
+    var member: Member?
+    /// Units each time, like 1 or 0.5 tablets.
+    var dose: Decimal = 1
+    /// "tablet", "capsule", "drops", "puff".
+    var unit: String = ""
+    var morning: Bool = false
+    var noon: Bool = false
+    var evening: Bool = false
+    var night: Bool = false
+    var asNeeded: Bool = false
+    /// What it's for, like "Thyroid".
+    var reason: String = ""
+    var prescribedBy: String = ""
+    var startedOn: Day?
+    /// The last day of a course such as antibiotics; nil while taken for good.
+    var endsOn: Day?
+    var stock: Decimal?
+    var countedOn: Day?
+    /// Units in one pack, added by "Refilled".
+    var packSize: Decimal?
+    /// A repeat prescription (Dauerrezept) is valid until this day.
+    var prescriptionUntil: Day?
+    var notes: String = ""
+    var createdAt: Date = Date.now
+
+    init(name: String) {
+        self.name = name
+    }
+
+    var supply: MedicineSupply {
+        MedicineSupply(dose: dose, morning: morning, noon: noon, evening: evening, night: night, asNeeded: asNeeded,
+                       stock: stock, countedOn: countedOn)
+    }
+
+    func hasStopped(today: Day) -> Bool { endsOn.map { $0 < today } ?? false }
 }
