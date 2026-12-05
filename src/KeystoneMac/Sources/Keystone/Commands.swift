@@ -23,6 +23,7 @@ struct KeystoneCommands: Commands {
                 Button("Document…") { model.newDocument() }
                 Button("Insurance…") { model.newPolicy() }
                 Button("Contract…") { model.newContract() }
+                Button("Important Date…") { model.newDate() }
             }
             Button("Add Documents…") { model.pickingDocuments = true }
                 .keyboardShortcut("o")

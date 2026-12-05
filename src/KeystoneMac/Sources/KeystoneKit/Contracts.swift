@@ -52,3 +52,44 @@ public enum Deadlines {
         today.adding(months: noticeMonths)
     }
 }
+
+/// Dates to act on in time: passport, ID, driving licence, MFK, tyres, vignette (S-021). Stored by raw value.
+public enum ImportantDateKind: String, Codable, CaseIterable, Sendable {
+    case passport, idCard, drivingLicence, mfk, tyres, vignette, other
+
+    /// How many days ahead to be reminded: a new passport takes weeks.
+    public var defaultLeadDays: Int {
+        switch self {
+        case .passport: 90
+        case .idCard, .drivingLicence, .mfk: 60
+        case .vignette: 30
+        case .tyres, .other: 14
+        }
+    }
+
+    /// Tyres change twice a year and the vignette every year; documents get a new date when renewed.
+    public var defaultRepeatMonths: Int {
+        switch self {
+        case .tyres: 6
+        case .vignette: 12
+        case .passport, .idCard, .drivingLicence, .mfk, .other: 0
+        }
+    }
+}
+
+public enum ImportantDates {
+    /// The date's next time: a repeating date that has passed moves on by its repeat; others stay.
+    public static func next(_ date: Day, repeatMonths: Int, today: Day) -> Day {
+        guard repeatMonths > 0 else { return date }
+        var next = date
+        var step = 1
+        while next < today {
+            next = date.adding(months: repeatMonths * step)
+            step += 1
+        }
+        return next
+    }
+
+    /// The day to be reminded: the lead time before the next time.
+    public static func remindOn(_ date: Day, leadDays: Int) -> Day { date.adding(days: -leadDays) }
+}

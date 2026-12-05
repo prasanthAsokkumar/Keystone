@@ -33,3 +33,23 @@ struct ContractTests {
         #expect(ContractKind.mobile.category == "Subscriptions")
     }
 }
+
+@Suite("Important dates")
+struct ImportantDateTests {
+    @Test func aRepeatingDateMovesOnAfterItPasses() {
+        // Winter tyres on 15 October, every 6 months: after that it's 15 April.
+        #expect(ImportantDates.next(Day(2026, 10, 15), repeatMonths: 6, today: Day(2026, 12, 5)) == Day(2027, 4, 15))
+        #expect(ImportantDates.next(Day(2026, 10, 15), repeatMonths: 6, today: Day(2026, 10, 15)) == Day(2026, 10, 15))
+        // From 31 January it stays at month ends rather than drifting.
+        #expect(ImportantDates.next(Day(2025, 1, 31), repeatMonths: 12, today: Day(2026, 12, 5)) == Day(2027, 1, 31))
+    }
+
+    @Test func aDateThatDoesNotRepeatStays() {
+        #expect(ImportantDates.next(Day(2026, 3, 1), repeatMonths: 0, today: Day(2026, 12, 5)) == Day(2026, 3, 1))
+    }
+
+    @Test func reminderComesTheLeadTimeBefore() {
+        #expect(ImportantDates.remindOn(Day(2027, 5, 1), leadDays: ImportantDateKind.passport.defaultLeadDays) == Day(2027, 1, 31))
+        #expect(ImportantDateKind.tyres.defaultRepeatMonths == 6)
+    }
+}

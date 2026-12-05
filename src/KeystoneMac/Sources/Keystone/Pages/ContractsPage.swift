@@ -11,6 +11,7 @@ struct ContractsPage: View {
         Group {
             switch tab {
             case .contracts: ContractsTab()
+            case .dates: DatesTab()
             default: PlaceholderPage(place: .contracts, tab: tab)
             }
         }
@@ -18,8 +19,14 @@ struct ContractsPage: View {
         .navigationSubtitle(Text(tab.title))
         .toolbar {
             ToolbarItem {
-                Button("Add Contract", systemImage: "plus") { model.newContract() }
-                    .help("Add a contract")
+                switch tab {
+                case .dates:
+                    Button("Add Important Date", systemImage: "plus") { model.newDate() }
+                        .help("Add a passport, ID or other date with a reminder")
+                default:
+                    Button("Add Contract", systemImage: "plus") { model.newContract() }
+                        .help("Add a contract")
+                }
             }
         }
     }
@@ -158,5 +165,87 @@ private struct ContractRow: View {
         }
         .accessibilityElement(children: .combine)
         .accessibilityAction(named: "Edit") { model.edit(contract) }
+    }
+}
+
+/// Passport, ID, MFK and other dates, soonest first, with when the reminder comes (S-021).
+private struct DatesTab: View {
+    @Environment(AppModel.self) private var model
+    @Query private var dates: [ImportantDate]
+
+    var body: some View {
+        let today = Day.today
+        let ordered = dates.sorted { $0.next(today: today) < $1.next(today: today) }
+        if ordered.isEmpty {
+            ContentUnavailableView {
+                Label("No Dates", systemImage: "calendar.badge.exclamationmark")
+            } description: {
+                Text("Passport, ID, driving licence and other dates with a reminder.")
+            } actions: {
+                Button("Add Important Date") { model.newDate() }
+            }
+        } else {
+            PageScroll {
+                DashboardCard("Important Dates") {
+                    VStack(spacing: 0) {
+                        ForEach(Array(ordered.enumerated()), id: \.element.id) { index, item in
+                            if index > 0 { Divider() }
+                            DateRow(item: item, today: today)
+                        }
+                    }
+                }
+                .gridProbe("dates", area: "contracts")
+                .frame(maxWidth: Layout.contentMaxWidth, alignment: .leading)
+                .padding(Space.margin)
+                .gridArea("contracts")
+            }
+        }
+    }
+}
+
+private struct DateRow: View {
+    @Environment(AppModel.self) private var model
+    let item: ImportantDate
+    let today: Day
+
+    var body: some View {
+        let next = item.next(today: today)
+        let remind = item.remindOn(today: today)
+        let days = next.dayNumber - today.dayNumber
+        HStack(alignment: .firstTextBaseline, spacing: Space.md) {
+            Image(systemName: item.kind.symbol)
+                .foregroundStyle(.secondary)
+                .frame(width: Layout.rowIconWidth)
+            VStack(alignment: .leading, spacing: Space.xs) {
+                Text(item.title).font(.body.weight(.medium))
+                // The type only when the title doesn't already say it.
+                let parts = [item.title == String(localized: item.kind.title) ? nil : String(localized: item.kind.title), item.member?.name]
+                    .compactMap(\.self)
+                if !parts.isEmpty {
+                    Text(parts.joined(separator: " · ")).font(.callout).foregroundStyle(.secondary)
+                }
+            }
+            Spacer()
+            VStack(alignment: .trailing, spacing: Space.xs) {
+                Text(Formats.date(next))
+                    .monospacedDigit()
+                    .foregroundStyle(days < 0 ? Tone.negative : remind <= today ? Tone.warning : .primary)
+                Text(days < 0 ? String(localized: "Passed \(-days) days ago")
+                     : remind <= today ? String(localized: "In \(days) days: time to act")
+                     : String(localized: "Reminder on \(Formats.date(remind))"))
+                    .font(.callout).foregroundStyle(.secondary)
+            }
+            .frame(minWidth: Layout.deadlineColumnWidth, alignment: .trailing)
+        }
+        .padding(.vertical, Space.sm)
+        .contentShape(.rect)
+        .hoverFill()
+        .onTapGesture(count: 2) { model.edit(item) }
+        .contextMenu {
+            Button("Edit") { model.edit(item) }
+            Button("Delete", role: .destructive) { model.delete([item]) }
+        }
+        .accessibilityElement(children: .combine)
+        .accessibilityAction(named: "Edit") { model.edit(item) }
     }
 }

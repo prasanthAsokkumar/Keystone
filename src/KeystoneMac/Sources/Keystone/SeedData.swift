@@ -61,6 +61,24 @@ enum SeedData {
         model.save()
         insertDocuments(into: model, today: today, members: [lukas, anna, sofia])
         insertContracts(into: model, today: today, members: [lukas, anna, sofia])
+        insertDates(into: model, today: today, members: [lukas, anna, sofia])
+    }
+
+    /// Passports, an MFK, tyres and the vignette.
+    static func insertDates(into model: AppModel, today: Day, members: [Member]) {
+        func add(_ kind: ImportantDateKind, _ member: Member?, _ date: Day, title: String = "") {
+            let item = ImportantDate(title: title.isEmpty ? String(localized: kind.title) : title, kind: kind, date: date)
+            item.member = member
+            item.leadDays = kind.defaultLeadDays
+            item.repeatMonths = kind.defaultRepeatMonths
+            model.context.insert(item)
+        }
+        add(.passport, members[2], today.adding(days: 70))
+        add(.idCard, members[1], today.adding(years: 3))
+        add(.mfk, members[0], Day(today.year + 1, 9, 30), title: "MFK Skoda")
+        add(.tyres, nil, Day(today.year, 10, 15), title: "Winter tyres off")
+        add(.vignette, nil, Day(today.year + 1, 1, 31))
+        model.save()
     }
 
     /// Mobile, rent and gym; the first two are paid by entries that already exist.

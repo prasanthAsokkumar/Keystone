@@ -265,3 +265,27 @@ final class Contract {
     }
     func hasEnded(today: Day) -> Bool { !renews && (termEnd.map { $0 < today } ?? false) }
 }
+
+/// A date to act on in time, like a passport running out (S-021).
+@Model
+final class ImportantDate {
+    var title: String = ""
+    var kind: ImportantDateKind = ImportantDateKind.other
+    @Relationship(deleteRule: .nullify) var member: Member?
+    var date: Day = Day(2026, 1, 1)
+    var leadDays: Int = 14
+    /// 0 when it doesn't repeat.
+    var repeatMonths: Int = 0
+    var notes: String = ""
+    var createdAt: Date = Date.now
+    var uuid: UUID = UUID()
+
+    init(title: String, kind: ImportantDateKind, date: Day) {
+        self.title = title
+        self.kind = kind
+        self.date = date
+    }
+
+    func next(today: Day) -> Day { ImportantDates.next(date, repeatMonths: repeatMonths, today: today) }
+    func remindOn(today: Day) -> Day { ImportantDates.remindOn(next(today: today), leadDays: leadDays) }
+}

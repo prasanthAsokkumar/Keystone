@@ -304,5 +304,19 @@ extension SelfTest {
             model.save()
             model.notice = nil
         }
+    
+        // S-021 Add an important date
+        model.newDate(kind: .tyres)
+        check("S-021 tyres repeat every 6 months and open on Important Dates",
+              model.dateForm?.repeatMonths == 6 && model.tab(of: .contracts) == .dates)
+        model.dateForm?.date = Day.today.adding(months: -2).date()
+        let tyres = model.saveDateForm()
+        check("S-021 an empty title takes the type's name", tyres?.title == String(localized: ImportantDateKind.tyres.title))
+        check("S-021 a passed repeating date shows its next time",
+              tyres.map { $0.next(today: .today) == Day.today.adding(months: 4) } == true)
+        if let tyres {
+            model.delete([tyres])
+            model.notice = nil
+        }
     }
 }

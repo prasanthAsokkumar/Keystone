@@ -284,7 +284,7 @@ Depends: S-010
 Acceptance:
 - [snap] `form-important-date` matches 40; `contracts-dates-dates` lists dates.
 - [unit] A repeating date moves to its next time after it passes.
-Status: todo
+Status: done (Important Dates tab, soonest first with the reminder day; repeating dates move on; File ▸ New ▸ Important Date…)
 
 ### S-022 Add a warranty with its receipt
 As the user, I add what I bought, where, when and for how much, and link the receipt.

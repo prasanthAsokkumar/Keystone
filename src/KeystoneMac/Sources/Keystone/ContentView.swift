@@ -60,6 +60,8 @@ struct ContentView: View {
             InsuranceForm()
         } else if model.contractForm != nil {
             ContractForm()
+        } else if model.dateForm != nil {
+            DateForm()
         } else {
             EntryForm()
         }
