@@ -75,6 +75,9 @@ struct EntryForm: View {
                     }
                 }
             }
+            if draft.recurrence.isRecurring {
+                OneTimeChanges(draft: draft, binding: binding)
+            }
             Section {
                 HStack {
                     if draft.editing != nil {
@@ -122,5 +125,66 @@ struct EntryForm: View {
         let all = Categories.suggestions(for: draft.kind, used: used)
         let typed = draft.category.trimmingCharacters(in: .whitespaces)
         return typed.isEmpty ? all : all.filter { $0.localizedCaseInsensitiveContains(typed) && $0 != typed }
+    }
+}
+
+/// Change or skip one time of a repeating entry (S-041). Changes are part of the draft and saved with the entry.
+private struct OneTimeChanges: View {
+    let draft: EntryDraft
+    let binding: Binding<EntryDraft>
+
+    var body: some View {
+        Section {
+            DisclosureGroup("Change One Time", isExpanded: binding.changesOpen) {
+                ForEach(draft.changes, id: \.date) { change in
+                    LabeledContent {
+                        HStack(spacing: Space.sm) {
+                            Text(change.amount.map { Money.text($0) } ?? String(localized: "Skipped"))
+                                .monospacedDigit()
+                                .foregroundStyle(change.amount == nil ? .secondary : .primary)
+                            Button("Remove Change", systemImage: "minus.circle") {
+                                binding.wrappedValue.changes.removeAll { $0.date == change.date }
+                            }
+                            .labelStyle(.iconOnly)
+                            .buttonStyle(.borderless)
+                            .help("Use the usual amount on \(Formats.date(change.date)) again")
+                        }
+                    } label: {
+                        Text(Formats.date(change.date))
+                        if !change.note.isEmpty { Text(change.note) }
+                    }
+                }
+                if draft.changeDate != nil {
+                    Picker("Time", selection: binding.changeDate) {
+                        ForEach(draft.regularDates(), id: \.self) { date in
+                            Text(Formats.date(date)).tag(Day?.some(date))
+                        }
+                    }
+                    Toggle("Skip This Time", isOn: binding.changeSkips)
+                    if !draft.changeSkips {
+                        TextField("Amount This Time", text: binding.changeAmountText, prompt: Text("0.00"))
+                            .multilineTextAlignment(.trailing)
+                            .monospacedDigit()
+                    }
+                    TextField("Note", text: binding.changeNote, prompt: Text("Optional, like “with bonus”"))
+                    if draft.showErrors, let error = draft.changeError {
+                        Text(error).font(.callout).foregroundStyle(Tone.negative)
+                    }
+                    HStack {
+                        Spacer()
+                        Button("Cancel") { binding.wrappedValue.changeDate = nil }
+                        Button("Apply") {
+                            if !binding.wrappedValue.applyChange() { binding.wrappedValue.showErrors = true }
+                        }
+                    }
+                } else {
+                    Button("Change a Time…") { binding.wrappedValue.startChange() }
+                }
+            }
+        } footer: {
+            if draft.changesOpen {
+                Text("A changed or skipped time counts in every total. Changes are kept when you save the entry.")
+            }
+        }
     }
 }

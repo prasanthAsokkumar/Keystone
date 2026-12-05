@@ -16,6 +16,14 @@ struct EntryDraft: Equatable {
     var date = Date.now
     var hasEnd = false
     var endDate = Date.now
+    /// Single times that differ from the rest (S-041): a changed amount, or skipped.
+    var changes: [TimeChange] = []
+    var changesOpen = false
+    /// The time being changed in "Change One Time", one of `regularDates`.
+    var changeDate: Day?
+    var changeAmountText = ""
+    var changeSkips = false
+    var changeNote = ""
     /// Errors show only after the first Add, so an empty form doesn't start out red.
     var showErrors = false
 
@@ -52,6 +60,51 @@ struct EntryDraft: Equatable {
         return String(localized: "\(count) payments of \(amount) until \(Formats.date(end))")
     }
 
+    /// The entry as typed so far, for the schedule rules.
+    private var record: EntryRecord {
+        EntryRecord(id: 0, amount: amount ?? 0, kind: kind, recurrence: recurrence, date: day, endDate: endDay)
+    }
+
+    /// The dates the change picker offers: a year back to two years ahead, without changes.
+    func regularDates(today: Day = .today) -> [Day] {
+        guard recurrence.isRecurring else { return [] }
+        return Schedule.regularDates(record, from: max(day, today.adding(years: -1)), to: today.adding(years: 2))
+    }
+
+    /// Whether a change still falls on one of the entry's dates, after the start or how often changed.
+    func isRegular(_ date: Day) -> Bool {
+        recurrence.isRecurring && Schedule.regularDates(record, from: date, to: date) == [date]
+    }
+
+    var changeAmount: Decimal? { Money.parse(changeAmountText).flatMap { $0 > 0 ? $0 : nil } }
+
+    var changeError: String? {
+        guard changeDate != nil else { return String(localized: "Pick the time to change.") }
+        return changeSkips || changeAmount != nil ? nil : String(localized: "Enter that time’s amount, or skip it.")
+    }
+
+    /// Opens "Change One Time" on the next time from today.
+    mutating func startChange(today: Day = .today) {
+        changesOpen = true
+        let dates = regularDates(today: today)
+        changeDate = dates.first { $0 >= today } ?? dates.last
+        changeAmountText = amountText
+        changeSkips = false
+        changeNote = ""
+    }
+
+    /// Puts the change being typed into `changes`, replacing one on the same date.
+    @discardableResult
+    mutating func applyChange() -> Bool {
+        guard changeError == nil, let date = changeDate else { return false }
+        changes.removeAll { $0.date == date }
+        changes.append(TimeChange(date: date, amount: changeSkips ? nil : changeAmount,
+                                  note: changeNote.trimmingCharacters(in: .whitespaces)))
+        changes.sort { $0.date < $1.date }
+        changeDate = nil
+        return true
+    }
+
     init() {}
 
     init(entry: Entry) {
@@ -67,6 +120,7 @@ struct EntryDraft: Equatable {
         date = entry.date.date()
         hasEnd = entry.endDate != nil
         endDate = (entry.endDate ?? entry.date).date()
+        changes = entry.changes.sorted { $0.date < $1.date }
     }
 }
 

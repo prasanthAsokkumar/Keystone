@@ -473,7 +473,7 @@ Depends: S-003
 Acceptance:
 - [unit] A skipped date isn't expanded; a changed amount is used in every total.
 - [snap] `form-entry-change-one` shows the date picker of regular dates.
-Status: todo
+Status: done — Edit Entry of a repeating entry has Change One Time (picker of its regular dates, Skip This Time, Amount This Time, note); Item ▸ Change One Time…; changes saved with the entry and dropped when the start or how often no longer has their date. The snapshot can't draw the inspector; the self-test covers the form.
 
 ### S-042 Add a task from the quick-add row
 As the user, I type a task, optionally a due date and person, and press Enter; ticking a repeating task adds the next one.

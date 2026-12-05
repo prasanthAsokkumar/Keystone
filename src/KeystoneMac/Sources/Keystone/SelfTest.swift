@@ -154,6 +154,7 @@ enum SelfTest {
             print("SKIP S-008: set APP_EARLIER_DB (tools/selftest.sh does)")
         }
         await runM2(model)
+        await runM3(model)
     }
 
     static func check(_ name: String, _ ok: Bool, _ detail: String = "") {

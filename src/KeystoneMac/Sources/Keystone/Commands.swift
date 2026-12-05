@@ -94,6 +94,8 @@ struct KeystoneCommands: Commands {
             Button("Edit") { model.editSelection() }
                 .keyboardShortcut("e")
                 .disabled(model.currentSelection.count != 1)
+            Button("Change One Time…") { if let entry = model.selectedRepeatingEntry { model.changeOneTime(entry) } }
+                .disabled(model.selectedRepeatingEntry == nil)
             Button("Mark Paid") { model.markPaid(model.documentSelection.compactMap(model.document)) }
                 .keyboardShortcut("k")
                 .disabled(model.sidebar != .documents || !model.documentSelection.compactMap(model.document).contains(where: \.isOpenBill))

@@ -97,6 +97,20 @@ final class AppModel {
     func edit(_ entry: Entry) {
         closeForms()
         entryForm = EntryDraft(entry: entry)
+        entryForm?.changesOpen = !entry.changes.isEmpty
+    }
+
+    /// Item ▸ Change One Time…: the selected repeating entry's form, on its next time (S-041).
+    func changeOneTime(_ entry: Entry) {
+        guard entry.recurrence.isRecurring else { return }
+        edit(entry)
+        entryForm?.startChange()
+    }
+
+    var selectedRepeatingEntry: Entry? {
+        guard sidebar == .transactions, selection.count == 1, let entry = selection.first.flatMap(entry),
+              entry.recurrence.isRecurring else { return nil }
+        return entry
     }
 
     /// Adds or saves the form's entry. A new entry leaves the form open and empty for the next one.
@@ -120,6 +134,8 @@ final class AppModel {
         entry.account = account(draft.account)
         entry.toAccount = draft.kind == .transfer ? account(draft.toAccount) : nil
         entry.member = draft.kind == .transfer ? nil : member(draft.member)
+        // A change on a date the entry no longer has (new start or how often) would never show, so it goes.
+        entry.changes = draft.changes.filter { draft.isRegular($0.date) }
         if draft.kind == .transfer, entry.summary.isEmpty {
             entry.summary = String(localized: "Transfer")
         }

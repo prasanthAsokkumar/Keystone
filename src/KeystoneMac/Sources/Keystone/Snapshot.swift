@@ -193,6 +193,16 @@ enum Snapshot {
         try await Task.sleep(for: .seconds(0.8))
         capture(to: "\(dir)/form-medicine-\(mode).png")
         model.closeForms()
+        // S-041: a repeating entry's form with the picker of its regular dates.
+        if let rent = model.fetch(Entry.self).first(where: { $0.recurrence == .monthly && $0.kind == .expense }) {
+            model.sidebar = .transactions
+            model.transactionsTab = .recurring
+            model.selection = [rent.persistentModelID]
+            model.changeOneTime(rent)
+            try await Task.sleep(for: .seconds(0.8))
+            capture(to: "\(dir)/form-entry-change-one-\(mode).png")
+            model.closeForms()
+        }
         model.newJob()
         try await Task.sleep(for: .seconds(0.8))
         capture(to: "\(dir)/form-employment-\(mode).png")
