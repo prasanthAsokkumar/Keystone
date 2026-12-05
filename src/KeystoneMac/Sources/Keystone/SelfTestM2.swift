@@ -526,5 +526,25 @@ extension SelfTest {
               yearReport.occurrences.isEmpty || csvLines.dropFirst().allSatisfy { $0.range(of: #";-?\d+\.\d{2};"#, options: .regularExpression) != nil })
         let summaryPDF = PDFDocument(data: model.yearPDF(yearReport))
         check("S-033 the PDF summary is one page", summaryPDF?.pageCount == 1)
+
+        // S-034 Household members
+        let visitor = Member(name: "Selftest Member")
+        visitor.allergies = "Selftest pollen"
+        model.context.insert(visitor)
+        let visitorEntry = Entry(summary: "Selftest member entry", amount: 10, kind: .expense, date: .today)
+        visitorEntry.member = visitor
+        model.context.insert(visitorEntry)
+        model.save()
+        let healthBoard = NSPasteboard(name: NSPasteboard.Name("ch.keystone.native.selftest"))
+        model.copyHealthSummary(of: visitor, to: healthBoard)
+        check("S-034 Copy puts the health summary on the clipboard",
+              healthBoard.string(forType: .string)?.hasPrefix("Selftest Member") == true
+              && healthBoard.string(forType: .string)?.contains("Selftest pollen") == true)
+        healthBoard.releaseGlobally()
+        model.delete(visitor)
+        check("S-034 a deleted member's entries become shared", visitorEntry.member == nil && model.fetch(Entry.self).contains { $0 === visitorEntry })
+        model.context.delete(visitorEntry)
+        model.save()
+        model.notice = nil
     }
 }

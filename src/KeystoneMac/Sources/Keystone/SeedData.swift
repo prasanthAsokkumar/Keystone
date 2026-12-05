@@ -21,6 +21,14 @@ enum SeedData {
         let lukas = Member(name: "Lukas Meier", birthDate: Day(1986, 4, 12)), anna = Member(name: "Anna Meier", birthDate: Day(1988, 9, 3))
         let sofia = Member(name: "Sofia Meier", birthDate: Day(2019, 2, 20))
         [lukas, anna, sofia].forEach(context.insert)
+        anna.phone = "079 555 43 21"
+        anna.email = "anna.meier@example.ch"
+        anna.bloodType = "A+"
+        anna.allergies = "Penicillin"
+        anna.familyDoctor = "Dr. med. R. Weber, 061 555 01 23"
+        anna.emergencyContact = "Lukas Meier, 079 555 12 34"
+        lukas.phone = "079 555 12 34"
+        lukas.emergencyContact = "Anna Meier, 079 555 43 21"
 
         let household = Account(name: "Household Account", kind: .current, iban: "CH93 0076 2011 6238 5295 7", order: 0)
         let savings = Account(name: "Savings", kind: .savings, order: 1)

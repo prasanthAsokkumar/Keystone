@@ -30,3 +30,12 @@ Symptom: none seen yet; found while adding debt payments. Deleting a debt built 
 Cause: the closure read `d.name`, `d.payments`… when Undo ran, after the object had been deleted and saved.
 Fix: read every value into locals before deleting; the closure only uses those.
 Rule: an Undo closure never touches a model object that the action deleted; copy its values first.
+
+## Deleting a member left items pointing at it (S-034)
+
+Symptom: after deleting a household member, their entries still had the member set.
+Cause: the `member` relationships are declared on the items only, with no inverse on `Member`, so SwiftData's
+nullify rule never ran for them.
+Fix: `delete(_ member:)` clears `member` on every model that has one before deleting the member.
+Rule: When deleting a model that others reference without an inverse, clear those references yourself; add new
+member-holding models to `delete(_ member:)`.

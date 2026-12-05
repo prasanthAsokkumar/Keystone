@@ -405,7 +405,7 @@ Acceptance:
 - [snap] `form-member` (42), `household` (18) and `empty-household` (62) match.
 - [self] "Copy" puts the health summary on the clipboard.
 - [unit] Deleting a member deletes their medicines, jobs and sick days; their entries become shared.
-Status: todo
+Status: done (deleting asks first instead of Undo, since medicines, jobs and sick days go with the member; the form shows in the inspector, checked by the self-test)
 
 ### S-035 Add a medicine and know when it runs out
 As the user, I add a medicine with dose and times, stock counted on a day and pack size, and refill with one click.

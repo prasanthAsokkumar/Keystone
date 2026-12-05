@@ -7,6 +7,15 @@ import KeystoneKit
 final class Member {
     var name: String = ""
     var birthDate: Day?
+    // Contacts and health basics (S-034): kept only on this Mac.
+    var phone: String = ""
+    var email: String = ""
+    var ahvNumber: String = ""
+    var bloodType: String = ""
+    var allergies: String = ""
+    var conditions: String = ""
+    var familyDoctor: String = ""
+    var emergencyContact: String = ""
     var createdAt: Date = Date.now
     var uuid: UUID = UUID()
 
