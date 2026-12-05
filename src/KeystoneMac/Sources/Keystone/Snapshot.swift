@@ -47,6 +47,8 @@ enum Snapshot {
                     try? await Task.sleep(for: .seconds(0.8))
                     capture(to: "\(dir)/transactions-\(tab.rawValue)-\(mode).png")
                 }
+                // The Year tab's PDF summary, to look at next to the snapshots.
+                try? model.yearPDF(model.yearReport()).write(to: URL(fileURLWithPath: "\(dir)/year-summary.pdf"))
                 model.transactionsTab = .expenses
                 model.newEntry()
                 try? await Task.sleep(for: .seconds(0.8))

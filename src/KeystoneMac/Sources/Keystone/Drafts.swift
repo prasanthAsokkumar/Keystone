@@ -110,6 +110,11 @@ enum Formats {
         day.date().formatted(.dateTime.day().month(.abbreviated).year())
     }
 
+    /// "Jan 2026".
+    static func monthYear(_ day: Day) -> String {
+        day.date().formatted(.dateTime.month(.abbreviated).year())
+    }
+
     static func monthName(_ day: Day) -> String {
         day.date().formatted(.dateTime.month(.wide))
     }

@@ -34,6 +34,10 @@ struct KeystoneCommands: Commands {
                 .keyboardShortcut("o")
             Divider()
             Button("Import from Earlier Keystone…") { model.showImport = true }
+            Divider()
+            Button("Export Year as CSV…") { model.exportYear(asPDF: false) }
+                .keyboardShortcut("e", modifiers: [.command, .shift])
+            Button("Export Year Summary as PDF…") { model.exportYear(asPDF: true) }
         }
 
         CommandGroup(after: .pasteboard) {
@@ -51,12 +55,12 @@ struct KeystoneCommands: Commands {
             Button("Next Tab") { model.stepTab(by: 1) }
                 .keyboardShortcut("]")
                 .disabled(!model.hasTabs)
-            Button("Previous Year") { model.taxYear -= 1 }
+            Button("Previous Year") { model.stepYear(by: -1) }
                 .keyboardShortcut("[", modifiers: [.command, .option])
-                .disabled(model.sidebar != .taxes)
-            Button("Next Year") { model.taxYear += 1 }
+                .disabled(!model.hasYears)
+            Button("Next Year") { model.stepYear(by: 1) }
                 .keyboardShortcut("]", modifiers: [.command, .option])
-                .disabled(model.sidebar != .taxes || model.taxYear >= Day.today.year + 1)
+                .disabled(!model.hasYears)
         }
 
         CommandMenu("Go") {

@@ -395,7 +395,7 @@ Acceptance:
 - [unit] Any start month; planned spending after today shown apart.
 - [self] Export as CSV (semicolons, BOM, 1234.50) or a one-page PDF summary.
 - [snap] `transactions-year` matches 06.
-Status: todo
+Status: done
 
 ### S-034 Add a household member
 As the user, I add a member with birth date, contacts, health basics and an emergency contact.

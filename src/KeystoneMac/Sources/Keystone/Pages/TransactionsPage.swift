@@ -23,11 +23,7 @@ struct TransactionsPage: View {
         let rows = all.filter(filter.matches).sorted(using: sortOrder)
         VStack(alignment: .leading, spacing: 0) {
             if tab == .year {
-                ContentUnavailableView {
-                    Label("No Entries in \(String(Day.today.year))", systemImage: tab.symbol)
-                } description: {
-                    Text(tab.emptyText)
-                }
+                YearTab()
             } else if all.isEmpty {
                 ContentUnavailableView {
                     Label(tab.emptyTitle, systemImage: tab.symbol)
@@ -52,7 +48,7 @@ struct TransactionsPage: View {
             }
         }
         .navigationTitle("Transactions")
-        .navigationSubtitle(String(localized: tab.title))
+        .navigationSubtitle(tab == .year ? model.yearLabel(model.yearReport()) : String(localized: tab.title))
         .toolbar {
             ToolbarItem(placement: .principal) {
                 Picker("Tab", selection: $model.transactionsTab) {
@@ -62,9 +58,32 @@ struct TransactionsPage: View {
                 .labelsHidden()
                 .help("Previous and next tab: Command-[ and Command-]")
             }
-            ToolbarItem {
-                Button(tab.newTitle, systemImage: "plus") { model.newEntry() }
-                    .help("\(tab.newTitle) (Command-N)")
+            if tab == .year {
+                ToolbarItem {
+                    ControlGroup {
+                        Button("Previous Year", systemImage: "chevron.left") { model.stepReportYear(by: -1) }
+                            .help("Previous year (Option-Command-[)")
+                        Button("Next Year", systemImage: "chevron.right") { model.stepReportYear(by: 1) }
+                            .help("Next year (Option-Command-])")
+                    }
+                }
+                ToolbarItem {
+                    Button("This Year") { model.reportStartYear = nil }
+                        .disabled(model.reportStartYear == nil)
+                        .help("Back to the current financial year")
+                }
+                ToolbarItem {
+                    Menu("Export", systemImage: "square.and.arrow.up") {
+                        Button("Bookings as CSV…") { model.exportYear(asPDF: false) }
+                        Button("Summary as PDF…") { model.exportYear(asPDF: true) }
+                    }
+                    .help("Export the year")
+                }
+            } else {
+                ToolbarItem {
+                    Button(tab.newTitle, systemImage: "plus") { model.newEntry() }
+                        .help("\(tab.newTitle) (Command-N)")
+                }
             }
         }
         .onChange(of: model.transactionsTab) { filter = EntryFilter() }

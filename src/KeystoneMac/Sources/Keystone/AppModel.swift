@@ -41,6 +41,8 @@ final class AppModel {
     var highlighted: PersistentIdentifier?
     /// The year the Taxes page shows (S-031).
     var taxYear = Day.today.year
+    /// The financial year Transactions ▸ Year shows, by the calendar year it starts in; nil for the current one (S-033).
+    var reportStartYear: Int?
     var selection: Set<PersistentIdentifier> = []
     /// The window's undo manager, handed over by the window when it opens.
     var undoManager: UndoManager?

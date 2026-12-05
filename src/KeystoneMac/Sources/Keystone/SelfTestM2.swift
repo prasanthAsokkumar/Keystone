@@ -513,5 +513,18 @@ extension SelfTest {
         model.settings.taxRate = savedRate
         model.settings.taxAssessments = savedAssessments
         model.save()
+
+        // S-033 The financial year month by month, exported
+        let yearReport = model.yearReport()
+        let csv = model.yearCSV()
+        let csvText = String(decoding: csv.dropFirst(3), as: UTF8.self)
+        let csvLines = csvText.split(separator: "\r\n")
+        check("S-033 CSV has a byte order mark, semicolons and one row per booking",
+              Array(csv.prefix(3)) == [0xEF, 0xBB, 0xBF] && csvLines.first?.contains(";") == true
+              && csvLines.count == yearReport.occurrences.count + 1)
+        check("S-033 CSV amounts are written as 1234.50",
+              yearReport.occurrences.isEmpty || csvLines.dropFirst().allSatisfy { $0.range(of: #";-?\d+\.\d{2};"#, options: .regularExpression) != nil })
+        let summaryPDF = PDFDocument(data: model.yearPDF(yearReport))
+        check("S-033 the PDF summary is one page", summaryPDF?.pageCount == 1)
     }
 }
