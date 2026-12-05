@@ -242,3 +242,57 @@ extension PensionPillar {
         }
     }
 }
+
+/// One member's pillar 3a this year (S-028).
+struct Pillar3aYear {
+    let member: Member
+    let hasPensionFund: Bool
+    let limit: Decimal
+    /// Paid so far this year.
+    let paid: Decimal
+    /// Still planned this year after today.
+    let planned: Decimal
+    var roomLeft: Decimal { max(limit - paid - planned, 0) }
+}
+
+extension AppModel {
+    /// Members with a 3a account or 3a payments: what they paid this year against the limit.
+    func pillar3aYear(today: Day = .today) -> [Pillar3aYear] {
+        let entries = fetch(Entry.self).filter { $0.category == SwissPension.pillar3aCategory && $0.kind == .expense }
+        let accounts = pensionAccounts
+        let yearStart = Day(today.year, 1, 1), yearEnd = Day(today.year, 12, 31)
+        return fetch(Member.self).sorted { $0.createdAt < $1.createdAt }.compactMap { member in
+            let own = entries.filter { $0.member === member }
+            let hasAccount = accounts.contains { $0.member === member && $0.pillar == .pillar3a }
+            guard hasAccount || !own.isEmpty else { return nil }
+            let hasFund = accounts.contains { $0.member === member && $0.pillar == .pensionFund }
+            return Pillar3aYear(member: member, hasPensionFund: hasFund,
+                                limit: SwissPension.pillar3aLimit(year: today.year, hasPensionFund: hasFund),
+                                paid: own.reduce(0) { $0 + $1.total(from: yearStart, to: today) },
+                                planned: own.reduce(0) { $0 + $1.total(from: today.adding(days: 1), to: yearEnd) })
+        }
+    }
+
+    /// In a month's last 7 days (not December): what is left this month, as a 3a payment for the member with most room.
+    func monthEndPillar3a(today: Day = .today) -> (member: Member, amount: Decimal, leftOver: Decimal)? {
+        guard SwissPension.isMonthEndWindow(today),
+              let best = pillar3aYear(today: today).max(by: { $0.roomLeft < $1.roomLeft }) else { return nil }
+        let left = SwissPension.monthLeftOver(ledger(today: today).records, today: today)
+        let amount = SwissPension.monthEndPillar3a(leftThisMonth: left, roomLeft: best.roomLeft)
+        return amount > 0 ? (best.member, amount, left) : nil
+    }
+
+    /// Adds the suggested payment as a one-time 3a expense today.
+    func payIntoPillar3a(_ amount: Decimal, for member: Member, today: Day = .today) {
+        let entry = Entry(summary: String(localized: "Pillar 3a \(member.name)"), amount: amount, kind: .expense, date: today)
+        entry.category = SwissPension.pillar3aCategory
+        entry.member = member
+        context.insert(entry)
+        save()
+        registerUndo(String(localized: "Pay into 3a"), notice: String(localized: "Added \(Money.text(amount)) into 3a for \(member.name)")) { model in
+            model.context.delete(entry)
+            model.save()
+            model.notice = nil
+        }
+    }
+}

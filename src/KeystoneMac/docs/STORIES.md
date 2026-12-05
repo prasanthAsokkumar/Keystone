@@ -347,7 +347,7 @@ Depends: S-027, S-002
 Acceptance:
 - [unit] Limits per year with and without pension fund; the latest known year is reused.
 - [unit] In a month's last 7 days the suggestion is income − spending this month, in whole 50 francs, up to the room left; not in December.
-Status: todo
+Status: done (Pillar 3a card on Retirement ▸ Accounts; Overview "Left This Month" card in a month's last 7 days except December, with Add Payment)
 
 ### S-029 Plan for 65
 As the user, I see what I'll need at 65, what I'll have, the gap, and a 3a withdrawal plan.

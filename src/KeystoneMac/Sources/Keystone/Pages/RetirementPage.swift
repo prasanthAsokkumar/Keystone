@@ -66,6 +66,8 @@ private struct PensionAccountsTab: View {
                         }
                     }
                     .gridProbe("members", area: "retirement")
+                    Pillar3aCard()
+                        .gridProbe("pillar3a", area: "retirement")
                     GuideNote("Figures come from your yearly letters. Projections assume you keep working until 65. A guide, not advice.")
                 }
                 .frame(maxWidth: Layout.contentMaxWidth, alignment: .leading)
@@ -151,5 +153,53 @@ private struct PensionRow: View {
         }
         .accessibilityElement(children: .combine)
         .accessibilityAction(named: "Edit") { model.edit(account) }
+    }
+}
+
+/// What each member paid into 3a this year against the legal limit (S-028).
+struct Pillar3aCard: View {
+    @Environment(AppModel.self) private var model
+    @Query private var entries: [Entry]
+
+    var body: some View {
+        let _ = entries.count
+        let today = Day.today
+        let years = model.pillar3aYear(today: today)
+        if !years.isEmpty {
+            DashboardCard("Pillar 3a in \(String(today.year))") {
+                VStack(spacing: 0) {
+                    ForEach(Array(years.enumerated()), id: \.offset) { index, year in
+                        if index > 0 { Divider() }
+                        row(year)
+                    }
+                }
+                let withFund = Money.text(SwissPension.pillar3aLimit(year: today.year, hasPensionFund: true))
+                let without = Money.text(SwissPension.pillar3aLimit(year: today.year, hasPensionFund: false))
+                GuideNote("Limit: \(withFund) with a pension fund; without one, 20% of earned income up to \(without). A guide, not advice.")
+            }
+        }
+    }
+
+    private func row(_ year: Pillar3aYear) -> some View {
+        VStack(alignment: .leading, spacing: Space.sm) {
+            HStack(alignment: .firstTextBaseline) {
+                Text(year.member.name).font(.body.weight(.medium))
+                Spacer()
+                Text("\(Money.text(year.paid + year.planned)) of \(Money.text(year.limit))").monospacedDigit()
+            }
+            ProgressView(value: year.limit > 0 ? min((year.paid + year.planned) / year.limit, 1).double : 0)
+                .accessibilityLabel("Paid into 3a")
+            HStack {
+                Text(year.planned > 0 ? "Paid \(Money.text(year.paid)), \(Money.text(year.planned)) still planned" : "Paid \(Money.text(year.paid))")
+                Spacer()
+                Text(year.roomLeft > 0 ? "\(Money.text(year.roomLeft)) room left" : "Limit reached")
+                    .foregroundStyle(year.roomLeft > 0 ? Color.secondary : Tone.income)
+            }
+            .font(.callout)
+            .foregroundStyle(.secondary)
+            .monospacedDigit()
+        }
+        .padding(.vertical, Space.sm)
+        .accessibilityElement(children: .combine)
     }
 }

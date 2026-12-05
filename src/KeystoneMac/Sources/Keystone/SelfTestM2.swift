@@ -436,5 +436,28 @@ extension SelfTest {
         check("S-026 net worth = cash + retirement savings + assets − debts", worth.last?.total == expected,
               "\(String(describing: worth.last?.total)) vs \(expected)")
         check("S-026 24 points over two years", worth.count == 24 && worth.last?.date == .today)
+    
+        // S-028 Track pillar 3a against the limit
+        let probe = Member(name: "Selftest Person")
+        model.context.insert(probe)
+        let fund = PensionAccount(name: "Selftest fund", pillar: .pensionFund)
+        fund.member = probe
+        model.context.insert(fund)
+        let threeA = Entry(summary: "Selftest 3a", amount: 600, kind: .expense, date: Day(Day.today.year, 1, 27))
+        threeA.recurrence = .monthly
+        threeA.category = SwissPension.pillar3aCategory
+        threeA.member = probe
+        model.context.insert(threeA)
+        model.save()
+        let year = model.pillar3aYear().first { $0.member === probe }
+        check("S-028 the limit with a pension fund", year?.limit == SwissPension.pillar3aLimit(year: Day.today.year, hasPensionFund: true))
+        check("S-028 paid and planned add up to 12 payments", year.map { $0.paid + $0.planned == 7_200 } == true)
+        let monthEnd = Day(2027, 3, 28)
+        check("S-028 a suggestion only in a month's last days", model.monthEndPillar3a(today: Day(2027, 3, 10)) == nil
+              && (model.monthEndPillar3a(today: monthEnd) == nil || model.monthEndPillar3a(today: monthEnd)!.amount > 0))
+        model.context.delete(threeA)
+        model.context.delete(fund)
+        model.context.delete(probe)
+        model.save()
     }
 }

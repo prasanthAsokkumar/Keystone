@@ -24,9 +24,15 @@ struct OverviewPage: View {
                 }
             } else {
                 PageScroll {
-                    MoneyCard(ledger: Ledger(accounts: accounts, entries: entries, debts: debts,
-                                             financialYearStartMonth: settings.first?.financialYearStartMonth ?? 1),
-                              openAccounts: openAccounts)
+                    VStack(alignment: .leading, spacing: Space.xl) {
+                        MoneyCard(ledger: Ledger(accounts: accounts, entries: entries, debts: debts,
+                                                 financialYearStartMonth: settings.first?.financialYearStartMonth ?? 1),
+                                  openAccounts: openAccounts)
+                        if let suggestion = model.monthEndPillar3a() {
+                            MonthEndPillar3aCard(member: suggestion.member, amount: suggestion.amount, leftOver: suggestion.leftOver)
+                                .gridProbe("pillar3a", area: "overview")
+                        }
+                    }
                         .frame(maxWidth: Layout.contentMaxWidth, alignment: .leading)
                         .padding(Space.margin)
                         .gridArea("overview")
@@ -118,6 +124,32 @@ struct StatusWord: View {
         case .healthy: Label("Healthy", systemImage: "checkmark.circle.fill").foregroundStyle(Tone.income)
         case .watch: Label("Watch", systemImage: "exclamationmark.circle.fill").foregroundStyle(Tone.warning)
         case .critical: Label("Critical", systemImage: "exclamationmark.triangle.fill").foregroundStyle(Tone.negative)
+        }
+    }
+}
+
+/// The month-end 3a suggestion: what is left this month, paid into 3a before the month ends (S-028).
+private struct MonthEndPillar3aCard: View {
+    @Environment(AppModel.self) private var model
+    let member: Member
+    let amount: Decimal
+    let leftOver: Decimal
+
+    var body: some View {
+        DashboardCard("Left This Month") {
+            HStack(alignment: .firstTextBaseline, spacing: Space.md) {
+                Image(systemName: "banknote").foregroundStyle(.secondary).frame(width: Layout.rowIconWidth)
+                VStack(alignment: .leading, spacing: Space.xs) {
+                    Text("Pay \(Money.text(amount)) into \(member.name)’s 3a").font(.body.weight(.medium))
+                    Text("\(Money.text(leftOver)) is left this month. Paid before the month ends, it lowers this year’s taxes.")
+                        .font(.callout).foregroundStyle(.secondary)
+                        .fixedSize(horizontal: false, vertical: true)
+                }
+                Spacer()
+                Button("Add Payment") { model.payIntoPillar3a(amount, for: member) }
+                    .help("Adds a one-time Pillar 3a expense today")
+            }
+            GuideNote("A guide, not advice.")
         }
     }
 }
