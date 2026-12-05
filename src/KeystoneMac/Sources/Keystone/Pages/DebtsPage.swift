@@ -11,6 +11,7 @@ struct DebtsAndAssetsPage: View {
         Group {
             switch tab {
             case .debts: DebtsTab()
+            case .assets: AssetsTab()
             default: PlaceholderPage(place: .debtsAndAssets, tab: tab)
             }
         }
@@ -18,8 +19,13 @@ struct DebtsAndAssetsPage: View {
         .navigationSubtitle(Text(tab.title))
         .toolbar {
             ToolbarItem {
-                Button("Add Debt", systemImage: "plus") { model.newDebt() }
-                    .help("Add a loan or other debt")
+                if tab == .assets {
+                    Button("Add Asset", systemImage: "plus") { model.newAsset() }
+                        .help("Add shares, property or something else of value")
+                } else {
+                    Button("Add Debt", systemImage: "plus") { model.newDebt() }
+                        .help("Add a loan or other debt")
+                }
             }
         }
     }

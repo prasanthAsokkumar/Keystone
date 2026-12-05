@@ -378,5 +378,27 @@ extension SelfTest {
         check("S-024 Undo takes the borrowing back", family.payments.count == 1)
         model.delete([family])
         model.notice = nil
+    
+        // S-025 Add an asset and record its value
+        model.newAsset(kind: .fund)
+        check("S-025 Add Asset opens on Assets", model.tab(of: .debtsAndAssets) == .assets)
+        model.assetForm?.name = "Selftest ETF"
+        model.assetForm?.valueText = "10000"
+        model.assetForm?.valueDate = Day.today.adding(years: -2).date()
+        model.assetForm?.unitLines = [.init(date: Day.today.adding(years: -2).date(), unitsText: "50"),
+                                      .init(date: Day.today.adding(months: 3).date(), unitsText: "10")]
+        let etf = model.saveAssetForm()
+        check("S-025 the asset is saved with its value and units", etf?.values.count == 1 && etf?.units(on: .today) == 50)
+        if let etf {
+            check("S-025 an old value asks for an update", AssetValues.isStale(lastDate: etf.latest?.date, today: .today))
+            model.record(12_000, on: .today, for: etf)
+            model.record(12_500, on: .today, for: etf)
+            check("S-025 one value per day, with the change since the last", etf.values.count == 2 && AssetValues.change(etf.valueLines) == 2_500)
+            model.delete([etf])
+            model.notice?.undo?()
+            check("S-025 Undo brings an asset back with its values", model.assets.first { $0.name == "Selftest ETF" }?.values.count == 2)
+            model.delete(model.assets.filter { $0.name == "Selftest ETF" })
+            model.notice = nil
+        }
     }
 }

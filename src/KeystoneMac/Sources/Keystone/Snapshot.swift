@@ -152,6 +152,16 @@ enum Snapshot {
         try await Task.sleep(for: .seconds(0.8))
         capture(to: "\(dir)/form-debt-\(mode).png")
         model.closeForms()
+        model.newAsset()
+        try await Task.sleep(for: .seconds(0.8))
+        capture(to: "\(dir)/form-asset-\(mode).png")
+        model.closeForms()
+        for tab in SidebarItem.debtsAndAssets.tabs {
+            model.show(tab)
+            try await Task.sleep(for: .seconds(0.8))
+            capture(to: "\(dir)/debtsAndAssets-\(tab.rawValue)-\(mode).png")
+        }
+        model.show(.debts)
         model.sidebar = .contracts
         for tab in SidebarItem.contracts.tabs {
             model.show(tab)

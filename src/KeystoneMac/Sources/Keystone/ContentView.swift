@@ -66,6 +66,8 @@ struct ContentView: View {
             WarrantyForm()
         } else if model.debtForm != nil {
             DebtForm()
+        } else if model.assetForm != nil {
+            AssetForm()
         } else {
             EntryForm()
         }

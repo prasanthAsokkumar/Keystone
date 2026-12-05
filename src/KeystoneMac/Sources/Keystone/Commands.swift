@@ -21,6 +21,7 @@ struct KeystoneCommands: Commands {
                 Divider()
                 Button("Account…") { model.newAccount() }
                 Button("Debt…") { model.newDebt() }
+                Button("Asset…") { model.newAsset() }
                 Button("Document…") { model.newDocument() }
                 Button("Insurance…") { model.newPolicy() }
                 Button("Contract…") { model.newContract() }

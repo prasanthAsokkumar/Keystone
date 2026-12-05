@@ -371,3 +371,64 @@ final class DebtPayment {
 
     var isBorrowing: Bool { amount < 0 }
 }
+
+/// Something of value: shares, crypto, property, a vehicle, money lent… with its values over time (S-025).
+@Model
+final class Asset {
+    var name: String = ""
+    var kind: AssetKind = AssetKind.other
+    @Relationship(deleteRule: .nullify) var member: Member?
+    /// Bank, broker or exchange.
+    var institution: String = ""
+    /// Ticker or coin, for shares and crypto.
+    var symbol: String = ""
+    var soldOn: Day?
+    var notes: String = ""
+    var order: Int = 0
+    var createdAt: Date = Date.now
+    var uuid: UUID = UUID()
+    @Relationship(deleteRule: .cascade, inverse: \AssetValue.asset) var values: [AssetValue] = []
+    @Relationship(deleteRule: .cascade, inverse: \AssetUnit.asset) var units: [AssetUnit] = []
+
+    init(name: String, kind: AssetKind) {
+        self.name = name
+        self.kind = kind
+    }
+
+    var valueLines: [(date: Day, value: Decimal)] { values.map { ($0.date, $0.value) }.sorted { $0.date < $1.date } }
+    var latest: AssetValue? { values.max { $0.date < $1.date } }
+    /// Worth on a day: nothing once sold.
+    func value(on day: Day) -> Decimal {
+        if let soldOn, soldOn <= day { return 0 }
+        return AssetValues.value(on: day, in: valueLines) ?? 0
+    }
+    func units(on day: Day) -> Decimal { AssetUnits.units(on: day, lines: units.map { ($0.date, $0.units) }) }
+}
+
+/// One value of an asset on a day.
+@Model
+final class AssetValue {
+    var date: Day = Day(2026, 1, 1)
+    var value: Decimal = 0
+    var note: String = ""
+    var asset: Asset?
+
+    init(date: Day, value: Decimal) {
+        self.date = date
+        self.value = value
+    }
+}
+
+/// Units bought, vested or sold (negative) on a day.
+@Model
+final class AssetUnit {
+    var date: Day = Day(2026, 1, 1)
+    var units: Decimal = 0
+    var note: String = ""
+    var asset: Asset?
+
+    init(date: Day, units: Decimal) {
+        self.date = date
+        self.units = units
+    }
+}

@@ -320,7 +320,7 @@ Acceptance:
 - [unit] One value per day; change since the last value; a nudge when the last value is over a year old.
 - [unit] Units are dated lines; later-dated (still to vest) units don't count yet.
 - [snap] `form-asset` matches 32; `assets` matches 08.
-Status: todo
+Status: done (Assets tab: assets today, values to update, your assets; values one per day with history in the form; dated units. Live prices left for later)
 
 ### S-026 See net worth over two years
 As the user, I see net worth for the last 24 months and what it is made of.

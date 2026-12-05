@@ -65,6 +65,7 @@ enum SeedData {
         insertContracts(into: model, today: today, members: [lukas, anna, sofia])
         insertDates(into: model, today: today, members: [lukas, anna, sofia])
         insertWarranties(into: model, today: today, members: [lukas, anna, sofia])
+        insertAssets(into: model, today: today, members: [lukas, anna, sofia])
     }
 
     /// A bike, a laptop and a coffee machine whose warranty has ended.
@@ -117,6 +118,33 @@ enum SeedData {
         let extra = DebtPayment(date: today.monthStart.adding(months: -4).adding(days: 9), amount: 1_000)
         model.context.insert(extra)
         extra.debt = car
+        model.save()
+    }
+
+    /// An ETF, Lukas's employer shares with some still to vest, a little crypto, the car and money lent.
+    static func insertAssets(into model: AppModel, today: Day, members: [Member]) {
+        func add(_ name: String, _ kind: AssetKind, _ member: Member?, at institution: String = "", symbol: String = "",
+                 values: [(Int, Decimal)], units: [(Int, Decimal)] = []) {
+            let asset = Asset(name: name, kind: kind)
+            asset.member = member
+            asset.institution = institution
+            asset.symbol = symbol
+            asset.order = model.fetch(Asset.self).count
+            model.context.insert(asset)
+            for (monthsAgo, value) in values { model.record(value, on: today.adding(months: -monthsAgo), for: asset) }
+            for (months, count) in units {
+                let unit = AssetUnit(date: today.adding(months: months), units: count)
+                model.context.insert(unit)
+                unit.asset = asset
+            }
+        }
+        add("World ETF", .fund, members[0], at: "PostFinance", symbol: "VT", values: [(13, 18_400), (6, 20_150), (0, 21_870)],
+            units: [(-30, 120), (-12, 40)])
+        add("Employer shares", .shares, members[0], at: "Equatex", symbol: "MADE", values: [(1, 9_600)],
+            units: [(-18, 60), (-6, 20), (6, 20)])
+        add("Bitcoin", .crypto, members[1], at: "Relai", symbol: "BTC", values: [(2, 3_250)])
+        add("Skoda Octavia", .vehicle, nil, values: [(15, 21_000)])
+        add("Loan to a friend", .moneyLent, members[1], values: [(4, 1_500)])
         model.save()
     }
 
