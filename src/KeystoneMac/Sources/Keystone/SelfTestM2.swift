@@ -318,5 +318,21 @@ extension SelfTest {
             model.delete([tyres])
             model.notice = nil
         }
+    
+        // S-022 Add a warranty with its receipt
+        let receiptDoc = model.fetch(Document.self).first { [.bill, .invoice].contains($0.kind) }
+        model.newWarranty(receipt: receiptDoc)
+        check("S-022 a warranty from a receipt opens on Warranties with 24 months",
+              model.warrantyForm?.months == 24 && model.tab(of: .contracts) == .warranties
+              && (receiptDoc == nil || model.warrantyForm?.receipt == receiptDoc?.persistentModelID))
+        model.warrantyForm?.item = "Selftest kettle"
+        model.warrantyForm?.purchased = Day(2026, 2, 28).date()
+        let kettle = model.saveWarrantyForm()
+        check("S-022 covered until purchase + 24 months", kettle?.until == Day(2028, 2, 28))
+        check("S-022 the receipt stays linked", kettle?.receipt === receiptDoc)
+        if let kettle {
+            model.delete([kettle])
+            model.notice = nil
+        }
     }
 }

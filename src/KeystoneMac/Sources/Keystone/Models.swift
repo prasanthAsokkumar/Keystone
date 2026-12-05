@@ -289,3 +289,26 @@ final class ImportantDate {
     func next(today: Day) -> Day { ImportantDates.next(date, repeatMonths: repeatMonths, today: today) }
     func remindOn(today: Day) -> Day { ImportantDates.remindOn(next(today: today), leadDays: leadDays) }
 }
+
+/// Something bought, where and when, and until when it is covered, with its receipt (S-022).
+@Model
+final class Warranty {
+    var item: String = ""
+    var store: String = ""
+    var purchased: Day = Day(2026, 1, 1)
+    var price: Decimal = 0
+    var months: Int = 24
+    @Relationship(deleteRule: .nullify) var member: Member?
+    /// The receipt among the filed documents.
+    @Relationship(deleteRule: .nullify) var receipt: Document?
+    var notes: String = ""
+    var createdAt: Date = Date.now
+    var uuid: UUID = UUID()
+
+    init(item: String, purchased: Day) {
+        self.item = item
+        self.purchased = purchased
+    }
+
+    var until: Day { WarrantyTerm.until(purchased: purchased, months: months) }
+}

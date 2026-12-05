@@ -227,6 +227,7 @@ struct DocumentsPage: View {
                     Button("Mark Paid") { model.markPaid([document]) }
                 }
                 Button("Edit") { model.edit(document) }
+                Button("Add Warranty…") { model.newWarranty(receipt: document) }
             }
             Button("Delete", role: .destructive) { model.delete(ids.compactMap(model.document)) }
         } primaryAction: { ids in

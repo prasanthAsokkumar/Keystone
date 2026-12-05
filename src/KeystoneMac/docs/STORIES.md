@@ -293,7 +293,7 @@ Depends: S-011
 Acceptance:
 - [unit] Warranty until = purchase date + months (24 by default).
 - [snap] `form-warranty` matches 41; `contracts-dates-warranties` lists warranties.
-Status: todo
+Status: done (Warranties tab: covered, then ended; receipt linked from Documents; Documents ▸ Add Warranty… fills it from a receipt)
 
 ### S-023 Add a debt and see when it's paid off
 As the user, I add a loan (monthly, all at once, interest only) and see what's owed, next month's payment and the debt-free date.

@@ -62,6 +62,8 @@ struct ContentView: View {
             ContractForm()
         } else if model.dateForm != nil {
             DateForm()
+        } else if model.warrantyForm != nil {
+            WarrantyForm()
         } else {
             EntryForm()
         }

@@ -140,6 +140,10 @@ enum Snapshot {
         try await Task.sleep(for: .seconds(0.8))
         capture(to: "\(dir)/form-important-date-\(mode).png")
         model.closeForms()
+        model.newWarranty()
+        try await Task.sleep(for: .seconds(0.8))
+        capture(to: "\(dir)/form-warranty-\(mode).png")
+        model.closeForms()
         model.sidebar = .contracts
         for tab in SidebarItem.contracts.tabs {
             model.show(tab)

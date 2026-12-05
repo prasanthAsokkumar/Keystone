@@ -93,3 +93,13 @@ public enum ImportantDates {
     /// The day to be reminded: the lead time before the next time.
     public static func remindOn(_ date: Day, leadDays: Int) -> Day { date.adding(days: -leadDays) }
 }
+
+/// How long something bought is covered (S-022): 2 years under Swiss law unless the shop gives more.
+public enum WarrantyTerm {
+    public static let defaultMonths = 24
+
+    public static func until(purchased: Day, months: Int) -> Day { purchased.adding(months: months) }
+
+    /// Covered up to and including the last day.
+    public static func isCovered(purchased: Day, months: Int, today: Day) -> Bool { today <= until(purchased: purchased, months: months) }
+}

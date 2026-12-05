@@ -16,3 +16,10 @@ Bugs fixed in the native Keystone: what showed, why, the fix, and the rule that 
 - Cause: `UndoManager` groups everything registered in one run-loop pass, and the self-test ticks with no event in between.
 - Fix: the self-test clears the undo stack before the action it undoes. In the app each click is its own group.
 - Rule: in the self-test, undo only the last action of a clean undo stack.
+
+## Warranty form crashed on open (S-022)
+
+Symptom: opening Add Warranty killed the app: "keypath date not found in entity Document".
+Cause: `@Query(sort: \Document.date)` — `Day` is a Codable struct, stored as a composite, and SwiftData can't sort a fetch by it.
+Fix: fetch without a sort and sort the array in Swift.
+Rule: never sort or filter a `@Query`/`FetchDescriptor` by a `Day` field; sort in Swift (or by a plain stored type like `createdAt`).

@@ -62,6 +62,24 @@ enum SeedData {
         insertDocuments(into: model, today: today, members: [lukas, anna, sofia])
         insertContracts(into: model, today: today, members: [lukas, anna, sofia])
         insertDates(into: model, today: today, members: [lukas, anna, sofia])
+        insertWarranties(into: model, today: today, members: [lukas, anna, sofia])
+    }
+
+    /// A bike, a laptop and a coffee machine whose warranty has ended.
+    static func insertWarranties(into model: AppModel, today: Day, members: [Member]) {
+        func add(_ item: String, at store: String, _ purchased: Day, _ price: Decimal, member: Member? = nil, months: Int = 24) {
+            let warranty = Warranty(item: item, purchased: purchased)
+            warranty.store = store
+            warranty.price = price
+            warranty.member = member
+            warranty.months = months
+            model.context.insert(warranty)
+        }
+        add("Bike for Sofia", at: "Velo Basel", Day(today.year, today.month, 14).adding(months: today.day >= 14 ? 0 : -1), 890, member: members[2])
+        add("Laptop", at: "Digitec", today.adding(months: -22), 1_290, member: members[0])
+        add("Washing machine", at: "Fust", today.adding(months: -40), 1_650, months: 36)
+        add("Coffee machine", at: "Interdiscount", today.adding(months: -30), 349)
+        model.save()
     }
 
     /// Passports, an MFK, tyres and the vignette.

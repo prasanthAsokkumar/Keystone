@@ -12,6 +12,7 @@ struct ContractsPage: View {
             switch tab {
             case .contracts: ContractsTab()
             case .dates: DatesTab()
+            case .warranties: WarrantiesTab()
             default: PlaceholderPage(place: .contracts, tab: tab)
             }
         }
@@ -23,6 +24,9 @@ struct ContractsPage: View {
                 case .dates:
                     Button("Add Important Date", systemImage: "plus") { model.newDate() }
                         .help("Add a passport, ID or other date with a reminder")
+                case .warranties:
+                    Button("Add Warranty", systemImage: "plus") { model.newWarranty() }
+                        .help("Add something you bought, with its receipt")
                 default:
                     Button("Add Contract", systemImage: "plus") { model.newContract() }
                         .help("Add a contract")
@@ -247,5 +251,104 @@ private struct DateRow: View {
         }
         .accessibilityElement(children: .combine)
         .accessibilityAction(named: "Edit") { model.edit(item) }
+    }
+}
+
+/// What was bought and until when it is covered, still covered first (S-022).
+private struct WarrantiesTab: View {
+    @Environment(AppModel.self) private var model
+    @Query private var warranties: [Warranty]
+
+    var body: some View {
+        let today = Day.today
+        let covered = warranties.filter { $0.until >= today }.sorted { $0.until < $1.until }
+        let ended = warranties.filter { $0.until < today }.sorted { $0.until > $1.until }
+        if warranties.isEmpty {
+            ContentUnavailableView {
+                Label("No Warranties", systemImage: "checkmark.shield")
+            } description: {
+                Text("What you bought, where, and until when it is covered.")
+            } actions: {
+                Button("Add Warranty") { model.newWarranty() }
+            }
+        } else {
+            PageScroll {
+                VStack(alignment: .leading, spacing: Space.xl) {
+                    DashboardCard("Covered") {
+                        if covered.isEmpty {
+                            Text("Nothing is covered any more.").foregroundStyle(.secondary)
+                        } else {
+                            list(covered, today: today)
+                        }
+                    }
+                    .gridProbe("covered", area: "contracts")
+                    if !ended.isEmpty {
+                        DashboardCard("Ended") { list(ended, today: today) }
+                            .gridProbe("ended", area: "contracts")
+                    }
+                }
+                .frame(maxWidth: Layout.contentMaxWidth, alignment: .leading)
+                .padding(Space.margin)
+                .gridArea("contracts")
+            }
+        }
+    }
+
+    private func list(_ warranties: [Warranty], today: Day) -> some View {
+        VStack(spacing: 0) {
+            ForEach(Array(warranties.enumerated()), id: \.element.id) { index, warranty in
+                if index > 0 { Divider() }
+                WarrantyRow(warranty: warranty, today: today)
+            }
+        }
+    }
+}
+
+private struct WarrantyRow: View {
+    @Environment(AppModel.self) private var model
+    let warranty: Warranty
+    let today: Day
+
+    var body: some View {
+        let days = warranty.until.dayNumber - today.dayNumber
+        HStack(alignment: .firstTextBaseline, spacing: Space.md) {
+            Image(systemName: warranty.receipt == nil ? "bag" : "doc.text")
+                .foregroundStyle(.secondary)
+                .frame(width: Layout.rowIconWidth)
+                .help(warranty.receipt == nil ? "No receipt linked" : "Receipt linked")
+            VStack(alignment: .leading, spacing: Space.xs) {
+                Text(warranty.item).font(.body.weight(.medium))
+                let parts = [warranty.store.isEmpty ? nil : warranty.store, Formats.date(warranty.purchased), warranty.member?.name].compactMap(\.self)
+                Text(parts.joined(separator: " · ")).font(.callout).foregroundStyle(.secondary)
+            }
+            Spacer()
+            if warranty.price > 0 {
+                Text(Money.exact(warranty.price)).monospacedDigit()
+            }
+            VStack(alignment: .trailing, spacing: Space.xs) {
+                Text(days < 0 ? "Ended \(Formats.date(warranty.until))" : "Until \(Formats.date(warranty.until))")
+                    .foregroundStyle(days < 0 ? .secondary : days <= 60 ? Tone.warning : .primary)
+                if days >= 0 {
+                    Text(days == 0 ? String(localized: "Last day today") : String(localized: "\(days) days left"))
+                        .font(.callout).foregroundStyle(.secondary).monospacedDigit()
+                }
+            }
+            .frame(minWidth: Layout.deadlineColumnWidth, alignment: .trailing)
+        }
+        .padding(.vertical, Space.sm)
+        .contentShape(.rect)
+        .hoverFill()
+        .onTapGesture(count: 2) { model.edit(warranty) }
+        .contextMenu {
+            if let receipt = warranty.receipt {
+                Button("Open Receipt") { model.open(receipt) }
+                    .disabled(!model.filer.exists(receipt.path))
+                Divider()
+            }
+            Button("Edit") { model.edit(warranty) }
+            Button("Delete", role: .destructive) { model.delete([warranty]) }
+        }
+        .accessibilityElement(children: .combine)
+        .accessibilityAction(named: "Edit") { model.edit(warranty) }
     }
 }

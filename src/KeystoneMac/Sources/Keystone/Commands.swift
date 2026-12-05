@@ -24,6 +24,7 @@ struct KeystoneCommands: Commands {
                 Button("Insurance…") { model.newPolicy() }
                 Button("Contract…") { model.newContract() }
                 Button("Important Date…") { model.newDate() }
+                Button("Warranty…") { model.newWarranty() }
             }
             Button("Add Documents…") { model.pickingDocuments = true }
                 .keyboardShortcut("o")

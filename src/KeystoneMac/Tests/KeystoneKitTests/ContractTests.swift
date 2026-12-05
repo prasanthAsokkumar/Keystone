@@ -53,3 +53,13 @@ struct ImportantDateTests {
         #expect(ImportantDateKind.tyres.defaultRepeatMonths == 6)
     }
 }
+
+@Suite("Warranties")
+struct WarrantyTests {
+    @Test func coveredForTwoYearsByDefault() {
+        #expect(WarrantyTerm.until(purchased: Day(2026, 2, 28), months: WarrantyTerm.defaultMonths) == Day(2028, 2, 28))
+        #expect(WarrantyTerm.until(purchased: Day(2026, 3, 31), months: 6) == Day(2026, 9, 30))
+        #expect(WarrantyTerm.isCovered(purchased: Day(2024, 12, 5), months: 24, today: Day(2026, 12, 5)))
+        #expect(!WarrantyTerm.isCovered(purchased: Day(2024, 12, 4), months: 24, today: Day(2026, 12, 5)))
+    }
+}
