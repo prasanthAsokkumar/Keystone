@@ -228,5 +228,39 @@ extension SelfTest {
             model.notice = nil
         }
         try? FileManager.default.removeItem(at: note)
+
+        // S-017 Add an insurance policy and see when to cancel
+        model.newPolicy()
+        check("S-017 a new health policy has a 1-month notice period", model.insuranceForm?.noticeMonths == 1 && model.sidebar == .insurance)
+        model.insuranceForm?.insurer = "Sanitas"
+        model.insuranceForm?.premiumText = "389.20"
+        model.insuranceForm?.termEnd = Day(Day.today.year + 1, 12, 31).date()
+        check("S-017 the form shows the cancel-by date", model.insuranceForm?.cancelByLine?.contains(Formats.date(Day(Day.today.year + 1, 11, 30))) == true,
+              model.insuranceForm?.cancelByLine ?? "nil")
+        model.insuranceForm?.addPremium = true
+        model.insuranceForm?.premiumStart = Day(2027, 1, 1).date()
+        let health = model.saveInsuranceForm()
+        check("S-017 the policy is saved", health?.insurer == "Sanitas" && health?.premium == Decimal(string: "389.20"))
+        let premium = health?.premiumEntry
+        check("S-017 the premium is a repeating expense in Health insurance",
+              premium?.recurrence == .monthly && premium?.category == "Health insurance" && premium?.amount == Decimal(string: "389.20")
+              && premium?.date == Day(2027, 1, 1))
+        if let health {
+            model.edit(health)
+            model.insuranceForm?.kind = .car
+            model.insuranceForm?.premiumRecurrence = .yearly
+            model.saveInsuranceForm()
+            check("S-017 another kind's premium goes to Other insurance", health.premiumEntry?.category == "Other insurance"
+                  && health.premiumEntry?.recurrence == .yearly)
+            let entry = health.premiumEntry
+            model.delete([health])
+            check("S-017 deleting a policy keeps its premium entry", entry.map { e in model.fetch(Entry.self).contains { $0 === e } } == true)
+            model.notice?.undo?()
+            check("S-017 Undo brings the policy back", model.policies.contains { $0.insurer == "Sanitas" })
+            model.delete(model.policies.filter { $0.insurer == "Sanitas" })
+            if let entry { model.context.delete(entry) }
+            model.save()
+            model.notice = nil
+        }
     }
 }

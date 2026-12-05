@@ -195,3 +195,38 @@ final class Instalment {
         self.amount = amount
     }
 }
+
+/// An insurance policy: what it costs, when its term ends and by when it must be cancelled (S-017).
+@Model
+final class InsurancePolicy {
+    var insurer: String = ""
+    var kind: InsuranceKind = InsuranceKind.other
+    @Relationship(deleteRule: .nullify) var member: Member?
+    var policyNumber: String = ""
+    /// Per `premiumRecurrence`.
+    var premium: Decimal = 0
+    var premiumRecurrence: Recurrence = Recurrence.yearly
+    /// The last day of the current term, like 31 December.
+    var termEnd: Day?
+    var renews: Bool = true
+    var noticeMonths: Int = 3
+    /// Basic health insurance's yearly deductible (Franchise), for health costs (S-018).
+    var deductible: Decimal?
+    var notes: String = ""
+    /// The repeating expense that pays the premium.
+    @Relationship(deleteRule: .nullify) var premiumEntry: Entry?
+    var order: Int = 0
+    var createdAt: Date = Date.now
+    var uuid: UUID = UUID()
+
+    init(insurer: String, kind: InsuranceKind) {
+        self.insurer = insurer
+        self.kind = kind
+    }
+
+    var yearlyPremium: Decimal { Premiums.yearly(premium, every: premiumRecurrence) }
+    func nextDeadline(today: Day) -> (end: Day, cancelBy: Day)? {
+        NoticeDeadline.next(termEnd: termEnd, renews: renews, noticeMonths: noticeMonths, today: today)
+    }
+    func hasEnded(today: Day) -> Bool { !renews && (termEnd.map { $0 < today } ?? false) }
+}

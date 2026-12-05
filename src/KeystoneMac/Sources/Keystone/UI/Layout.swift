@@ -20,6 +20,10 @@ enum Layout {
     static let tileMinHeight: CGFloat = 132
     /// The search field in a filter row.
     static let filterSearchWidth: CGFloat = 220
+    /// The leading symbol of a custom row (policies, contracts).
+    static let rowIconWidth: CGFloat = 20
+    /// The "Cancel by" column of policy and contract rows, so dates line up.
+    static let deadlineColumnWidth: CGFloat = 180
     /// An amount typed in a row next to a date (instalment parts).
     static let amountFieldWidth: CGFloat = 96
     /// A popover with one value (Match Bank Balance).

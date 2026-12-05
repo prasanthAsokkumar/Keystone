@@ -248,7 +248,7 @@ Acceptance:
 - [unit] Cancel by = term end + 1 day − notice months − 1 day; auto-renewing terms roll to next year once passed; basic health insurance by 30 November.
 - [unit] "Add the premium to expenses" creates a repeating expense in Health insurance / Other insurance.
 - [snap] `form-insurance` matches 38; `insurance` Policies card matches 15.
-Status: todo
+Status: done
 
 ### S-018 See health costs for a year
 As the user, I see per person this year's health premiums and cost-sharing bills against the year's maximum.

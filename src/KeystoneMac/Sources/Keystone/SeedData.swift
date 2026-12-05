@@ -57,6 +57,32 @@ enum SeedData {
         }
         model.save()
         insertDocuments(into: model, today: today, members: [lukas, anna, sofia])
+        insertPolicies(into: model, today: today, members: [lukas, anna, sofia])
+    }
+
+    /// The Meiers' policies: health insurance per person, contents and liability, car.
+    static func insertPolicies(into model: AppModel, today: Day, members: [Member]) {
+        let yearEnd = Day(today.year, 12, 31)
+        func add(_ insurer: String, _ kind: InsuranceKind, _ member: Member?, premium: Decimal, _ recurrence: Recurrence,
+                 deductible: Decimal? = nil, end: Day?, number: String = "") {
+            let policy = InsurancePolicy(insurer: insurer, kind: kind)
+            policy.member = member
+            policy.premium = premium
+            policy.premiumRecurrence = recurrence
+            policy.deductible = deductible
+            policy.termEnd = end
+            policy.noticeMonths = kind.defaultNoticeMonths
+            policy.policyNumber = number
+            policy.order = model.fetch(InsurancePolicy.self).count
+            model.context.insert(policy)
+        }
+        add("Helsana", .healthBasic, members[0], premium: 412.30, .monthly, deductible: 2_500, end: yearEnd, number: "MADE-UP-001")
+        add("Helsana", .healthBasic, members[1], premium: 398.90, .monthly, deductible: 1_500, end: yearEnd)
+        add("Helsana", .healthBasic, members[2], premium: 112.40, .monthly, deductible: 0, end: yearEnd)
+        add("Helsana", .healthSupplementary, members[1], premium: 38.50, .monthly, end: yearEnd)
+        add("Mobiliar", .householdLiability, nil, premium: 410, .yearly, end: Day(today.year + 1, 3, 31))
+        add("AXA", .car, members[0], premium: 1_180, .yearly, end: Day(today.year + 1, 5, 31))
+        model.save()
     }
 
     /// Papers of the made-up Meier household, each with a small file in the test documents folder.

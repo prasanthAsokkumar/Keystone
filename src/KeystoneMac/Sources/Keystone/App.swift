@@ -74,7 +74,7 @@ enum Store {
 
     /// Every model kept in the database. New fields need defaults so existing stores keep loading.
     static let models: [any PersistentModel.Type] = [
-        Member.self, Account.self, Entry.self, HouseholdSettings.self, Document.self, Instalment.self,
+        Member.self, Account.self, Entry.self, HouseholdSettings.self, Document.self, Instalment.self, InsurancePolicy.self,
     ]
 
     /// Where documents are filed. Test and snapshot runs use a folder next to their /tmp store, never ~/Documents.

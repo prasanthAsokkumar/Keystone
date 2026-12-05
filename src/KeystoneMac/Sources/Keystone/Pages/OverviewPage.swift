@@ -22,7 +22,7 @@ struct OverviewPage: View {
                         .buttonStyle(.borderedProminent)
                 }
             } else {
-                ScrollView {
+                PageScroll {
                     MoneyCard(ledger: Ledger(accounts: accounts, entries: entries,
                                              financialYearStartMonth: settings.first?.financialYearStartMonth ?? 1),
                               openAccounts: openAccounts)
@@ -105,43 +105,6 @@ private struct MoneyCard: View {
     private func yearLabel(_ summary: RunwaySummary) -> String {
         let start = summary.yearStart.year
         return summary.yearStart.month == 1 ? String(start) : "\(start)/\(String(summary.yearEnd.year).suffix(2))"
-    }
-}
-
-/// One money tile: a label, a headline figure, and a few lines under it.
-private struct Tile<Lines: View>: View {
-    let title: LocalizedStringKey
-    let value: String
-    let negative: Bool
-    let action: (() -> Void)?
-    @ViewBuilder let lines: Lines
-
-    var body: some View {
-        let content = VStack(alignment: .leading, spacing: Space.sm) {
-            Text(title)
-                .font(.subheadline)
-                .foregroundStyle(.secondary)
-            Text(value)
-                .font(.title2.weight(.semibold).monospacedDigit())
-                .foregroundStyle(negative ? Tone.negative : .primary)
-                .contentTransition(.numericText())
-                .lineLimit(1)
-                .minimumScaleFactor(0.8)
-            VStack(alignment: .leading, spacing: Space.xs) { lines }
-                .font(.callout.monospacedDigit())
-                .foregroundStyle(.secondary)
-        }
-        .frame(maxWidth: .infinity, minHeight: Layout.tileMinHeight, alignment: .topLeading)
-        .card()
-        .accessibilityElement(children: .combine)
-
-        if let action {
-            Button(action: action) { content.contentShape(.rect) }
-                .buttonStyle(.plain)
-                .hoverFill(cornerRadius: Radius.md)
-        } else {
-            content
-        }
     }
 }
 

@@ -56,6 +56,8 @@ struct ContentView: View {
     private var inspector: some View {
         if model.documentForm != nil {
             DocumentForm()
+        } else if model.insuranceForm != nil {
+            InsuranceForm()
         } else {
             EntryForm()
         }
@@ -89,6 +91,7 @@ struct ContentView: View {
             case .overview: OverviewPage()
             case .transactions: TransactionsPage()
             case .documents: DocumentsPage()
+            case .insurance: InsurancePage()
             default: PlaceholderPage(place: place, tab: model.tab(of: place))
             }
         }

@@ -1,3 +1,4 @@
+import CoreGraphics
 import SwiftUI
 
 extension View {
@@ -57,5 +58,112 @@ struct Chip: View {
             .padding(.vertical, Space.xs)
             .foregroundStyle(tint ?? .secondary)
             .background((tint ?? .secondary).opacity(0.12), in: Capsule())
+    }
+}
+
+/// One money tile: a label, a headline figure, and a few lines under it.
+struct Tile<Lines: View>: View {
+    let title: LocalizedStringKey
+    let value: String
+    let negative: Bool
+    let action: (() -> Void)?
+    @ViewBuilder let lines: Lines
+
+    var body: some View {
+        let content = VStack(alignment: .leading, spacing: Space.sm) {
+            Text(title)
+                .font(.subheadline)
+                .foregroundStyle(.secondary)
+            Text(value)
+                .font(.title2.weight(.semibold).monospacedDigit())
+                .foregroundStyle(negative ? Tone.negative : .primary)
+                .contentTransition(.numericText())
+                .lineLimit(1)
+                .minimumScaleFactor(0.8)
+            VStack(alignment: .leading, spacing: Space.xs) { lines }
+                .font(.callout.monospacedDigit())
+                .foregroundStyle(.secondary)
+        }
+        .frame(maxWidth: .infinity, minHeight: Layout.tileMinHeight, alignment: .topLeading)
+        .card()
+        .accessibilityElement(children: .combine)
+
+        if let action {
+            Button(action: action) { content.contentShape(.rect) }
+                .buttonStyle(.plain)
+                .hoverFill(cornerRadius: Radius.md)
+        } else {
+            content
+        }
+    }
+}
+
+/// A titled dashboard card: a headline, an optional trailing control, and its content.
+struct DashboardCard<Trailing: View, Content: View>: View {
+    let title: LocalizedStringKey
+    @ViewBuilder let trailing: Trailing
+    @ViewBuilder let content: Content
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: Space.md) {
+            HStack(alignment: .firstTextBaseline) {
+                Text(title).font(.headline)
+                Spacer()
+                trailing
+            }
+            content
+        }
+        .card()
+    }
+}
+
+extension DashboardCard where Trailing == EmptyView {
+    init(_ title: LocalizedStringKey, @ViewBuilder content: () -> Content) {
+        self.title = title
+        trailing = EmptyView()
+        self.content = content()
+    }
+}
+
+extension DashboardCard {
+    init(_ title: LocalizedStringKey, @ViewBuilder trailing: () -> Trailing, @ViewBuilder content: () -> Content) {
+        self.title = title
+        self.trailing = trailing()
+        self.content = content()
+    }
+}
+
+/// The adaptive tile grid of dashboards: four across at the smallest window.
+struct TileGrid<Content: View>: View {
+    @ViewBuilder let content: Content
+
+    var body: some View {
+        LazyVGrid(columns: [GridItem(.adaptive(minimum: Layout.tileMinWidth), spacing: Space.md, alignment: .top)],
+                  alignment: .leading, spacing: Space.md) {
+            content
+        }
+    }
+}
+
+/// A dashboard page's scroll view. Snapshots without Screen Recording permission draw the view hierarchy, which
+/// leaves scroll views blank; there the page is laid out flat from the top instead, so it can still be reviewed.
+struct PageScroll<Content: View>: View {
+    @ViewBuilder let content: Content
+
+    static var flat: Bool {
+        ProcessInfo.processInfo.environment["APP_SNAPSHOT"] != nil && !CGPreflightScreenCaptureAccess()
+    }
+
+    var body: some View {
+        if Self.flat {
+            VStack(spacing: 0) {
+                content
+                Spacer(minLength: 0)
+            }
+            .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
+            .clipped()
+        } else {
+            ScrollView { content }
+        }
     }
 }
