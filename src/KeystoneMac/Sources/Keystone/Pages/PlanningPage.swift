@@ -10,7 +10,7 @@ struct PlanningPage: View {
     @Query private var entries: [Entry]
 
     var body: some View {
-        let ordered = goals.sorted { ($0.order, $0.createdAt) < ($1.order, $1.createdAt) }
+        let ordered = model.sorted(goals, list: .goals, options: SortOptions.goals)
         if ordered.isEmpty {
             ContentUnavailableView {
                 Label("No Savings Goals", systemImage: "target")
@@ -27,6 +27,7 @@ struct PlanningPage: View {
                     EmergencyFundCard(living: ledger.summary.livingCostsPerMonth)
                         .gridProbe("emergency", area: "planning")
                     DashboardCard("Savings Goals") {
+                        if ordered.count > 1 { SortMenu(list: .goals, options: SortOptions.goals) }
                         Button("Add Goal", systemImage: "plus") { model.newGoal() }
                             .help("Add a savings goal (File ▸ New ▸ Savings Goal…)")
                     } content: {
@@ -34,6 +35,7 @@ struct PlanningPage: View {
                             ForEach(Array(ordered.enumerated()), id: \.element.id) { index, goal in
                                 if index > 0 { Divider() }
                                 GoalRow(goal: goal, progress: model.progress(of: goal, ledger: ledger))
+                                    .reorderable(goal, in: ordered, when: model.listSort(.goals) == nil)
                             }
                         }
                     }

@@ -44,7 +44,7 @@ private struct ContractsTab: View {
 
     var body: some View {
         let today = Day.today
-        let ordered = contracts.filter { model.inView($0.member) }.sorted { ($0.order, $0.createdAt) < ($1.order, $1.createdAt) }
+        let ordered = model.sorted(contracts.filter { model.inView($0.member) }, list: .contracts, options: SortOptions.contracts(today: today))
         // Read so the deadlines redraw when a policy changes.
         let _ = policies.count
         let deadlines = model.deadlinesNextYear(today: today)
@@ -60,6 +60,8 @@ private struct ContractsTab: View {
             PageScroll {
                 VStack(alignment: .leading, spacing: Space.xl) {
                     DashboardCard("Contracts") {
+                        if ordered.count > 1 { SortMenu(list: .contracts, options: SortOptions.contracts(today: today)) }
+                    } content: {
                         if ordered.isEmpty {
                             Text("No contracts yet. Insurance deadlines are listed below.").foregroundStyle(.secondary)
                         } else {
@@ -67,6 +69,7 @@ private struct ContractsTab: View {
                                 ForEach(Array(ordered.enumerated()), id: \.element.id) { index, contract in
                                     if index > 0 { Divider() }
                                     ContractRow(contract: contract, today: today)
+                                        .reorderable(contract, in: ordered, when: model.listSort(.contracts) == nil)
                                 }
                             }
                         }

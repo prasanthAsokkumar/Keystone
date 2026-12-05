@@ -546,7 +546,7 @@ Screens: 03-transactions-expenses.png, 10-retirement.png, 17-contracts-dates.png
 Depends: S-005
 Acceptance:
 - [self] Sort survives a restart; lists with "manual" order can be reordered by drag.
-Status: todo
+Status: done — Tables (Transactions, per tab; Documents) remember the column title clicked. Card lists (Insurance policies, Contracts, Debts, Assets, Savings Goals) get a Sort By menu at the card's top right: Manual (the default) or a column (insurer/provider/name, premium/cost/owed/value/target, notice deadline/paid off/target date), ascending or descending. In Manual order a row is dragged onto another to take its place. Sorts are saved with the household's settings (HouseholdSettings.listSorts), so they survive a restart. Not yet: Retirement's pension accounts (grouped by member and pillar) and Contracts & Dates ▸ dates and warranties (always by date).
 
 ### S-050 Write a note
 As the user, I start a note, give it a project and pin it; it saves as I type.

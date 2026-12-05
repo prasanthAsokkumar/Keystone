@@ -33,6 +33,17 @@ nonisolated struct EntryRow: Identifiable, Hashable, Sendable {
     /// Newest first.
     static var defaultSort: [KeyPathComparator<EntryRow>] { [KeyPathComparator(\EntryRow.date, order: .reverse)] }
 
+    /// The table's column titles, by name, for the remembered sort (S-049).
+    static var table: TableColumns<EntryRow> {
+        TableColumns(columns: [("summary", { KeyPathComparator(\EntryRow.summary, order: $0) }),
+                               ("category", { KeyPathComparator(\EntryRow.category, order: $0) }),
+                               ("date", { KeyPathComparator(\EntryRow.date, order: $0) }),
+                               ("account", { KeyPathComparator(\EntryRow.account, order: $0) }),
+                               ("member", { KeyPathComparator(\EntryRow.member, order: $0) }),
+                               ("amount", { KeyPathComparator(\EntryRow.amount, order: $0) })],
+                     fallback: defaultSort)
+    }
+
     /// "CHF 1'100 / mo", income with "+".
     var amountText: String {
         let money = kind == .income ? Money.signed(amount, cents: true) : Money.text(amount, cents: true)

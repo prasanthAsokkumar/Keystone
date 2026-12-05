@@ -52,6 +52,16 @@ nonisolated struct DocumentRow: Identifiable, Sendable {
     }
 
     nonisolated static let defaultSort = [KeyPathComparator(\DocumentRow.date, order: .reverse)]
+
+    /// The table's column titles, by name, for the remembered sort (S-049).
+    static var table: TableColumns<DocumentRow> {
+        TableColumns(columns: [("title", { KeyPathComparator(\DocumentRow.title, order: $0) }),
+                               ("kind", { KeyPathComparator(\DocumentRow.kindText, order: $0) }),
+                               ("member", { KeyPathComparator(\DocumentRow.member, order: $0) }),
+                               ("date", { KeyPathComparator(\DocumentRow.date, order: $0) }),
+                               ("toPay", { KeyPathComparator(\DocumentRow.toPaySort, order: $0) })],
+                     fallback: defaultSort)
+    }
 }
 
 /// What the Documents filter row narrows to (S-016).
@@ -80,13 +90,13 @@ struct DocumentFilter: Equatable {
 struct DocumentsPage: View {
     @Environment(AppModel.self) private var model
     @Query private var documents: [Document]
-    @State private var sortOrder: [KeyPathComparator<DocumentRow>] = DocumentRow.defaultSort
     @State private var filter = DocumentFilter()
 
     var body: some View {
         let filer = model.filer
         let all = documents.filter { model.inView($0.member) }.map { DocumentRow($0, filer: filer) }
-        let rows = all.filter(filter.matches).sorted(using: sortOrder)
+        let sortOrder = model.tableSort(.documents, DocumentRow.table)
+        let rows = all.filter(filter.matches).sorted(using: sortOrder.wrappedValue)
         VStack(alignment: .leading, spacing: 0) {
             if all.isEmpty {
                 ContentUnavailableView {
@@ -185,7 +195,7 @@ struct DocumentsPage: View {
     private func table(_ rows: [DocumentRow]) -> some View {
         @Bindable var model = model
         let today = Day.today
-        return Table(rows, selection: $model.documentSelection, sortOrder: $sortOrder) {
+        return Table(rows, selection: $model.documentSelection, sortOrder: model.tableSort(.documents, DocumentRow.table)) {
             TableColumn("Title", value: \.title) { row in
                 HStack(spacing: Space.xs) {
                     Text(row.title).help(row.title)

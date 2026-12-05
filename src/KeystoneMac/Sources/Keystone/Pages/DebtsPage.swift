@@ -39,7 +39,7 @@ private struct DebtsTab: View {
 
     var body: some View {
         let today = Day.today
-        let ordered = debts.filter { model.inView($0.member) }.sorted { ($0.order, $0.createdAt) < ($1.order, $1.createdAt) }
+        let ordered = model.sorted(debts.filter { model.inView($0.member) }, list: .debts, options: SortOptions.debts(today: today))
         let plans = ordered.map { ($0, $0.plan) }
         if ordered.isEmpty {
             ContentUnavailableView {
@@ -55,8 +55,16 @@ private struct DebtsTab: View {
                     tiles(plans, today: today)
                         .gridProbe("tiles", area: "debts")
                     VStack(alignment: .leading, spacing: Space.md) {
+                        if ordered.count > 1 {
+                            HStack {
+                                Text("Your Debts").font(.headline)
+                                Spacer()
+                                SortMenu(list: .debts, options: SortOptions.debts(today: today))
+                            }
+                        }
                         ForEach(plans, id: \.0.id) { debt, plan in
                             DebtCard(debt: debt, plan: plan, today: today)
+                                .reorderable(debt, in: ordered, when: model.listSort(.debts) == nil)
                         }
                     }
                     .gridProbe("debts", area: "debts")

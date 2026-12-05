@@ -47,6 +47,45 @@ extension SelfTest {
         await runSearch(model)
         runNew(model)
         runStatement(model)
+        runSorting(model)
+    }
+
+    /// S-049 Sort any list: the choice is saved with the data; manual lists reorder by dragging one onto another.
+    static func runSorting(_ model: AppModel) {
+        let names = ["Selftest Gym", "Selftest Alpha Mobile", "Selftest Mid Internet"]
+        let made = names.enumerated().map { index, name in
+            let contract = Contract(provider: name, kind: .other)
+            contract.order = index
+            contract.cost = Decimal(10 * (index + 1))
+            model.context.insert(contract)
+            return contract
+        }
+        model.save()
+        let options = SortOptions.contracts(today: .today)
+        func shown() -> [String] { model.sorted(made, list: .contracts, options: options).map(\.provider) }
+        model.setListSort(nil, for: .contracts)
+        check("S-049 a list starts in its manual order", shown() == names)
+        model.setListSort(ListSort(column: "name", ascending: true), for: .contracts)
+        check("S-049 choosing a column sorts by it", shown() == ["Selftest Alpha Mobile", "Selftest Gym", "Selftest Mid Internet"])
+        model.setListSort(ListSort(column: "amount", ascending: false), for: .contracts)
+        let fresh = ModelContext(model.container)
+        let saved = (try? fresh.fetch(FetchDescriptor<HouseholdSettings>()))?.first?.listSorts ?? []
+        check("S-049 the sort is saved with the data, so it survives a restart",
+              ListSort.read(saved)["contracts"] == ListSort(column: "amount", ascending: false)
+              && shown() == ["Selftest Mid Internet", "Selftest Alpha Mobile", "Selftest Gym"])
+        let documents = model.tableSort(.documents, DocumentRow.table)
+        documents.wrappedValue = [KeyPathComparator(\DocumentRow.title, order: .forward)]
+        check("S-049 a table remembers the column title clicked", model.listSort(.documents) == ListSort(column: "title", ascending: true)
+              && documents.wrappedValue.first?.keyPath == \DocumentRow.title)
+        model.setListSort(nil, for: .documents)
+        model.setListSort(nil, for: .contracts)
+        model.move(made[2].dragKey, onto: made[0], in: made)
+        let reordered = (try? ModelContext(model.container).fetch(FetchDescriptor<Contract>()))?
+            .filter { contract in made.contains { $0.uuid == contract.uuid } }.sorted { $0.order < $1.order }.map(\.provider)
+        check("S-049 in manual order, dropping a row on another moves it there and is saved",
+              shown() == ["Selftest Mid Internet", "Selftest Gym", "Selftest Alpha Mobile"] && reordered == shown())
+        for contract in made { model.context.delete(contract) }
+        model.save()
     }
 
     /// S-048 Import a bank statement: tick, add, and a second import finds nothing new.

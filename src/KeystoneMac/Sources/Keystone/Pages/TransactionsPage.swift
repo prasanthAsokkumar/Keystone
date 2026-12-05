@@ -8,10 +8,13 @@ struct TransactionsPage: View {
     @Query private var accounts: [Account]
     @Query private var entries: [Entry]
     @State private var filter = EntryFilter()
-    @State private var sortOrder: [KeyPathComparator<EntryRow>] = EntryRow.defaultSort
 
     private var orderedAccounts: [Account] { accounts.sorted { ($0.order, $0.createdAt) < ($1.order, $1.createdAt) } }
     private var tab: TransactionsTab { model.transactionsTab }
+    /// Each tab remembers its own sort (S-049).
+    private var sortBinding: Binding<[KeyPathComparator<EntryRow>]> {
+        model.tableSort(SortedList(rawValue: tab.rawValue) ?? .expenses, EntryRow.table)
+    }
     private var allRows: [EntryRow] {
         let main = orderedAccounts.first
         return entries.filter { model.inView($0.member) }.filter(tab.lists).map { EntryRow($0, mainAccount: main) }
@@ -20,7 +23,7 @@ struct TransactionsPage: View {
     var body: some View {
         @Bindable var model = model
         let all = allRows
-        let rows = all.filter(filter.matches).sorted(using: sortOrder)
+        let rows = all.filter(filter.matches).sorted(using: sortBinding.wrappedValue)
         VStack(alignment: .leading, spacing: 0) {
             if tab == .year {
                 YearTab()
@@ -107,7 +110,7 @@ struct TransactionsPage: View {
 
     private func table(_ rows: [EntryRow]) -> some View {
         @Bindable var model = model
-        return Table(rows, selection: $model.selection, sortOrder: $sortOrder) {
+        return Table(rows, selection: $model.selection, sortOrder: sortBinding) {
             TableColumn("Description", value: \.summary) { row in
                 Text(row.summary).help(row.summary).accessibilityLabel(row.spoken)
             }

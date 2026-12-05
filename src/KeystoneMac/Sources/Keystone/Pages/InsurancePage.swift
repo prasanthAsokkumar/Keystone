@@ -8,7 +8,9 @@ struct InsurancePage: View {
     @Environment(AppModel.self) private var model
     @Query private var policies: [InsurancePolicy]
 
-    private var ordered: [InsurancePolicy] { policies.filter { model.inView($0.member) }.sorted { ($0.order, $0.createdAt) < ($1.order, $1.createdAt) } }
+    private var ordered: [InsurancePolicy] {
+        model.sorted(policies.filter { model.inView($0.member) }, list: .policies, options: SortOptions.policies(today: .today))
+    }
 
     var body: some View {
         let today = Day.today
@@ -25,6 +27,8 @@ struct InsurancePage: View {
                 }
                 .gridProbe("tiles", area: "insurance")
                 DashboardCard("Policies") {
+                    if ordered.count > 1 { SortMenu(list: .policies, options: SortOptions.policies(today: today)) }
+                } content: {
                     if ordered.isEmpty {
                         Text("No policies yet. Add your health insurance first: it has a fixed deadline, 30 November.")
                             .foregroundStyle(.secondary)
@@ -73,6 +77,7 @@ struct InsurancePage: View {
             ForEach(Array(policies.enumerated()), id: \.element.id) { index, policy in
                 if index > 0 { Divider() }
                 PolicyRow(policy: policy, today: today)
+                    .reorderable(policy, in: policies, when: model.listSort(.policies) == nil)
             }
         }
     }

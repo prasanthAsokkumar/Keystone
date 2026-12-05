@@ -139,6 +139,8 @@ final class HouseholdSettings {
     var hiddenCover: [String] = []
     /// "Needs your attention" kinds switched off with its filter (S-039), by `AttentionKind` raw value.
     var hiddenAttention: [String] = []
+    /// How each list is sorted (S-049), "list=column+" each; kept with the data so it survives a restart.
+    var listSorts: [String] = []
     /// The Calendar app calendar appointments sync with (S-044); empty while sync is off.
     var syncCalendarID: String = ""
     /// Events of appointments deleted in Keystone, to delete in Calendar at the next sync.

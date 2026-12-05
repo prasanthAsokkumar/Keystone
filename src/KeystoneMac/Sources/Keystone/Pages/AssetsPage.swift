@@ -9,7 +9,7 @@ struct AssetsTab: View {
 
     var body: some View {
         let today = Day.today
-        let ordered = assets.filter { model.inView($0.member) }.sorted { ($0.order, $0.createdAt) < ($1.order, $1.createdAt) }
+        let ordered = model.sorted(assets.filter { model.inView($0.member) }, list: .assets, options: SortOptions.assets(today: today))
         let held = ordered.filter { $0.soldOn.map { $0 > today } ?? true }
         if ordered.isEmpty {
             ContentUnavailableView {
@@ -25,10 +25,13 @@ struct AssetsTab: View {
                     tiles(held, today: today)
                         .gridProbe("tiles", area: "assets")
                     DashboardCard("Your Assets") {
+                        if ordered.count > 1 { SortMenu(list: .assets, options: SortOptions.assets(today: today)) }
+                    } content: {
                         VStack(spacing: 0) {
                             ForEach(Array(ordered.enumerated()), id: \.element.id) { index, asset in
                                 if index > 0 { Divider() }
                                 AssetRow(asset: asset, today: today)
+                                    .reorderable(asset, in: ordered, when: model.listSort(.assets) == nil)
                             }
                         }
                         GuideNote("For property, the tax return asks for the tax value, not the market value. A guide, not advice.")
