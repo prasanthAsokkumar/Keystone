@@ -12,32 +12,31 @@ struct OverviewPage: View {
     @Query private var settings: [HouseholdSettings]
 
     var body: some View {
-        Group {
-            if accounts.isEmpty {
-                ContentUnavailableView {
-                    Label("Add Your First Account", systemImage: "building.columns")
-                } description: {
-                    Text("Keystone shows your money once it knows the account your salary arrives in.")
-                } actions: {
-                    Button("Add Account") { model.newAccount() }
-                        .buttonStyle(.borderedProminent)
-                }
-            } else {
-                PageScroll {
-                    VStack(alignment: .leading, spacing: Space.xl) {
-                        MoneyCard(ledger: Ledger(accounts: accounts, entries: entries, debts: debts,
-                                                 financialYearStartMonth: settings.first?.financialYearStartMonth ?? 1),
-                                  openAccounts: openAccounts)
-                        if let suggestion = model.monthEndPillar3a() {
-                            MonthEndPillar3aCard(member: suggestion.member, amount: suggestion.amount, leftOver: suggestion.leftOver)
-                                .gridProbe("pillar3a", area: "overview")
-                        }
+        PageScroll {
+            VStack(alignment: .leading, spacing: Space.xl) {
+                WeekCard()
+                    .gridProbe("week", area: "overview")
+                if accounts.isEmpty {
+                    DashboardCard("Money") {
+                        Text("Keystone shows your money once it knows the account your salary arrives in.")
+                            .foregroundStyle(.secondary)
+                        Button("Add Your First Account") { model.newAccount() }
+                            .buttonStyle(.borderedProminent)
                     }
-                        .frame(maxWidth: Layout.contentMaxWidth, alignment: .leading)
-                        .padding(Space.margin)
-                        .gridArea("overview")
+                    .gridProbe("money-empty", area: "overview")
+                } else {
+                    MoneyCard(ledger: Ledger(accounts: accounts, entries: entries, debts: debts,
+                                             financialYearStartMonth: settings.first?.financialYearStartMonth ?? 1),
+                              openAccounts: openAccounts)
+                }
+                if let suggestion = model.monthEndPillar3a() {
+                    MonthEndPillar3aCard(member: suggestion.member, amount: suggestion.amount, leftOver: suggestion.leftOver)
+                        .gridProbe("pillar3a", area: "overview")
                 }
             }
+            .frame(maxWidth: Layout.contentMaxWidth, alignment: .leading)
+            .padding(Space.margin)
+            .gridArea("overview")
         }
         .navigationTitle("Overview")
         .navigationSubtitle(Text(Date.now, format: .dateTime.weekday(.wide).day().month(.wide)))

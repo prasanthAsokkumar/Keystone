@@ -58,6 +58,24 @@ extension SelfTest {
         model.quickTask = QuickTask()
         model.notice = nil
 
+        // S-038 This week
+        let late = TaskItem(title: "Selftest late task", due: Day.today.adding(days: -3))
+        model.context.insert(late)
+        let soon = Appointment(title: "Selftest soon", start: Day.today.adding(days: 3).date().addingTimeInterval(10 * 3600),
+                               end: Day.today.adding(days: 3).date().addingTimeInterval(11 * 3600))
+        model.context.insert(soon)
+        let far = TaskItem(title: "Selftest far task", due: Day.today.adding(days: 7))
+        model.context.insert(far)
+        model.save()
+        let week = model.thisWeek()
+        check("S-038 an overdue task sits on today", week.days[0].items.contains { $0.title == "Selftest late task" })
+        check("S-038 an appointment shows on its day with its time",
+              week.days[3].items.contains { $0.title == "Selftest soon" && $0.time != nil })
+        check("S-038 the week ends after seven days", !week.days.flatMap(\.items).contains { $0.title == "Selftest far task" })
+        [late, far].forEach(model.context.delete)
+        model.context.delete(soon)
+        model.save()
+
         // S-043 Appointments
         model.newAppointment()
         check("S-043 New Appointment opens the form on Agenda ▸ Appointments",

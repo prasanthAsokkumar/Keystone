@@ -22,6 +22,10 @@ enum Layout {
     static let filterSearchWidth: CGFloat = 220
     /// The leading symbol of a custom row (policies, contracts).
     static let rowIconWidth: CGFloat = 20
+    /// A day of "This Week" on the Overview (S-038).
+    static let dayTileHeight: CGFloat = 108
+    /// The colored dot in front of a week item.
+    static let dotSize: CGFloat = 6
     /// The day-and-month badge in front of an appointment.
     static let dateBadgeSize: CGFloat = 44
     /// The "Cancel by" column of policy and contract rows, so dates line up.

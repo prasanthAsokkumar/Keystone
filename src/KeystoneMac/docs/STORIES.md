@@ -446,7 +446,7 @@ Screens: 01-overview.png, 56-empty-overview.png
 Depends: S-007, S-042, S-043
 Acceptance:
 - [snap] `overview` This week matches 01; empty matches 56 ("A quiet week").
-Status: todo
+Status: done — This Week card first on the Overview: a summary line (counts, or "A quiet week: nothing planned."), seven day tiles from today with appointments (with times), tasks, bills, payments, notice deadlines, important dates and medicines running out, up to three per day and "+N more"; overdue tasks, bills and medicines move to today in red. Follows the person view. Snapshots: overview, empty-overview.
 
 ### S-039 See what needs my attention
 As the user, I see overdue and this week's bills, tasks due, notice deadlines within 60 days, dates in their lead time, warranties ending, inbox scans, medicines running out and anyone off sick, each with "Open".
