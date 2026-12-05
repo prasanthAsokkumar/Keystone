@@ -1,0 +1,39 @@
+# Architecture
+
+Keystone (native) is one Swift package with two targets. Read `CLAUDE.md` first for build and check commands.
+
+## Targets and direction
+
+```
+Keystone (app, SwiftUI, @MainActor)  ──depends on──▶  KeystoneKit (pure logic, no SwiftUI or SwiftData)
+```
+
+- **KeystoneKit**: Swiss rules and calculations on plain values (`Day`, `Money`, runway, schedules, notice
+  deadlines, QR-bills, taxes, retirement, medicines, sick pay, the person view rule…). Unit-tested with Swift
+  Testing in `Tests/KeystoneKitTests`. New logic goes here first, taking plain values.
+- **Keystone**: SwiftData models (`Models.swift`), one `@Observable @MainActor AppModel` split into
+  `AppModel+<Area>.swift` (drafts, actions, undo per area), pages and forms in `Pages/`, design tokens in `UI/`.
+  `Ledger` turns entries into Kit records once per refresh.
+
+## Seams
+
+- **Store location**: `APP_STORE` picks the SwiftData file; tests, snapshots and the self-test use /tmp.
+- **Clipboard**: copy actions take an `NSPasteboard` (default `.general`); the self-test passes a private one.
+- **Snapshot mode** (`APP_SNAPSHOT`) and **self-test** (`APP_SELFTEST`) run inside the real app on a seeded /tmp store.
+
+## The inspector
+
+`AppModel.inspector: InspectorForm?` is the one form shown in the inspector (`InspectorForm.swift`). Each form
+still has a `<name>Form` property, a view over `inspector`, so forms bind to `model.goalForm` as before.
+Setting a form replaces the open one; the statement form is the one that opens over another (its pension account).
+A new form: a draft type, a case, an accessor in `InspectorForm.swift`, the branch ContentView's switch asks for,
+and a File ▸ New item.
+
+## Threading
+
+Everything in the app target runs on the main actor. Reading PDF text, scanning QR-bills and reading the earlier
+app's database run in `Task.detached` and hand plain values back.
+
+## Reviews
+
+`docs/architecture-review-<date>.md` keeps each check-in's candidates; `docs/FIXLOG.md` keeps bugs and their rules.

@@ -15,6 +15,7 @@ SwiftData database and no server.
 
 ## Layout
 
+- `ARCHITECTURE.md`: targets, seams, the inspector form, threading.
 - `Sources/Keystone/` the app. `App.swift` has the window, menus, and the database location.
 - `Sources/KeystoneKit/` rules and data logic with no SwiftUI. Tests in `Tests/KeystoneKitTests/`.
 - `Package.swift` a Swift package. There is no Xcode project.

@@ -14,25 +14,9 @@ final class AppModel {
     var transactionsTab: TransactionsTab = TransactionsTab.saved() { didSet { saveTabs() } }
     /// The tab each place shows, so a place reopens the tab used last (S-010).
     var placeTabs: [SidebarItem: PlaceTab] = AppModel.savedTabs() { didSet { saveTabs() } }
-    /// The entry form in the inspector; nil when the inspector is closed.
-    var entryForm: EntryDraft?
-    /// The document form in the inspector (S-011).
-    var documentForm: DocumentDraft?
+    /// The form in the inspector; nil when the inspector is closed. Each form's own property is in InspectorForm.swift.
+    var inspector: InspectorForm?
     var documentSelection: Set<PersistentIdentifier> = []
-    /// The insurance form in the inspector (S-017).
-    var insuranceForm: InsuranceDraft?
-    var contractForm: ContractDraft?
-    var dateForm: DateDraft?
-    var warrantyForm: WarrantyDraft?
-    var debtForm: DebtDraft?
-    var assetForm: AssetDraft?
-    var pensionForm: PensionDraft?
-    var statementForm: StatementDraft?
-    var goalForm: GoalDraft?
-    var memberForm: MemberDraft?
-    var medicineForm: MedicineDraft?
-    var jobForm: EmploymentDraft?
-    var sickLeaveForm: SickLeaveDraft?
     /// The person view (S-037): every page shows only this member's items; nil shows everyone.
     var personView: PersistentIdentifier? {
         didSet { if let personView { householdMember = personView } }
@@ -95,29 +79,6 @@ final class AppModel {
     func entry(_ id: PersistentIdentifier) -> Entry? { context.model(for: id) as? Entry }
     func account(_ id: PersistentIdentifier?) -> Account? { id.flatMap { context.model(for: $0) as? Account } }
     func member(_ id: PersistentIdentifier?) -> Member? { id.flatMap { context.model(for: $0) as? Member } }
-
-    // MARK: Forms
-
-    /// The inspector holds one form at a time.
-    var isFormOpen: Bool { entryForm != nil || documentForm != nil || insuranceForm != nil || contractForm != nil || dateForm != nil || warrantyForm != nil || debtForm != nil || assetForm != nil || pensionForm != nil || statementForm != nil || goalForm != nil || memberForm != nil || medicineForm != nil || jobForm != nil || sickLeaveForm != nil }
-
-    func closeForms() {
-        entryForm = nil
-        documentForm = nil
-        insuranceForm = nil
-        contractForm = nil
-        dateForm = nil
-        warrantyForm = nil
-        debtForm = nil
-        assetForm = nil
-        pensionForm = nil
-        statementForm = nil
-        goalForm = nil
-        memberForm = nil
-        medicineForm = nil
-        jobForm = nil
-        sickLeaveForm = nil
-    }
 
     // MARK: Entries
 

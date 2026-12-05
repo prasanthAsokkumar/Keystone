@@ -54,36 +54,22 @@ struct ContentView: View {
 
     @ViewBuilder
     private var inspector: some View {
-        if model.documentForm != nil {
-            DocumentForm()
-        } else if model.insuranceForm != nil {
-            InsuranceForm()
-        } else if model.contractForm != nil {
-            ContractForm()
-        } else if model.dateForm != nil {
-            DateForm()
-        } else if model.warrantyForm != nil {
-            WarrantyForm()
-        } else if model.debtForm != nil {
-            DebtForm()
-        } else if model.assetForm != nil {
-            AssetForm()
-        } else if model.statementForm != nil {
-            StatementForm()
-        } else if model.pensionForm != nil {
-            PensionForm()
-        } else if model.goalForm != nil {
-            GoalForm()
-        } else if model.memberForm != nil {
-            MemberForm()
-        } else if model.medicineForm != nil {
-            MedicineForm()
-        } else if model.jobForm != nil {
-            EmploymentForm()
-        } else if model.sickLeaveForm != nil {
-            SickLeaveForm()
-        } else {
-            EntryForm()
+        switch model.inspector {
+        case .entry, nil: EntryForm()
+        case .document: DocumentForm()
+        case .insurance: InsuranceForm()
+        case .contract: ContractForm()
+        case .date: DateForm()
+        case .warranty: WarrantyForm()
+        case .debt: DebtForm()
+        case .asset: AssetForm()
+        case .pension: PensionForm()
+        case .statement: StatementForm()
+        case .goal: GoalForm()
+        case .member: MemberForm()
+        case .medicine: MedicineForm()
+        case .job: EmploymentForm()
+        case .sickLeave: SickLeaveForm()
         }
     }
 
