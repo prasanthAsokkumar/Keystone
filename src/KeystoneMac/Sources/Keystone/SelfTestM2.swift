@@ -1,4 +1,6 @@
+import AppKit
 import Foundation
+import PDFKit
 import SwiftData
 import KeystoneKit
 
@@ -158,5 +160,48 @@ extension SelfTest {
         model.delete(model.fetch(Document.self).filter { $0.title.hasPrefix("Lohnabrechnung") || $0.title == "Rechnung Garage" })
         model.notice = nil
         try? FileManager.default.removeItem(at: folder)
+
+        // S-015 Read a Swiss QR-bill (the Swiss Payment Standards' example bill)
+        let payload = """
+            SPC\n0200\n1\nCH4431999123000889012\nS\nRobert Schneider AG\nRue du Lac\n1268\n2501\nBiel\nCH\n\n\n\n\n\n\n\n\
+            1949.75\nCHF\nS\nPia-Maria Rutschmann-Schnyder\nGrosse Marktgasse\n28\n9400\nRorschach\nCH\nQRR\n\
+            210000000003139471430009017\nAuftrag vom 15.06.2020\nEPD\n//S1/10/10201409/11/200701/40/0:30
+            """
+        let qrFolder = FileManager.default.temporaryDirectory.appending(path: "keystone-qr-\(UUID().uuidString)")
+        try? FileManager.default.createDirectory(at: qrFolder, withIntermediateDirectories: true)
+        let png = qrFolder.appending(path: "scan.png")
+        let pdf = qrFolder.appending(path: "Rechnung.pdf")
+        if let image = QrBillScanner.image(of: payload) {
+            let rep = NSBitmapImageRep(cgImage: image)
+            try? rep.representation(using: .png, properties: [:])?.write(to: png)
+            if let page = PDFPage(image: NSImage(cgImage: image, size: NSSize(width: 400, height: 400))) {
+                let document = PDFDocument()
+                document.insert(page, at: 0)
+                document.write(to: pdf)
+            }
+        }
+        model.receive(files: [png])
+        await model.qrReading?.value
+        let form = model.documentForm
+        check("S-015 a QR-bill photo fills amount, payee, IBAN and reference",
+              form?.amount == Decimal(string: "1949.75") && form?.sender == "Robert Schneider AG"
+              && form?.paymentIban == "CH4431999123000889012" && form?.paymentReference == "210000000003139471430009017",
+              "\(form?.amountText ?? "") \(form?.sender ?? "") \(form?.paymentIban ?? "")")
+        check("S-015 the Swico terms give the due date", form?.hasDue == true && form.map { Day($0.dueDate) } == Day(2020, 7, 31))
+        model.closeForms()
+        model.receive(files: [pdf])
+        await model.qrReading?.value
+        check("S-015 a QR-bill in a PDF is read too", model.documentForm?.amount == Decimal(string: "1949.75"))
+        model.documentForm?.title = "Schneider"
+        let qrBill = model.saveDocumentForm()
+        check("S-015 the IBAN and reference are kept with the bill", qrBill?.paymentReference == "210000000003139471430009017")
+        model.receive(files: [png, pdf])
+        await model.qrReading?.value
+        check("S-015 a bill filed before is found by its QR reference",
+              model.bulkImport?.rows.first?.duplicate?.match == .sameBill && model.bulkImport?.rows.first?.include == false)
+        model.bulkImport = nil
+        if let qrBill { model.delete([qrBill]) }
+        model.notice = nil
+        try? FileManager.default.removeItem(at: qrFolder)
     }
 }

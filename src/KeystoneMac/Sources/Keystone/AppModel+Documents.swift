@@ -22,6 +22,9 @@ struct DocumentDraft: Equatable {
     /// The bill becomes a one-time expense on its due date (S-012).
     var addToExpenses = false
     var category = "Bills"
+    /// From a QR-bill (S-015): where to pay and the reference to quote.
+    var paymentIban = ""
+    var paymentReference = ""
     /// Pay in instalments (S-013): the parts, made by Split and editable one by one.
     var inParts = false
     var partCount = 3
@@ -67,6 +70,19 @@ struct DocumentDraft: Equatable {
     }
     var isValid: Bool { titleError == nil && amountError == nil && partsError == nil }
 
+    /// Fills in what a QR-bill says. Its amount, payee, IBAN and reference win over what was there.
+    mutating func apply(_ bill: QrBill) {
+        let reading = PaperReading(sender: sender, amount: amount, iban: paymentIban, reference: paymentReference,
+                                   date: nil, dueDate: hasDue ? Day(dueDate) : nil).with(bill)
+        sender = reading.sender
+        if let amount = reading.amount { amountText = Money.number(amount) }
+        paymentIban = reading.iban
+        paymentReference = reading.reference
+        if let due = reading.dueDate { hasDue = true; dueDate = due.date() }
+        if let invoiced = bill.invoiceDate { date = invoiced.date() }
+        if !kind.isPayable { kind = .bill }
+    }
+
     init(file: URL? = nil) {
         self.file = file
         if let file {
@@ -91,6 +107,8 @@ struct DocumentDraft: Equatable {
         paid = document.paidOn != nil
         paidDate = (document.paidOn ?? .today).date()
         notes = document.notes
+        paymentIban = document.paymentIban
+        paymentReference = document.paymentReference
         let partExpense = document.instalments.compactMap(\.expense).first
         addToExpenses = document.expense != nil || partExpense != nil
         category = (document.expense ?? partExpense)?.category ?? "Bills"
@@ -119,6 +137,7 @@ extension AppModel {
         if file == nil { draft.kind = .bill }
         documentForm = draft
         sidebar = .documents
+        if let file { readQrBill(file) }
     }
 
     func edit(_ document: Document) {
@@ -147,6 +166,8 @@ extension AppModel {
         document.dueDate = draft.kind.isPayable && draft.hasDue ? Day(draft.dueDate) : nil
         document.paidOn = draft.kind.isPayable && draft.paid && !draft.inParts ? Day(draft.paidDate) : nil
         document.notes = draft.notes
+        document.paymentIban = draft.paymentIban
+        document.paymentReference = draft.paymentReference
         if draft.editing == nil { context.insert(document) }
         syncParts(of: document, draft.kind.isPayable && draft.inParts ? draft.parts : [])
         syncExpense(of: document, add: draft.addToExpenses, category: draft.category)
@@ -320,7 +341,32 @@ extension AppModel {
         } else {
             closeForms()
             sidebar = .documents
-            bulkImport = BulkImport(files: files, filed: fetch(Document.self))
+            let bulk = BulkImport(files: files, filed: fetch(Document.self))
+            bulkImport = bulk
+            readQrBills(bulk)
+        }
+    }
+
+    /// Reads the file's QR-bill in the background and fills in the form, if it still shows that file.
+    func readQrBill(_ file: URL) {
+        qrReading = Task {
+            guard let bill = await QrBillScanner.read(file), documentForm?.file == file else { return }
+            documentForm?.apply(bill)
+        }
+    }
+
+    /// The same for every row of the list; a bill already filed is then found by its reference too.
+    func readQrBills(_ bulk: BulkImport) {
+        let filed = fetch(Document.self)
+        qrReading = Task {
+            for row in bulk.rows {
+                guard let bill = await QrBillScanner.read(row.file),
+                      let index = bulkImport?.rows.firstIndex(where: { $0.id == row.id }) else { continue }
+                bulkImport?.rows[index].draft.apply(bill)
+                if bulkImport?.rows[index].duplicate == nil, let draft = bulkImport?.rows[index].draft {
+                    bulkImport?.rows[index].markDuplicate(in: filed, reading: draft)
+                }
+            }
         }
     }
 
@@ -496,4 +542,15 @@ struct BulkImport: Identifiable, Equatable {
     }
 
     var count: Int { rows.filter(\.include).count }
+}
+
+extension BulkImport.Row {
+    /// After a QR-bill was read: the same reference, or the same sender, amount and date, is a repeat.
+    mutating func markDuplicate(in filed: [Document], reading draft: DocumentDraft) {
+        let facts = filed.map { PaperFacts(hash: $0.fileHash, reference: $0.paymentReference, sender: $0.sender, amount: $0.amount, date: $0.date) }
+        let paper = PaperFacts(reference: draft.paymentReference, sender: draft.sender, amount: draft.amount, date: Day(draft.date))
+        guard let found = DuplicateFinder.find(paper, in: facts) else { return }
+        duplicate = (filed[found.index].persistentModelID, filed[found.index].title, found.match)
+        include = false
+    }
 }

@@ -75,6 +75,20 @@ struct DocumentForm: View {
                     }
                 }
             }
+            if draft.kind.isPayable, !draft.paymentIban.isEmpty {
+                Section {
+                    LabeledContent("Account") {
+                        Text(Iban.formatted(draft.paymentIban)).monospaced().textSelection(.enabled)
+                    }
+                    if !draft.paymentReference.isEmpty {
+                        LabeledContent("Reference") {
+                            Text(QrBill.formatted(reference: draft.paymentReference)).monospaced().textSelection(.enabled)
+                        }
+                    }
+                } header: {
+                    Label("Pay To (from the QR-Bill)", systemImage: "qrcode")
+                }
+            }
             if draft.kind.isPayable, draft.inParts {
                 Section {
                     ForEach(binding.parts) { $part in

@@ -18,6 +18,8 @@ final class AppModel {
     var documentSelection: Set<PersistentIdentifier> = []
     /// The list of many files to file at once (S-014).
     var bulkImport: BulkImport?
+    /// Reading QR-bills of files just added (S-015); the self-test waits for it.
+    var qrReading: Task<Void, Never>?
     var accountSheet: AccountDraft?
     var showImport = false
     /// The open panel of Add Documents… (⌘O).
