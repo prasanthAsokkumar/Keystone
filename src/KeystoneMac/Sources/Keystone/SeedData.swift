@@ -56,5 +56,36 @@ enum SeedData {
             account.openingBalance = ledger.openingBalance(matching: balance, for: account)
         }
         model.save()
+        insertDocuments(into: model, today: today, members: [lukas, anna, sofia])
+    }
+
+    /// Papers of the made-up Meier household, each with a small file in the test documents folder.
+    static func insertDocuments(into model: AppModel, today: Day, members: [Member]) {
+        let (lukas, anna, sofia) = (members[0], members[1], members[2])
+        let scratch = FileManager.default.temporaryDirectory.appending(path: "keystone-seed-\(UUID().uuidString)")
+        try? FileManager.default.createDirectory(at: scratch, withIntermediateDirectories: true)
+        defer { try? FileManager.default.removeItem(at: scratch) }
+        func add(_ title: String, _ kind: DocumentKind, from sender: String, member: Member?, daysAgo: Int,
+                 amount: Decimal? = nil, dueIn: Int? = nil, paidDaysAgo: Int? = nil) {
+            let document = Document(title: title, kind: kind, date: today.adding(days: -daysAgo))
+            document.sender = sender
+            document.member = member
+            document.amount = amount
+            document.dueDate = dueIn.map { today.adding(days: $0) }
+            document.paidOn = paidDaysAgo.map { today.adding(days: -$0) }
+            let file = scratch.appending(path: "\(title).pdf")
+            try? Data("Made-up \(kind.englishName) \(title) \(sender)".utf8).write(to: file)
+            document.fileHash = DocumentFiler.hash(of: file) ?? ""
+            document.path = (try? model.filer.add(file, kind: kind, title: title, date: document.date, person: member?.name)) ?? ""
+            model.context.insert(document)
+        }
+        add("Dentist check-up", .bill, from: "Zahnarztpraxis Basel", member: anna, daysAgo: 12, amount: 340, dueIn: 18)
+        add("Electricity Q4", .bill, from: "IWB Basel", member: nil, daysAgo: 20, amount: 286.40, dueIn: -3)
+        add("Swisscom November", .invoice, from: "Swisscom", member: nil, daysAgo: 35, amount: 65, dueIn: -5, paidDaysAgo: 6)
+        add("Salary November", .payslip, from: "Roche", member: lukas, daysAgo: 8)
+        add("Kindergarten place", .letter, from: "Erziehungsdepartement Basel-Stadt", member: sofia, daysAgo: 40)
+        add("Household contents policy", .policy, from: "Mobiliar", member: nil, daysAgo: 300)
+        add("Tax assessment 2025", .notice, from: "Steuerverwaltung Basel-Stadt", member: nil, daysAgo: 60)
+        model.save()
     }
 }

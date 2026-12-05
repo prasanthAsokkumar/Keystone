@@ -11,5 +11,6 @@ shots=/tmp/Keystone-shots
 rm -rf ~/Library/Saved\ Application\ State/ch.keystone.native.savedState
 # Seed data only fills an empty store, so start from nothing.
 rm -f $store $store-shm $store-wal
+rm -rf ${store%.store}-documents   # the test documents folder next to the store
 rm -rf $shots
 APP_STORE=$store APP_SEED=1 APP_SNAPSHOT=$shots $app "$@"

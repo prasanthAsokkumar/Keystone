@@ -1,3 +1,4 @@
+import AppKit
 import SwiftData
 import SwiftUI
 
@@ -24,6 +25,7 @@ struct SettingsView: View {
             switch tab {
             case .general: GeneralSettings()
             case .accounts: AccountsSettings()
+            case .documents: DocumentsSettings()
             case .appearance: AppearanceSettings()
             }
         }
@@ -35,7 +37,7 @@ struct SettingsView: View {
 
 /// The Settings tabs. Snapshot mode walks through every case.
 enum SettingsTab: String, CaseIterable, Identifiable {
-    case general, accounts, appearance
+    case general, accounts, documents, appearance
 
     var id: String { rawValue }
 
@@ -43,6 +45,7 @@ enum SettingsTab: String, CaseIterable, Identifiable {
         switch self {
         case .general: "General"
         case .accounts: "Accounts"
+        case .documents: "Documents"
         case .appearance: "Appearance"
         }
     }
@@ -51,6 +54,7 @@ enum SettingsTab: String, CaseIterable, Identifiable {
         switch self {
         case .general: "gearshape"
         case .accounts: "building.columns"
+        case .documents: "doc.text"
         case .appearance: "paintpalette"
         }
     }
@@ -86,5 +90,44 @@ struct GeneralSettings: View {
             model.settings.financialYearStartMonth = $0
             model.save()
         }
+    }
+}
+
+/// Where documents are filed (S-011).
+struct DocumentsSettings: View {
+    @Environment(AppModel.self) private var model
+    @Query private var settings: [HouseholdSettings]
+
+    var body: some View {
+        let folder = model.documentsRoot.path(percentEncoded: false).replacingOccurrences(of: NSHomeDirectory(), with: "~")
+        Section {
+            LabeledContent("Documents Folder") {
+                Text(folder)
+                    .lineLimit(1)
+                    .truncationMode(.middle)
+                    .textSelection(.enabled)
+            }
+            HStack {
+                Button("Show in Finder") { model.openDocumentsFolder() }
+                Spacer()
+                if !(settings.first?.documentsFolder.isEmpty ?? true) {
+                    Button("Use Default") { model.setDocumentsFolder(nil) }
+                }
+                Button("Choose…") { choose() }
+            }
+        } footer: {
+            Text("Files are filed as Member/Year/Type/Date Title. Changing the folder doesn’t move files already filed.")
+                .font(.footnote).foregroundStyle(.secondary)
+        }
+    }
+
+    private func choose() {
+        let panel = NSOpenPanel()
+        panel.canChooseDirectories = true
+        panel.canChooseFiles = false
+        panel.canCreateDirectories = true
+        panel.prompt = String(localized: "Use Folder")
+        panel.directoryURL = model.documentsRoot
+        if panel.runModal() == .OK, let url = panel.url { model.setDocumentsFolder(url) }
     }
 }

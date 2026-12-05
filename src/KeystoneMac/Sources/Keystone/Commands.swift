@@ -20,7 +20,10 @@ struct KeystoneCommands: Commands {
                     .disabled(model.accounts.count < 2)
                 Divider()
                 Button("Account…") { model.newAccount() }
+                Button("Document…") { model.newDocument() }
             }
+            Button("Add Documents…") { model.pickingDocuments = true }
+                .keyboardShortcut("o")
             Divider()
             Button("Import from Earlier Keystone…") { model.showImport = true }
         }
@@ -46,16 +49,12 @@ struct KeystoneCommands: Commands {
         }
 
         CommandMenu("Item") {
-            Button("Edit") {
-                if let id = model.selection.first, let entry = model.entry(id) { model.edit(entry) }
-            }
-            .keyboardShortcut("e")
-            .disabled(model.sidebar != .transactions || model.selection.count != 1)
-            Button("Delete") {
-                model.delete(model.selection.compactMap(model.entry))
-            }
-            .keyboardShortcut(.delete)
-            .disabled(model.sidebar != .transactions || model.selection.isEmpty)
+            Button("Edit") { model.editSelection() }
+                .keyboardShortcut("e")
+                .disabled(model.currentSelection.count != 1)
+            Button("Delete") { model.deleteSelection() }
+                .keyboardShortcut(.delete)
+                .disabled(model.currentSelection.isEmpty)
         }
     }
 }

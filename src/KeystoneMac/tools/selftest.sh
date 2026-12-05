@@ -4,6 +4,7 @@ set -u
 rm -rf ~/Library/Saved\ Application\ State/ch.keystone.native.savedState
 store=/tmp/Keystone-self.store
 rm -f $store $store-shm $store-wal
+rm -rf ${store%.store}-documents   # the test documents folder next to the store
 # The Earlier Keystone import reads a copy of the made-up Meier database, never the real one.
 earlier=/tmp/Keystone-earlier.db
 cp "${0:A:h}/../Tests/KeystoneKitTests/Fixtures/earlier-keystone.db" $earlier

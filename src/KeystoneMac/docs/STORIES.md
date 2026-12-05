@@ -191,7 +191,7 @@ Acceptance:
 - [unit] The filed path follows the pattern; a name clash gets a number; deleted files go to `Deleted/`.
 - [self] Dropping a file on the window opens the form with the file attached.
 - [unit] The documents folder can be changed in Settings and defaults to `~/Documents/Keystone`.
-Status: todo
+Status: done (instalments and "add to expenses" arrive with S-012/S-013; filters with S-016)
 
 ### S-012 Mark a bill paid and add it to expenses
 As the user, I tick a bill as paid, or let its amount become a one-time expense on the due date.

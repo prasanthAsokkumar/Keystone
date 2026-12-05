@@ -67,6 +67,8 @@ enum Snapshot {
                 try? await Task.sleep(for: .seconds(0.8))
                 capture(to: "\(dir)/form-account-\(mode).png", window: NSApp.windows.first { $0.isSheet && $0.isVisible })
                 model.accountSheet = nil
+                try? await forms(model, dir: dir, mode: mode)
+                model.closeForms()
                 model.sidebar = .overview
             }
             if only == nil || only?.contains("settings") == true {
@@ -88,6 +90,17 @@ enum Snapshot {
             for window in NSApp.windows { if let sheet = window.attachedSheet { window.endSheet(sheet) } }
             NSApp.terminate(nil)
         }
+    }
+
+    /// M2's forms in the inspector: one capture each.
+    private static func forms(_ model: AppModel, dir: String, mode: String) async throws {
+        let scan = FileManager.default.temporaryDirectory.appending(path: "Rechnung Zahnarzt.pdf")
+        try? Data("snapshot".utf8).write(to: scan)
+        model.newDocument(file: scan)
+        model.documentForm?.amountText = "340"
+        model.documentForm?.hasDue = true
+        try await Task.sleep(for: .seconds(0.8))
+        capture(to: "\(dir)/form-document-\(mode).png")
     }
 
     /// Captures the real window with screencapture, so glass, sidebars, and

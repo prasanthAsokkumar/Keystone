@@ -13,8 +13,13 @@ final class AppModel {
     var placeTabs: [SidebarItem: PlaceTab] = AppModel.savedTabs() { didSet { saveTabs() } }
     /// The entry form in the inspector; nil when the inspector is closed.
     var entryForm: EntryDraft?
+    /// The document form in the inspector (S-011).
+    var documentForm: DocumentDraft?
+    var documentSelection: Set<PersistentIdentifier> = []
     var accountSheet: AccountDraft?
     var showImport = false
+    /// The open panel of Add Documents… (⌘O).
+    var pickingDocuments = false
     var notice: Notice?
     /// The row just added or saved, highlighted for a moment.
     var highlighted: PersistentIdentifier?
@@ -56,10 +61,21 @@ final class AppModel {
     func account(_ id: PersistentIdentifier?) -> Account? { id.flatMap { context.model(for: $0) as? Account } }
     func member(_ id: PersistentIdentifier?) -> Member? { id.flatMap { context.model(for: $0) as? Member } }
 
+    // MARK: Forms
+
+    /// The inspector holds one form at a time.
+    var isFormOpen: Bool { entryForm != nil || documentForm != nil }
+
+    func closeForms() {
+        entryForm = nil
+        documentForm = nil
+    }
+
     // MARK: Entries
 
     /// Opens an empty form, its type from the current tab (Income on Income…).
     func newEntry(kind: EntryKind? = nil) {
+        closeForms()
         var draft = EntryDraft()
         let tab = sidebar == .transactions ? transactionsTab : nil
         draft.kind = kind ?? (tab == .income ? .income : tab == .transfers ? .transfer : .expense)
@@ -70,6 +86,7 @@ final class AppModel {
     }
 
     func edit(_ entry: Entry) {
+        closeForms()
         entryForm = EntryDraft(entry: entry)
     }
 
@@ -213,7 +230,7 @@ final class AppModel {
         do { try context.save() } catch { print("Keystone could not save: \(error)") }
     }
 
-    private func registerUndo(_ name: String, notice text: String, _ undo: @escaping (AppModel) -> Void) {
+    func registerUndo(_ name: String, notice text: String, _ undo: @escaping (AppModel) -> Void) {
         undoManager?.registerUndo(withTarget: self) { undo($0) }
         undoManager?.setActionName(name)
         let manager = undoManager

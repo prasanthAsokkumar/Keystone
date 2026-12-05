@@ -114,6 +114,46 @@ final class HouseholdSettings {
     var financialYearStartMonth: Int = 1
     /// True once the Earlier Keystone import was offered (imported or "Start Empty").
     var importOffered: Bool = false
+    /// The documents folder; empty means the default, `~/Documents/Keystone` (S-011).
+    var documentsFolder: String = ""
 
     init() {}
+}
+
+/// A bill, letter or other paper. The file lives in the documents folder; this holds its details and path.
+@Model
+final class Document {
+    var title: String = ""
+    var kind: DocumentKind = DocumentKind.other
+    /// Who sent it: the company or office.
+    var sender: String = ""
+    @Relationship(deleteRule: .nullify) var member: Member?
+    /// The date printed on it.
+    var date: Day = Day(2026, 1, 1)
+    /// Amount to pay; bills and invoices only.
+    var amount: Decimal?
+    var dueDate: Day?
+    var paidOn: Day?
+    var notes: String = ""
+    /// Relative to the documents folder, with "/" separators. Empty when filed without a file.
+    var path: String = ""
+    /// SHA-256 of the file as filed, to notice the same file again (S-014).
+    var fileHash: String = ""
+    /// From a QR-bill (S-015).
+    var paymentIban: String = ""
+    var paymentReference: String = ""
+    /// The expense made from this bill (S-012).
+    @Relationship(deleteRule: .nullify) var expense: Entry?
+    var createdAt: Date = Date.now
+    var uuid: UUID = UUID()
+
+    init(title: String, kind: DocumentKind, date: Day) {
+        self.title = title
+        self.kind = kind
+        self.date = date
+    }
+
+    var isPaid: Bool { paidOn != nil }
+    /// A bill or invoice with an amount not paid yet.
+    var isOpenBill: Bool { kind.isPayable && !isPaid && (amount ?? 0) > 0 }
 }

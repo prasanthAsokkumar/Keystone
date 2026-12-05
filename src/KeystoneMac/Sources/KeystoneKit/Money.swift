@@ -30,6 +30,16 @@ public enum Money {
         return formatter.string(from: value as NSDecimalNumber) ?? "\(value)"
     }
 
+    /// True when the amount isn't whole francs, so bills show "CHF 286.40" and not "CHF 286".
+    public static func hasCents(_ value: Decimal) -> Bool {
+        var source = value, whole = Decimal()
+        NSDecimalRound(&whole, &source, 0, .plain)
+        return whole != value
+    }
+
+    /// Whole francs where that is all there is, centimes where there are some.
+    public static func exact(_ value: Decimal) -> String { text(value, cents: hasCents(value)) }
+
     /// Reads what people type: "1'234.50", "1234,50", "CHF 89", "1 234". Nil when it isn't a number.
     public static func parse(_ text: String) -> Decimal? {
         var s = text.replacingOccurrences(of: "CHF", with: "", options: .caseInsensitive)

@@ -20,5 +20,41 @@ extension SelfTest {
         model.sidebar = .documents
         check("S-010 a place without tabs has nothing to step", !model.hasTabs)
         model.sidebar = .overview
+
+        // S-011 File a document
+        check("S-011 test runs file into /tmp, never ~/Documents", model.documentsRoot.path.hasPrefix("/tmp") || model.documentsRoot.path.hasPrefix("/private/tmp"))
+        let scan = FileManager.default.temporaryDirectory.appending(path: "Dentist invoice.PDF")
+        try? Data("self-test dentist \(UUID())".utf8).write(to: scan)
+        model.receive(files: [scan])
+        check("S-011 a dropped file opens the form with the file attached", model.documentForm?.file == scan && model.sidebar == .documents)
+        check("S-011 the title starts as the file name", model.documentForm?.title == "Dentist invoice")
+        let anna = Member(name: "Anna")
+        model.context.insert(anna)
+        model.documentForm?.member = anna.persistentModelID
+        model.documentForm?.kind = .bill
+        model.documentForm?.sender = "Zahnarzt"
+        model.documentForm?.date = Day(2026, 3, 4).date()
+        model.documentForm?.amountText = "340"
+        let filed = model.saveDocumentForm()
+        check("S-011 the document is filed as Member/Year/Type/Date Title", filed?.path == "Anna/2026/Bills/2026-03-04 Dentist invoice.pdf",
+              filed?.path ?? "nil")
+        check("S-011 the file is copied into the documents folder", filed.map { model.filer.exists($0.path) } == true)
+        check("S-011 the original file stays where it was", FileManager.default.fileExists(atPath: scan.path))
+        model.receive(files: [scan])
+        model.documentForm?.member = anna.persistentModelID
+        model.documentForm?.date = Day(2026, 3, 4).date()
+        let again = model.saveDocumentForm()
+        check("S-011 a name clash gets a number", again?.path == "Anna/2026/Bills/2026-03-04 Dentist invoice (2).pdf", again?.path ?? "nil")
+        if let filed {
+            let path = filed.path
+            model.delete([filed])
+            check("S-011 a deleted document's file goes to Deleted/", model.filer.exists("Deleted/2026-03-04 Dentist invoice.pdf") && !model.filer.exists(path))
+            model.notice?.undo?()
+            let back = model.fetch(Document.self).first { $0.path == path }
+            check("S-011 Undo brings the document and its file back", back != nil && model.filer.exists(path))
+        }
+        if let again { model.delete([again]) }
+        model.notice = nil
+        try? FileManager.default.removeItem(at: scan)
     }
 }

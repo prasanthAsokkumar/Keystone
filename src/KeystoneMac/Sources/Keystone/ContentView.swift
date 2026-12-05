@@ -14,11 +14,21 @@ struct ContentView: View {
         } detail: {
             page
                 .inspector(isPresented: inspectorShown) {
-                    EntryForm()
+                    inspector
                         .inspectorColumnWidth(min: Layout.inspectorMin, ideal: Layout.inspectorIdeal, max: Layout.inspectorMax)
                 }
         }
         .overlay(alignment: .bottom) { NoticeView() }
+        // Files dropped anywhere on the window are filed as documents (S-011).
+        .dropDestination(for: URL.self) { urls, _ in
+            let files = urls.filter(\.isFileURL)
+            guard !files.isEmpty else { return false }
+            model.receive(files: files)
+            return true
+        }
+        .fileImporter(isPresented: $model.pickingDocuments, allowedContentTypes: [.item], allowsMultipleSelection: true) { result in
+            if case .success(let urls) = result { model.receive(files: urls) }
+        }
         .sheet(item: model.accountSheet(inSettings: false)) { _ in AccountSheet() }
         .sheet(isPresented: $model.showImport) { ImportSheet() }
         .onAppear { model.undoManager = undoManager }
@@ -35,8 +45,17 @@ struct ContentView: View {
     }
 
     private var inspectorShown: Binding<Bool> {
-        Binding { model.entryForm != nil } set: { shown in
-            if !shown { model.entryForm = nil } else if model.entryForm == nil { model.newEntry() }
+        Binding { model.isFormOpen } set: { shown in
+            if !shown { model.closeForms() } else if !model.isFormOpen { model.newEntry() }
+        }
+    }
+
+    @ViewBuilder
+    private var inspector: some View {
+        if model.documentForm != nil {
+            DocumentForm()
+        } else {
+            EntryForm()
         }
     }
 
@@ -67,6 +86,7 @@ struct ContentView: View {
             switch place {
             case .overview: OverviewPage()
             case .transactions: TransactionsPage()
+            case .documents: DocumentsPage()
             default: PlaceholderPage(place: place, tab: model.tab(of: place))
             }
         }

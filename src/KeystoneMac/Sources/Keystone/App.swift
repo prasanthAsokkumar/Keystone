@@ -1,6 +1,7 @@
 import AppKit
 import SwiftData
 import SwiftUI
+import KeystoneKit
 
 // Keystone
 //   Keystone                      the app
@@ -71,9 +72,21 @@ enum Store {
         return dir.appending(path: "Keystone.store")
     }
 
+    /// Every model kept in the database. New fields need defaults so existing stores keep loading.
+    static let models: [any PersistentModel.Type] = [
+        Member.self, Account.self, Entry.self, HouseholdSettings.self, Document.self,
+    ]
+
+    /// Where documents are filed. Test and snapshot runs use a folder next to their /tmp store, never ~/Documents.
+    static func documentsRoot(setting: String) -> URL {
+        if let path = ProcessInfo.processInfo.environment["APP_DOCUMENTS"], !path.isEmpty { return URL(fileURLWithPath: path) }
+        if isOverridden { return url.deletingLastPathComponent().appending(path: url.deletingPathExtension().lastPathComponent + "-documents") }
+        return setting.isEmpty ? DocumentFiler.defaultRoot() : URL(fileURLWithPath: setting)
+    }
+
     static func makeContainer() -> ModelContainer {
         do {
-            return try ModelContainer(for: Member.self, Account.self, Entry.self, HouseholdSettings.self, configurations: ModelConfiguration(url: url))
+            return try ModelContainer(for: Schema(models), configurations: ModelConfiguration(url: url))
         } catch {
             fatalError("Could not open the database at \(url.path): \(error)")
         }
