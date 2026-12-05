@@ -44,7 +44,7 @@ private struct ContractsTab: View {
 
     var body: some View {
         let today = Day.today
-        let ordered = contracts.sorted { ($0.order, $0.createdAt) < ($1.order, $1.createdAt) }
+        let ordered = contracts.filter { model.inView($0.member) }.sorted { ($0.order, $0.createdAt) < ($1.order, $1.createdAt) }
         // Read so the deadlines redraw when a policy changes.
         let _ = policies.count
         let deadlines = model.deadlinesNextYear(today: today)
@@ -179,7 +179,7 @@ private struct DatesTab: View {
 
     var body: some View {
         let today = Day.today
-        let ordered = dates.sorted { $0.next(today: today) < $1.next(today: today) }
+        let ordered = dates.filter { model.inView($0.member) }.sorted { $0.next(today: today) < $1.next(today: today) }
         if ordered.isEmpty {
             ContentUnavailableView {
                 Label("No Dates", systemImage: "calendar.badge.exclamationmark")
@@ -261,6 +261,7 @@ private struct WarrantiesTab: View {
 
     var body: some View {
         let today = Day.today
+        let warranties = self.warranties.filter { model.inView($0.member) }
         let covered = warranties.filter { $0.until >= today }.sorted { $0.until < $1.until }
         let ended = warranties.filter { $0.until < today }.sorted { $0.until > $1.until }
         if warranties.isEmpty {

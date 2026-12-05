@@ -433,7 +433,7 @@ Depends: S-010, S-034
 Acceptance:
 - [snap] `person-view` matches 49 with the bar under the title.
 - [unit] Shared items (no person) are left out, as each page's own person filter does.
-Status: todo
+Status: done — Show menu at the bottom of the sidebar and View ▸ Show (⌥⌘0, ⌥⌘1…); a bar under the toolbar with Show Everyone; Transactions, Documents, Insurance, Contracts & dates, Debts, Assets and Retirement lists narrow to the member; Household opens on them. Overview lists follow in S-038/S-039; money totals stay household-wide.
 
 ## M3 Time
 

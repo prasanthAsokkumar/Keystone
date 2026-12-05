@@ -33,7 +33,7 @@ private struct PensionAccountsTab: View {
 
     var body: some View {
         let today = Day.today
-        let ordered = accounts.sorted { ($0.order, $0.createdAt) < ($1.order, $1.createdAt) }
+        let ordered = accounts.filter { model.inView($0.member) }.sorted { ($0.order, $0.createdAt) < ($1.order, $1.createdAt) }
         if ordered.isEmpty {
             ContentUnavailableView {
                 Label("No Pension Accounts", systemImage: "shield.lefthalf.filled")

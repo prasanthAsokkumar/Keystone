@@ -20,3 +20,12 @@ public enum Household {
         return lines.joined(separator: "\n") + "\n"
     }
 }
+
+/// The person view (S-037): with a member picked, only their own items show. Shared items (no member) are left
+/// out, as each page's own member filter does.
+public enum PersonView {
+    public static func shows<ID: Equatable>(item: ID?, person: ID?) -> Bool {
+        guard let person else { return true }
+        return item == person
+    }
+}

@@ -14,7 +14,7 @@ struct TransactionsPage: View {
     private var tab: TransactionsTab { model.transactionsTab }
     private var allRows: [EntryRow] {
         let main = orderedAccounts.first
-        return entries.filter(tab.lists).map { EntryRow($0, mainAccount: main) }
+        return entries.filter { model.inView($0.member) }.filter(tab.lists).map { EntryRow($0, mainAccount: main) }
     }
 
     var body: some View {
@@ -94,7 +94,7 @@ struct TransactionsPage: View {
 
     private func header(all: [EntryRow]) -> some View {
         VStack(alignment: .leading, spacing: Space.md) {
-            Text(tab.headline(entries, today: .today))
+            Text(tab.headline(entries.filter { model.inView($0.member) }, today: .today))
                 .font(.title2.weight(.semibold).monospacedDigit())
                 .gridProbe("headline", area: "transactions")
             FilterBar(filter: $filter, rows: all, showsMember: tab != .transfers)

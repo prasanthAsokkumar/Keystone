@@ -9,7 +9,7 @@ struct AssetsTab: View {
 
     var body: some View {
         let today = Day.today
-        let ordered = assets.sorted { ($0.order, $0.createdAt) < ($1.order, $1.createdAt) }
+        let ordered = assets.filter { model.inView($0.member) }.sorted { ($0.order, $0.createdAt) < ($1.order, $1.createdAt) }
         let held = ordered.filter { $0.soldOn.map { $0 > today } ?? true }
         if ordered.isEmpty {
             ContentUnavailableView {

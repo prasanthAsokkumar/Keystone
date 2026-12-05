@@ -98,6 +98,7 @@ struct ContentView: View {
                 }
             }
         }
+        .safeAreaInset(edge: .bottom) { PersonPicker() }
         .navigationSplitViewColumnWidth(min: Layout.sidebarMin, ideal: Layout.sidebarIdeal)
     }
 
@@ -124,6 +125,9 @@ struct ContentView: View {
             case .household: HouseholdPage()
             default: PlaceholderPage(place: place, tab: model.tab(of: place))
             }
+        }
+        .safeAreaInset(edge: .top, spacing: 0) {
+            if let person = model.personViewMember { PersonViewBar(person: person) }
         }
         .toolbar {
             if place != .transactions {

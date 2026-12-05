@@ -17,3 +17,16 @@ struct HouseholdTests {
         #expect(text == "Anna Meier (3 Sep 1988)\nBlood type: A+\nAllergies: Penicillin; Pollen\n")
     }
 }
+
+struct PersonViewTests {
+    @Test func everyoneShowsAll() {
+        #expect(PersonView.shows(item: Optional<Int>.none, person: nil))
+        #expect(PersonView.shows(item: 1, person: nil))
+    }
+
+    @Test func aPersonShowsOnlyTheirOwnAndLeavesSharedOut() {
+        #expect(PersonView.shows(item: 1, person: 1))
+        #expect(!PersonView.shows(item: 2, person: 1))
+        #expect(!PersonView.shows(item: Optional<Int>.none, person: 1))
+    }
+}

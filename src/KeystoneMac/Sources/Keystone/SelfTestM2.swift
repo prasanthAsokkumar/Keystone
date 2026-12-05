@@ -589,8 +589,14 @@ extension SelfTest {
         check("S-036 day counts read “1 day” and “3 days”", AppModel.daysText(1) == "1 day" && AppModel.daysText(3) == "3 days")
         check("S-036 Bern scale line without a sick pay insurer", job.flatMap { model.sickPayLine(for: $0) }?.contains("2 months") == true)
 
+        // S-037 Person view
+        model.show(person: patient)
+        check("S-037 the person view shows the member's own items and hides shared ones",
+              model.inView(patient) && !model.inView(nil) && model.householdMember == patient.persistentModelID)
+
         model.undoManager?.removeAllActions()
         model.delete(patient)
+        check("S-037 deleting the shown member shows everyone again", model.personView == nil)
         check("S-034 deleting a member deletes their medicines", !model.fetch(Medicine.self).contains { $0.name == "Selftest tablets" })
         check("S-036 deleting a member deletes their jobs and sick days",
               !model.fetch(Employment.self).contains { $0.employer == "Selftest Spital" } && model.fetch(SickLeave.self).allSatisfy { $0.member != nil })

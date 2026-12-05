@@ -8,7 +8,7 @@ struct InsurancePage: View {
     @Environment(AppModel.self) private var model
     @Query private var policies: [InsurancePolicy]
 
-    private var ordered: [InsurancePolicy] { policies.sorted { ($0.order, $0.createdAt) < ($1.order, $1.createdAt) } }
+    private var ordered: [InsurancePolicy] { policies.filter { model.inView($0.member) }.sorted { ($0.order, $0.createdAt) < ($1.order, $1.createdAt) } }
 
     var body: some View {
         let today = Day.today

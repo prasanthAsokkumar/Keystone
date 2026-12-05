@@ -39,7 +39,7 @@ private struct DebtsTab: View {
 
     var body: some View {
         let today = Day.today
-        let ordered = debts.sorted { ($0.order, $0.createdAt) < ($1.order, $1.createdAt) }
+        let ordered = debts.filter { model.inView($0.member) }.sorted { ($0.order, $0.createdAt) < ($1.order, $1.createdAt) }
         let plans = ordered.map { ($0, $0.plan) }
         if ordered.isEmpty {
             ContentUnavailableView {

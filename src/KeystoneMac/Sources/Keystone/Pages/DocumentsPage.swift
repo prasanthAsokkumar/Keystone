@@ -85,7 +85,7 @@ struct DocumentsPage: View {
 
     var body: some View {
         let filer = model.filer
-        let all = documents.map { DocumentRow($0, filer: filer) }
+        let all = documents.filter { model.inView($0.member) }.map { DocumentRow($0, filer: filer) }
         let rows = all.filter(filter.matches).sorted(using: sortOrder)
         VStack(alignment: .leading, spacing: 0) {
             if all.isEmpty {
@@ -125,7 +125,7 @@ struct DocumentsPage: View {
 
     private func header(_ rows: [DocumentRow]) -> some View {
         let open = rows.filter(\.isOpenBill)
-        let total = documents.reduce(Decimal(0)) { $0 + $1.amountLeft }
+        let total = documents.filter { model.inView($0.member) }.reduce(Decimal(0)) { $0 + $1.amountLeft }
         return VStack(alignment: .leading, spacing: Space.md) {
             Text(open.isEmpty ? String(localized: "Nothing to pay")
                  : String(localized: "\(Money.exact(total)) to pay on \(open.count) bills"))

@@ -33,6 +33,10 @@ final class AppModel {
     var medicineForm: MedicineDraft?
     var jobForm: EmploymentDraft?
     var sickLeaveForm: SickLeaveDraft?
+    /// The person view (S-037): every page shows only this member's items; nil shows everyone.
+    var personView: PersistentIdentifier? {
+        didSet { if let personView { householdMember = personView } }
+    }
     /// The member Household shows (S-034); nil for the first.
     var householdMember: PersistentIdentifier?
     /// The member waiting for "Delete?" to be confirmed.

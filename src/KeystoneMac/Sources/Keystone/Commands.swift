@@ -68,6 +68,16 @@ struct KeystoneCommands: Commands {
             Button("Next Year") { model.stepYear(by: 1) }
                 .keyboardShortcut("]", modifiers: [.command, .option])
                 .disabled(!model.hasYears)
+            Divider()
+            Menu("Show") {
+                Toggle("Everyone", isOn: Binding { model.personView == nil } set: { if $0 { model.show(person: nil) } })
+                    .keyboardShortcut("0", modifiers: [.command, .option])
+                ForEach(Array(model.members.prefix(9).enumerated()), id: \.element.id) { index, member in
+                    Toggle(member.name, isOn: Binding { model.personView == member.persistentModelID } set: { if $0 { model.show(person: member) } })
+                        .keyboardShortcut(KeyEquivalent(Character("\(index + 1)")), modifiers: [.command, .option])
+                }
+            }
+            .disabled(model.members.isEmpty)
         }
 
         CommandMenu("Go") {

@@ -50,6 +50,18 @@ struct MemberDraft: Equatable {
 extension AppModel {
     var members: [Member] { fetch(Member.self).sorted { $0.createdAt < $1.createdAt } }
 
+    /// Whether an item with this member shows in the person view; shared items show only for everyone.
+    func inView(_ member: Member?) -> Bool {
+        PersonView.shows(item: member?.persistentModelID, person: personView)
+    }
+
+    var personViewMember: Member? { member(personView) }
+
+    /// "Everyone" or a member, from the sidebar menu or View ▸ Show.
+    func show(person member: Member?) {
+        personView = member?.persistentModelID
+    }
+
     /// The member Household shows: the one picked last, or the first.
     var shownMember: Member? {
         let all = members
@@ -103,6 +115,7 @@ extension AppModel {
     func delete(_ member: Member) {
         if memberForm?.editing == member.persistentModelID { memberForm = nil }
         if householdMember == member.persistentModelID { householdMember = nil }
+        if personView == member.persistentModelID { personView = nil }
         let name = member.name
         // The member relationships have no inverse, so SwiftData wouldn't clear them: each item becomes shared here.
         func share<T: PersistentModel>(_ type: T.Type, _ path: ReferenceWritableKeyPath<T, Member?>) {
