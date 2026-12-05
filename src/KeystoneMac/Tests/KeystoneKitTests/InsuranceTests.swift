@@ -35,3 +35,28 @@ struct NoticeDeadlineTests {
         #expect(InsuranceKind.car.category == "Other insurance")
     }
 }
+
+@Suite("Health costs")
+struct HealthCostTests {
+    @Test func maximumIsDeductiblePlusCappedShare() {
+        #expect(HealthCosts.maximum(deductible: 2_500, isChild: false) == 3_200)
+        #expect(HealthCosts.maximum(deductible: 0, isChild: true) == 350)
+        #expect(HealthCosts.isChild(birthDate: Day(2019, 5, 1), in: 2026))
+        #expect(HealthCosts.isChild(birthDate: Day(2008, 5, 1), in: 2026))
+        #expect(!HealthCosts.isChild(birthDate: Day(2007, 5, 1), in: 2026))
+    }
+
+    @Test func costSharingBills() {
+        #expect(HealthCosts.isCostSharing(title: "Leistungsabrechnung März", sender: "", healthInsurers: []))
+        #expect(HealthCosts.isCostSharing(title: "Rechnung", sender: "Helsana Versicherungen AG", healthInsurers: ["Helsana"]))
+        #expect(!HealthCosts.isCostSharing(title: "Prämienrechnung", sender: "Helsana", healthInsurers: ["Helsana"]))
+        #expect(!HealthCosts.isCostSharing(title: "Rechnung", sender: "IWB", healthInsurers: ["Helsana"]))
+    }
+
+    @Test func personSummary() {
+        let person = HealthCosts.person(premiums: [412.30, 412.30], costSharing: [480, 120], deductible: 300, isChild: false)
+        #expect(person.premiums == Decimal(string: "824.6") && person.costSharing == 600)
+        #expect(person.maximum == 1_000 && person.stillPossible == 400)
+        #expect(HealthCosts.person(premiums: [], costSharing: [], deductible: nil, isChild: false).stillPossible == nil)
+    }
+}

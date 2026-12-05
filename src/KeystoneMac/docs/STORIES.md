@@ -257,7 +257,7 @@ Depends: S-017, S-011
 Acceptance:
 - [unit] Maximum = deductible + 10% share capped at 700 (children 350).
 - [snap] `insurance` Health costs card with year stepper matches 15.
-Status: todo
+Status: done
 
 ### S-019 Check which common insurances are missing
 As the user, I see the insurances most Swiss households have, which I have, and mark gaps "doesn't apply".

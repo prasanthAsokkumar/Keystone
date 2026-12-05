@@ -69,3 +69,16 @@ struct Ledger {
 
     var thisMonth: (income: Decimal, spending: Decimal, toCome: Decimal) { MonthFigures.of(records, today: today) }
 }
+
+extension Entry {
+    /// This entry alone as KeystoneKit sees it, to expand its times (account ids don't matter here).
+    func record(id: Int = 0) -> EntryRecord {
+        EntryRecord(id: id, description: summary, category: category, amount: amount, kind: kind, recurrence: recurrence,
+                    date: date, endDate: endDate, changes: Dictionary(changes.map { ($0.date, $0.amount) }, uniquingKeysWith: { a, _ in a }))
+    }
+
+    /// What this entry adds up to between two days, each time with its own amount.
+    func total(from: Day, to: Day) -> Decimal {
+        Schedule.expand([record()], from: from, to: to).reduce(Decimal(0)) { $0 + $1.amount }
+    }
+}

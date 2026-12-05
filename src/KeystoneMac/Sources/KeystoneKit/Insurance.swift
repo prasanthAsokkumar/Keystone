@@ -43,3 +43,42 @@ public enum Premiums {
         }
     }
 }
+
+/// Health costs per calendar year and person: premiums, cost sharing, and the most cost sharing can reach (S-018).
+public enum HealthCosts {
+    /// The own share is 10% of costs above the deductible, capped at CHF 700 a year for adults, 350 for children.
+    public static func shareCap(isChild: Bool) -> Decimal { isChild ? 350 : 700 }
+
+    /// The most a person pays themselves in a year: deductible + the capped 10% share.
+    public static func maximum(deductible: Decimal, isChild: Bool) -> Decimal { deductible + shareCap(isChild: isChild) }
+
+    /// Children under Swiss health insurance: up to the year they turn 18.
+    public static func isChild(birthDate: Day?, in year: Int) -> Bool {
+        guard let birthDate else { return false }
+        return year - birthDate.year <= 18
+    }
+
+    /// Cost-sharing bills (Leistungsabrechnungen) say so in their title, or come from a health insurer and aren't premiums.
+    public static func isCostSharing(title: String, sender: String, healthInsurers: [String]) -> Bool {
+        let words = ["leistungsabrechnung", "kostenbeteiligung", "cost sharing", "participation aux coûts", "decompte de prestations",
+                     "décompte de prestations", "selbstbehalt", "franchise"]
+        if words.contains(where: { title.localizedCaseInsensitiveContains($0) }) { return true }
+        let premium = ["prämie", "praemie", "premium", "prime"].contains { title.localizedCaseInsensitiveContains($0) }
+        return !premium && healthInsurers.contains { DuplicateFinder.sameSender($0, sender) }
+    }
+
+    public struct Person: Equatable, Sendable {
+        public let premiums: Decimal
+        public let costSharing: Decimal
+        /// Nil without a basic health policy with a deductible.
+        public let maximum: Decimal?
+        /// What cost sharing can still add this year.
+        public var stillPossible: Decimal? { maximum.map { max(0, $0 - costSharing) } }
+        public var total: Decimal { premiums + costSharing }
+    }
+
+    public static func person(premiums: [Decimal], costSharing: [Decimal], deductible: Decimal?, isChild: Bool) -> Person {
+        Person(premiums: premiums.reduce(0, +), costSharing: costSharing.reduce(0, +),
+               maximum: deductible.map { maximum(deductible: $0, isChild: isChild) })
+    }
+}

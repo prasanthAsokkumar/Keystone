@@ -130,7 +130,91 @@ private struct PolicyRow: View {
     }
 }
 
-/// Health costs and Your Cover arrive with S-018 and S-019.
+/// The cards under Policies: Health Costs (S-018) and Your Cover (S-019).
 struct InsuranceExtraCards: View {
-    var body: some View { EmptyView() }
+    var body: some View {
+        HealthCostsCard()
+            .gridProbe("health-costs", area: "insurance")
+    }
+}
+
+/// Per person for a calendar year: health premiums, cost sharing, and how much more it can be (S-018).
+struct HealthCostsCard: View {
+    @Environment(AppModel.self) private var model
+    @Query(sort: \Member.createdAt) private var members: [Member]
+    @Query private var entries: [Entry]
+    @Query private var documents: [Document]
+    @Query private var policies: [InsurancePolicy]
+    @State private var year = Day.today.year
+
+    var body: some View {
+        let rows = members.map { ($0, figures(for: $0)) }.filter { $0.1.total > 0 || $0.1.maximum != nil }
+        DashboardCard("Health Costs") {
+            HStack(spacing: Space.xs) {
+                Button("Previous Year", systemImage: "chevron.left") { year -= 1 }
+                Text(String(year)).monospacedDigit().frame(minWidth: Layout.yearLabelWidth)
+                Button("Next Year", systemImage: "chevron.right") { year += 1 }
+                    .disabled(year >= Day.today.year + 1)
+            }
+            .labelStyle(.iconOnly)
+            .buttonStyle(.borderless)
+        } content: {
+            if rows.isEmpty {
+                Text("Health premiums and cost-sharing bills of \(String(year)) show here per person.")
+                    .foregroundStyle(.secondary)
+            } else {
+                Grid(alignment: .leading, horizontalSpacing: Space.lg, verticalSpacing: Space.sm) {
+                    GridRow {
+                        Text("Member")
+                        Text("Premiums").gridColumnAlignment(.trailing)
+                        Text("Cost Sharing").gridColumnAlignment(.trailing)
+                        Text("Could Still Come").gridColumnAlignment(.trailing)
+                    }
+                    .font(.subheadline)
+                    .foregroundStyle(.secondary)
+                    Divider()
+                    ForEach(rows, id: \.0.id) { member, person in
+                        GridRow {
+                            Text(member.name)
+                            Text(Money.text(person.premiums)).monospacedDigit()
+                            Text(Money.exact(person.costSharing)).monospacedDigit()
+                            if let left = person.stillPossible, let maximum = person.maximum {
+                                VStack(alignment: .trailing, spacing: Space.xs) {
+                                    Text("up to \(Money.exact(left))").monospacedDigit()
+                                    ProgressView(value: NSDecimalNumber(decimal: min(person.costSharing, maximum)).doubleValue,
+                                                 total: max(NSDecimalNumber(decimal: maximum).doubleValue, 1))
+                                        .frame(width: Layout.progressWidth)
+                                        .accessibilityLabel("\(Money.exact(person.costSharing)) of at most \(Money.exact(maximum))")
+                                }
+                            } else {
+                                Text("No deductible").foregroundStyle(.secondary)
+                            }
+                        }
+                    }
+                    Divider()
+                    GridRow {
+                        Text("Total").font(.body.weight(.semibold))
+                        Text(Money.text(rows.reduce(Decimal(0)) { $0 + $1.1.premiums })).monospacedDigit().font(.body.weight(.semibold))
+                        Text(Money.exact(rows.reduce(Decimal(0)) { $0 + $1.1.costSharing })).monospacedDigit().font(.body.weight(.semibold))
+                        Text("")
+                    }
+                }
+            }
+            GuideNote("At most the deductible plus 10% of costs above it, capped at CHF 700 a year (children 350). A guide, not advice.")
+        }
+    }
+
+    private func figures(for member: Member) -> HealthCosts.Person {
+        let from = Day(year, 1, 1), to = Day(year, 12, 31)
+        let premiums = entries.filter { $0.member === member && $0.kind == .expense && $0.category == "Health insurance" }
+            .map { $0.total(from: from, to: to) }
+        let insurers = policies.filter(\.kind.isHealth).map(\.insurer)
+        let sharing = documents.filter { document in
+            document.member === member && document.kind.isPayable && document.date.year == year
+                && HealthCosts.isCostSharing(title: document.title, sender: document.sender, healthInsurers: insurers)
+        }.compactMap(\.amount)
+        let basic = policies.first { $0.member === member && $0.kind == .healthBasic }
+        return HealthCosts.person(premiums: premiums, costSharing: sharing, deductible: basic?.deductible,
+                                  isChild: HealthCosts.isChild(birthDate: member.birthDate, in: year))
+    }
 }

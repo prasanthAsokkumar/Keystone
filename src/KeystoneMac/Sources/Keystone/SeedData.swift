@@ -18,7 +18,8 @@ enum SeedData {
 
     static func insert(into model: AppModel, today: Day) {
         let context = model.context
-        let lukas = Member(name: "Lukas Meier"), anna = Member(name: "Anna Meier"), sofia = Member(name: "Sofia Meier")
+        let lukas = Member(name: "Lukas Meier", birthDate: Day(1986, 4, 12)), anna = Member(name: "Anna Meier", birthDate: Day(1988, 9, 3))
+        let sofia = Member(name: "Sofia Meier", birthDate: Day(2019, 2, 20))
         [lukas, anna, sofia].forEach(context.insert)
 
         let household = Account(name: "Household Account", kind: .current, iban: "CH93 0076 2011 6238 5295 7", order: 0)
@@ -50,6 +51,8 @@ enum SeedData {
         add("Washing machine repair", "Other", 500, .expense, .oneTime, day: 3, monthsAgo: 4)
         add("Tax refund", "Other", 1180, .income, .oneTime, day: 18, monthsAgo: 5)
         model.save()
+        // Policies add their premiums as entries, so they come before the balances are matched.
+        insertPolicies(into: model, today: today, members: [lukas, anna, sofia])
 
         let ledger = model.ledger(today: today)
         for (account, balance) in [(household, Decimal(12_400)), (savings, 32_080), (card, -890)] {
@@ -57,7 +60,6 @@ enum SeedData {
         }
         model.save()
         insertDocuments(into: model, today: today, members: [lukas, anna, sofia])
-        insertPolicies(into: model, today: today, members: [lukas, anna, sofia])
     }
 
     /// The Meiers' policies: health insurance per person, contents and liability, car.
@@ -75,6 +77,7 @@ enum SeedData {
             policy.policyNumber = number
             policy.order = model.fetch(InsurancePolicy.self).count
             model.context.insert(policy)
+            if kind.isHealth { model.syncPremium(of: policy, add: true, from: Day(today.year, 1, 1)) }
         }
         add("Helsana", .healthBasic, members[0], premium: 412.30, .monthly, deductible: 2_500, end: yearEnd, number: "MADE-UP-001")
         add("Helsana", .healthBasic, members[1], premium: 398.90, .monthly, deductible: 1_500, end: yearEnd)
@@ -112,6 +115,8 @@ enum SeedData {
         add("Kindergarten place", .letter, from: "Erziehungsdepartement Basel-Stadt", member: sofia, daysAgo: 40)
         add("Household contents policy", .policy, from: "Mobiliar", member: nil, daysAgo: 300)
         add("Tax assessment 2025", .notice, from: "Steuerverwaltung Basel-Stadt", member: nil, daysAgo: 60)
+        add("Leistungsabrechnung Physiotherapie", .bill, from: "Helsana", member: anna, daysAgo: 25, amount: 186.50, dueIn: 5)
+        add("Leistungsabrechnung Kinderarzt", .bill, from: "Helsana", member: sofia, daysAgo: 90, amount: 42.80, dueIn: -60, paidDaysAgo: 62)
         add("Tax bill 2025", .bill, from: "Steuerverwaltung Basel-Stadt", member: nil, daysAgo: 70, amount: 4_800, dueIn: -40)
         if let taxBill = model.fetch(Document.self).first(where: { $0.title == "Tax bill 2025" }) {
             taxBill.instalments = InstalmentPlan.split(total: 4_800, count: 6, first: today.adding(days: -40)).enumerated().map { index, plan in
