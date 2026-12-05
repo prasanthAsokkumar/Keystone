@@ -20,6 +20,12 @@ nonisolated struct DocumentRow: Identifiable, Sendable {
     let fileMissing: Bool
     /// Sorts To Pay by the next date that matters: due date for open bills, paid date otherwise.
     let toPaySort: String
+    let isPaidBill: Bool
+    let pastKeeping: Bool
+    let isInsurance: Bool
+    let isTax: Bool
+    /// Title, sender, notes and the file's words, for search.
+    let searchable: [String]
 
     @MainActor
     init(_ document: Document, filer: DocumentFiler) {
@@ -37,23 +43,52 @@ nonisolated struct DocumentRow: Identifiable, Sendable {
         paidOn = document.paidOn
         isOpenBill = document.isOpenBill
         fileMissing = !document.path.isEmpty && !filer.exists(document.path)
+        isPaidBill = document.kind.isPayable && document.isPaid
+        pastKeeping = document.canBeThrownAway(today: .today)
+        isInsurance = document.isInsurancePaper
+        isTax = document.isTaxPaper
+        searchable = [document.title, document.sender, document.notes, document.text]
         toPaySort = document.isOpenBill ? "0" + (document.nextDueDate?.iso ?? "9") : document.paidOn.map { "1" + $0.iso } ?? "2"
     }
 
     nonisolated static let defaultSort = [KeyPathComparator(\DocumentRow.date, order: .reverse)]
 }
 
-/// Documents: every filed paper with what is still to pay (S-011). Filters and search come with S-016.
+/// What the Documents filter row narrows to (S-016).
+struct DocumentFilter: Equatable {
+    enum Status: String, CaseIterable { case toPay, paid, pastKeeping }
+    enum Topic: String, CaseIterable { case insurance, taxes }
+
+    var text = ""
+    var member: String?
+    var kind: DocumentKind?
+    var status: Status?
+    var topic: Topic?
+
+    var isActive: Bool { self != DocumentFilter() }
+
+    func matches(_ row: DocumentRow) -> Bool {
+        (member == nil || row.member == member)
+            && (kind == nil || row.kind == kind)
+            && (status == nil || status == .toPay && row.isOpenBill || status == .paid && row.isPaidBill || status == .pastKeeping && row.pastKeeping)
+            && (topic == nil || topic == .insurance && row.isInsurance || topic == .taxes && row.isTax)
+            && DocumentSearch.matches(text, in: row.searchable)
+    }
+}
+
+/// Documents: every filed paper with what is still to pay, with search and filters (S-011, S-016).
 struct DocumentsPage: View {
     @Environment(AppModel.self) private var model
     @Query private var documents: [Document]
     @State private var sortOrder: [KeyPathComparator<DocumentRow>] = DocumentRow.defaultSort
+    @State private var filter = DocumentFilter()
 
     var body: some View {
         let filer = model.filer
-        let rows = documents.map { DocumentRow($0, filer: filer) }.sorted(using: sortOrder)
+        let all = documents.map { DocumentRow($0, filer: filer) }
+        let rows = all.filter(filter.matches).sorted(using: sortOrder)
         VStack(alignment: .leading, spacing: 0) {
-            if rows.isEmpty {
+            if all.isEmpty {
                 ContentUnavailableView {
                     Label("No Documents", systemImage: "doc.text")
                 } description: {
@@ -63,8 +98,18 @@ struct DocumentsPage: View {
                         .buttonStyle(.borderedProminent)
                 }
             } else {
-                header(rows)
-                table(rows)
+                header(all)
+                if rows.isEmpty {
+                    ContentUnavailableView {
+                        Label("No Documents Match", systemImage: "line.3.horizontal.decrease.circle")
+                    } description: {
+                        if !filter.text.isEmpty { Text("Search looks in titles, senders, notes and the words inside the files.") }
+                    } actions: {
+                        Button("Clear Filters") { filter = DocumentFilter() }
+                    }
+                } else {
+                    table(rows)
+                }
             }
             footer
         }
@@ -81,13 +126,60 @@ struct DocumentsPage: View {
     private func header(_ rows: [DocumentRow]) -> some View {
         let open = rows.filter(\.isOpenBill)
         let total = documents.reduce(Decimal(0)) { $0 + $1.amountLeft }
-        return Text(open.isEmpty ? String(localized: "Nothing to pay")
-                    : String(localized: "\(Money.exact(total)) to pay on \(open.count) bills"))
-            .font(.title2.weight(.semibold).monospacedDigit())
-            .padding(.horizontal, Space.margin)
-            .padding(.vertical, Space.md)
-            .gridProbe("headline", area: "documents")
-            .gridArea("documents")
+        return VStack(alignment: .leading, spacing: Space.md) {
+            Text(open.isEmpty ? String(localized: "Nothing to pay")
+                 : String(localized: "\(Money.exact(total)) to pay on \(open.count) bills"))
+                .font(.title2.weight(.semibold).monospacedDigit())
+                .gridProbe("headline", area: "documents")
+            filters(rows)
+                .gridProbe("filters", area: "documents")
+        }
+        .padding(.horizontal, Space.margin)
+        .padding(.vertical, Space.md)
+        .gridArea("documents")
+    }
+
+    private func filters(_ rows: [DocumentRow]) -> some View {
+        HStack(spacing: Space.sm) {
+            TextField("Search", text: $filter.text, prompt: Text("Search titles, senders and text"))
+                .textFieldStyle(.roundedBorder)
+                .frame(maxWidth: Layout.filterSearchWidth)
+            Group {
+            Picker("Member", selection: $filter.member) {
+                Text("Any Member").tag(String?.none)
+                Divider()
+                ForEach(Array(Set(rows.map(\.member)).filter { !$0.isEmpty }).sorted(), id: \.self) { Text($0).tag(String?.some($0)) }
+            }
+            Picker("Type", selection: $filter.kind) {
+                Text("Any Type").tag(DocumentKind?.none)
+                Divider()
+                ForEach(DocumentKind.allCases, id: \.self) { Text($0.title).tag(DocumentKind?.some($0)) }
+            }
+            Picker("Status", selection: $filter.status) {
+                Text("Any Status").tag(DocumentFilter.Status?.none)
+                Divider()
+                Text("To Pay").tag(DocumentFilter.Status?.some(.toPay))
+                Text("Paid").tag(DocumentFilter.Status?.some(.paid))
+                Text("Past Keeping Time").tag(DocumentFilter.Status?.some(.pastKeeping))
+            }
+            .help("Past Keeping Time: bills 5 years after paying, tax papers 10, letters 2. Payslips, contracts and policies are kept. A guide, not advice.")
+            Picker("Topic", selection: $filter.topic) {
+                Text("Any Topic").tag(DocumentFilter.Topic?.none)
+                Divider()
+                Text("Insurance").tag(DocumentFilter.Topic?.some(.insurance))
+                Text("Taxes").tag(DocumentFilter.Topic?.some(.taxes))
+            }
+            }
+            // Each menu as wide as its title, like the Transactions filters.
+            .fixedSize()
+            if filter.isActive {
+                Button("Clear Filters") { filter = DocumentFilter() }
+                    .buttonStyle(.link)
+            }
+            Spacer(minLength: 0)
+        }
+        .pickerStyle(.menu)
+        .labelsHidden()
     }
 
     private func table(_ rows: [DocumentRow]) -> some View {

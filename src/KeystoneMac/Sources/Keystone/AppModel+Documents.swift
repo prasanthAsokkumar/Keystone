@@ -189,6 +189,7 @@ extension AppModel {
             return nil
         }
         save()
+        readTexts()
         sidebar = .documents
         highlighted = document.persistentModelID
         documentSelection = [document.persistentModelID]
@@ -314,6 +315,21 @@ extension AppModel {
             partIDs.compactMap { model.context.model(for: $0) as? Instalment }.forEach { $0.paidOn = nil }
             model.save()
             model.notice = nil
+        }
+    }
+
+    /// Reads the words of filed documents not read yet, one at a time in the background, so search finds them.
+    func readTexts() {
+        guard textReading == nil else { return }
+        textReading = Task {
+            while let document = fetch(Document.self).first(where: { !$0.textRead }) {
+                let url = document.path.isEmpty ? nil : filer.url(document.path)
+                let text = await Task.detached(priority: .utility) { url.map(DocumentText.read) ?? "" }.value
+                document.text = text
+                document.textRead = true
+                save()
+            }
+            textReading = nil
         }
     }
 

@@ -203,5 +203,30 @@ extension SelfTest {
         if let qrBill { model.delete([qrBill]) }
         model.notice = nil
         try? FileManager.default.removeItem(at: qrFolder)
+
+        // S-016 Find a document
+        let note = FileManager.default.temporaryDirectory.appending(path: "Gym.txt")
+        try? Data("Kündigung Fitnessabo per Ende Jahr \(UUID())".utf8).write(to: note)
+        model.receive(files: [note])
+        model.documentForm?.kind = .letter
+        model.documentForm?.date = Day(2021, 5, 1).date()
+        let gym = model.saveDocumentForm()
+        await model.textReading?.value
+        check("S-016 the file's words are read for search", gym?.text.contains("Fitnessabo") == true)
+        if let gym {
+            let row = DocumentRow(gym, filer: model.filer)
+            var filter = DocumentFilter()
+            filter.text = "fitnessabo ende"
+            check("S-016 search finds words inside the file", filter.matches(row))
+            filter.text = "fitnessabo zürich"
+            check("S-016 every word must match", !filter.matches(row))
+            filter = DocumentFilter(status: .pastKeeping)
+            check("S-016 a letter from 2021 is past its keeping time", filter.matches(row))
+            filter = DocumentFilter(kind: .bill)
+            check("S-016 the type filter leaves other types out", !filter.matches(row))
+            model.delete([gym])
+            model.notice = nil
+        }
+        try? FileManager.default.removeItem(at: note)
     }
 }

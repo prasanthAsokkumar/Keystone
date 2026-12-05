@@ -20,6 +20,8 @@ final class AppModel {
     var bulkImport: BulkImport?
     /// Reading QR-bills of files just added (S-015); the self-test waits for it.
     var qrReading: Task<Void, Never>?
+    /// Reading the words of filed documents (S-016).
+    var textReading: Task<Void, Never>?
     var accountSheet: AccountDraft?
     var showImport = false
     /// The open panel of Add Documents… (⌘O).

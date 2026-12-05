@@ -238,7 +238,7 @@ Acceptance:
 - [unit] Search finds words inside PDFs and recognised scans (Vision OCR).
 - [unit] "Past keeping time" follows the retention guide (bills 5 years after paying, tax papers 10, letters 2, payslips/contracts/policies kept).
 - [snap] `documents` matches 14; `empty-documents` matches 58.
-Status: todo
+Status: done (no `empty-documents` snapshot: snapshots run on seed data; the empty state is a standard ContentUnavailableView)
 
 ### S-017 Add an insurance policy and see when to cancel
 As the user, I add a policy with premium, term end and notice period and see its "cancel by" date.

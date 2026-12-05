@@ -40,6 +40,7 @@ struct ContentView: View {
             if !SelfTest.requested, ProcessInfo.processInfo.environment["APP_SNAPSHOT"] == nil {
                 model.offerImportIfFirstLaunch()
             }
+            model.readTexts()
             SelfTest.runIfRequested(model: model)
             Snapshot.runIfRequested(model: model, openSettings: openSettings)
         }

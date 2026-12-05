@@ -144,6 +144,9 @@ final class Document {
     var paymentReference: String = ""
     /// The expense made from this bill (S-012).
     @Relationship(deleteRule: .nullify) var expense: Entry?
+    /// The file's words, so search finds them (S-016); read in the background after filing.
+    var text: String = ""
+    var textRead: Bool = false
     /// The parts of a bill paid in instalments (S-013); empty for a bill paid at once.
     @Relationship(deleteRule: .cascade, inverse: \Instalment.document) var instalments: [Instalment] = []
     var createdAt: Date = Date.now
@@ -168,6 +171,12 @@ final class Document {
     var nextDueDate: Day? { hasInstalments ? progress.nextDueDate : dueDate }
     var nextAmount: Decimal { hasInstalments ? progress.nextAmount : amount ?? 0 }
     var amountLeft: Decimal { !isOpenBill ? 0 : hasInstalments ? progress.amountLeft : amount ?? 0 }
+
+    var isInsurancePaper: Bool { PaperTopic.isInsurance(kind: kind, title: title, sender: sender) }
+    var isTaxPaper: Bool { PaperTopic.isTax(title: title, sender: sender) }
+    func canBeThrownAway(today: Day) -> Bool {
+        RetentionGuide.canBeThrownAway(kind: kind, date: date, paidOn: paidOn, isOpenBill: isOpenBill, today: today)
+    }
 }
 
 /// One part of a bill paid in instalments, with its own date, amount, expense and tick (S-013).
