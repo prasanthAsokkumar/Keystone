@@ -45,6 +45,7 @@ enum SeedData {
         add("Contents and liability insurance", "Other insurance", 410, .expense, .yearly, day: 15)
         add("Childcare", "Childcare", 1450, .expense, .monthly, day: 28, member: sofia)
         add("Pillar 3a", "Pillar 3a", 600, .expense, .monthly, day: 27, member: lukas)
+        add("Tax instalments", "Taxes", 1350, .expense, .monthly, day: 20)
         add("To savings", "", 800, .transfer, .monthly, day: 26, account: household, to: savings)
         add("Dentist", "Medical costs", 340, .expense, .oneTime, day: 9, monthsAgo: 1, member: anna)
         add("Bike for Sofia", "Other", 890, .expense, .oneTime, day: 14, monthsAgo: 0, account: card, member: sofia)
@@ -68,6 +69,9 @@ enum SeedData {
         insertAssets(into: model, today: today, members: [lukas, anna, sofia])
         insertPensions(into: model, today: today, members: [lukas, anna, sofia])
         insertGoals(into: model, today: today, savings: savings)
+        // Entries start 14 months back, too short for last year's rate: the Meiers entered one by hand.
+        model.settings.taxRate = 14
+        model.save()
     }
 
     /// A deposit for a flat kept in the savings account, a holiday saved by hand, and a reached goal.

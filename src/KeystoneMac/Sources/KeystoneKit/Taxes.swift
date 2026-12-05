@@ -48,6 +48,11 @@ public enum TaxPapers {
     public static let buyInWords = ["einkauf", "buy-in", "rachat"]
     public static let premiumWords = ["prämienbestätigung", "praemienbestaetigung", "steuerbescheinigung", "premium statement", "attestation"]
 
+    /// A paper about tax: its title or sender names tax, Steuer or impôt.
+    public static func isAboutTax(_ words: String) -> Bool {
+        ["tax", "steuer", "impôt", "impot"].contains { words.localizedCaseInsensitiveContains($0) }
+    }
+
     /// Year-end papers arrive from January of the tax year until the end of May after it.
     public static func window(year: Int) -> ClosedRange<Day> { Day(year, 1, 1)...Day(year + 1, 5, 31) }
 
@@ -64,5 +69,55 @@ public enum TaxPapers {
     static func namesOtherYear(_ words: String, year: Int) -> Bool {
         let years = words.split { !$0.isNumber }.compactMap { Int($0) }.filter { (1990...2100).contains($0) }
         return !years.isEmpty && !years.contains(year)
+    }
+}
+
+/// A rough estimate of a year's tax from the household's own rate (S-032). No tariffs: the rate is a past year's
+/// total tax ÷ that year's income after the deductions Keystone knows of, or a rate entered by hand.
+public struct TaxEstimate: Sendable, Equatable {
+    public enum Source: Sendable, Equatable {
+        /// The assessment for this very year has come.
+        case assessed
+        /// The rate of an earlier year's tax.
+        case pastYear(Int, rate: Decimal)
+        /// A rate in percent, entered by hand.
+        case handRate(Decimal)
+    }
+
+    public let total: Decimal
+    public let taxable: Decimal
+    public let source: Source
+    /// Tax payments booked for the year.
+    public let paid: Decimal
+
+    /// More to pay (positive) or back (negative).
+    public var balance: Decimal { total - paid }
+    /// Within CHF 200 or 3% of the tax, the instalments are about right.
+    public var isAboutRight: Bool { abs(balance) < max(200, total * 0.03) }
+
+    /// `taxable(year)` is a year's income minus known deductions. Nil when there is nothing to estimate from.
+    public static func make(year: Int, assessments: [Int: Decimal], handRate: Decimal?, paid: Decimal,
+                            taxable: (Int) -> Decimal) -> TaxEstimate? {
+        let base = max(0, taxable(year))
+        if let assessed = assessments[year], assessed > 0 {
+            return TaxEstimate(total: assessed, taxable: base, source: .assessed, paid: paid)
+        }
+        guard base > 0 else { return nil }
+        // The latest earlier year with a tax entered and income to work out its rate from.
+        if let past = assessments.keys.filter({ $0 < year && taxable($0) > 0 && assessments[$0]! > 0 }).max() {
+            let rate = assessments[past]! / taxable(past)
+            return TaxEstimate(total: round(rate * base), taxable: base, source: .pastYear(past, rate: rate), paid: paid)
+        }
+        if let percent = handRate, percent > 0 {
+            return TaxEstimate(total: round(percent / 100 * base), taxable: base, source: .handRate(percent), paid: paid)
+        }
+        return nil
+    }
+
+    static func round(_ value: Decimal) -> Decimal {
+        var value = value
+        var rounded = Decimal()
+        NSDecimalRound(&rounded, &value, 0, .plain)
+        return rounded
     }
 }

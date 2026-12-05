@@ -35,3 +35,27 @@ struct TaxTests {
         #expect(TaxPapers.find(papers, year: 2026, words: TaxPapers.premiumWords) == nil)
     }
 }
+
+@Suite("Tax estimate")
+struct TaxEstimateTests {
+    let taxable: (Int) -> Decimal = { [2025: 100_000, 2026: 120_000][$0] ?? 0 }
+
+    @Test func rateFromLastYearAppliedToThisYear() {
+        let estimate = TaxEstimate.make(year: 2026, assessments: [2025: 15_000], handRate: nil, paid: 12_000, taxable: taxable)
+        #expect(estimate?.source == .pastYear(2025, rate: 0.15))
+        #expect(estimate?.total == 18_000)
+        #expect(estimate?.balance == 6_000 && estimate?.isAboutRight == false)
+    }
+
+    @Test func thisYearsAssessmentWins() {
+        let estimate = TaxEstimate.make(year: 2026, assessments: [2025: 15_000, 2026: 17_500], handRate: 10, paid: 17_400, taxable: taxable)
+        #expect(estimate?.source == .assessed && estimate?.total == 17_500 && estimate?.isAboutRight == true)
+    }
+
+    @Test func handRateWithoutAPastYear() {
+        let estimate = TaxEstimate.make(year: 2026, assessments: [:], handRate: 12.5, paid: 16_000, taxable: taxable)
+        #expect(estimate?.total == 15_000 && estimate?.balance == -1_000)
+        // A tax entered for a year without income can't give a rate.
+        #expect(TaxEstimate.make(year: 2026, assessments: [2024: 9_000], handRate: nil, paid: 0, taxable: taxable) == nil)
+    }
+}

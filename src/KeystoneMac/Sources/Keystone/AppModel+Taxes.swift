@@ -11,6 +11,8 @@ struct TaxLine: Identifiable {
     let amount: Decimal
     var note: String = ""
     var warns = false
+    /// Counts in the tax estimate's income after deductions; premiums fall under a capped flat deduction.
+    var inEstimate = true
 }
 
 struct TaxSection: Identifiable {
@@ -149,7 +151,7 @@ extension AppModel {
         if !premiums.isEmpty {
             deductions.append(TaxLine(label: String(localized: "Health insurance premiums"), detail: split(premiums),
                                       amount: premiums.reduce(0) { $0 + $1.amount },
-                                      note: String(localized: "Part of the flat insurance deduction, which has a cap.")))
+                                      note: String(localized: "Part of the flat insurance deduction, which has a cap."), inEstimate: false))
         }
 
         // Assets and debts on 31 December
@@ -226,6 +228,56 @@ extension AppModel {
                                       detail: String(localized: "From your health insurer"), document: find(TaxPapers.premiumWords)))
         }
         return items
+    }
+
+    // MARK: Estimate (S-032)
+
+    var taxAssessments: [Int: Decimal] {
+        Dictionary(settings.taxAssessments.map { ($0.year, $0.amount) }, uniquingKeysWith: { _, last in last })
+    }
+
+    func setTaxAssessment(_ amount: Decimal?, for year: Int) {
+        settings.taxAssessments.removeAll { $0.year == year }
+        if let amount, amount > 0 { settings.taxAssessments.append(TaxAssessment(year: year, amount: amount)) }
+        save()
+    }
+
+    func setTaxRate(_ percent: Decimal?) {
+        settings.taxRate = percent.flatMap { $0 > 0 ? $0 : nil }
+        save()
+    }
+
+    /// A year's income minus the deductions the estimate counts.
+    func taxable(_ year: Int) -> Decimal {
+        let report = taxYearReport(year)
+        let deductions = report.deductions.lines.filter(\.inEstimate).reduce(Decimal(0)) { $0 + $1.amount }
+        return max(0, (report.income.total ?? 0) - deductions)
+    }
+
+    /// Tax payments (expenses in Taxes) booked for the year, and how much of it is paid by today.
+    func taxPayments(_ year: Int, today: Day = .today) -> (booked: Decimal, paid: Decimal) {
+        let payments = fetch(Entry.self).filter { $0.kind == .expense && $0.category == "Taxes" }
+        let start = Day(year, 1, 1), end = Day(year, 12, 31)
+        return (payments.reduce(0) { $0 + $1.total(from: start, to: end) },
+                today < start ? 0 : payments.reduce(0) { $0 + $1.total(from: start, to: min(today, end)) })
+    }
+
+    func taxEstimate(_ year: Int) -> TaxEstimate? {
+        var cache: [Int: Decimal] = [:]
+        return TaxEstimate.make(year: year, assessments: taxAssessments, handRate: settings.taxRate, paid: taxPayments(year).booked) { y in
+            if let known = cache[y] { return known }
+            let value = taxable(y)
+            cache[y] = value
+            return value
+        }
+    }
+
+    /// Bills and papers about tax: naming tax, Steuer or impôt, newest first.
+    func taxDocuments(_ year: Int) -> [Document] {
+        let window = TaxPapers.window(year: year)
+        return fetch(Document.self)
+            .filter { window.contains($0.date) && TaxPapers.isAboutTax("\($0.title) \($0.sender)") }
+            .sorted { $0.date > $1.date }
     }
 
     /// Puts the tax year on the clipboard as plain text.

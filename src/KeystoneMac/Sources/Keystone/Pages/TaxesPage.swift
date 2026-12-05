@@ -9,6 +9,7 @@ struct TaxesPage: View {
     @Query private var entries: [Entry]
     @Query private var documents: [Document]
     @Query private var accounts: [Account]
+    @Query private var settings: [HouseholdSettings]
 
     var body: some View {
         let report = model.taxYearReport(model.taxYear)
@@ -23,12 +24,17 @@ struct TaxesPage: View {
                         ForEach(report.sections) { section in
                             TaxSectionCard(section: section)
                         }
+                        let papers = model.taxDocuments(report.year)
+                        if !papers.isEmpty { TaxDocumentsCard(documents: papers) }
                         GuideNote("Gathered from your entries, accounts and assets to help fill in the return. A guide, not tax advice.")
                     }
                     .gridProbe("sections", area: "taxes")
-                    PapersCard(papers: report.papers)
-                        .gridProbe("papers", area: "taxes-aside")
-                        .frame(width: Layout.asideWidth)
+                    VStack(alignment: .leading, spacing: Space.lg) {
+                        TaxEstimateCard(year: report.year)
+                        PapersCard(papers: report.papers)
+                    }
+                    .gridProbe("aside", area: "taxes-aside")
+                    .frame(width: Layout.asideWidth)
                         .gridArea("taxes-aside", inset: 0)
                 }
             }

@@ -495,5 +495,23 @@ extension SelfTest {
               summary.hasPrefix(model.taxYearReport(Day.today.year).title) && summary.contains(String(localized: "Income")))
         board.releaseGlobally()
         model.notice = nil
+
+        // S-032 Tax estimate
+        let taxYear = Day.today.year
+        let savedRate = model.settings.taxRate, savedAssessments = model.settings.taxAssessments
+        model.setTaxRate(nil)
+        model.setTaxAssessment(nil, for: taxYear)
+        model.setTaxAssessment(nil, for: taxYear - 1)
+        let lastTaxable = model.taxable(taxYear - 1), thisTaxable = model.taxable(taxYear)
+        model.setTaxAssessment(lastTaxable > 0 ? lastTaxable / 10 : nil, for: taxYear - 1)
+        model.setTaxRate(10)
+        let estimate = model.taxEstimate(taxYear)
+        var tenth = thisTaxable / 10, expectedTotal = Decimal()
+        NSDecimalRound(&expectedTotal, &tenth, 0, .plain)
+        check("S-032 the estimate is this year's income after deductions at the household's rate, minus payments",
+              thisTaxable <= 0 || (estimate?.total == expectedTotal && estimate?.balance == expectedTotal - model.taxPayments(taxYear).booked))
+        model.settings.taxRate = savedRate
+        model.settings.taxAssessments = savedAssessments
+        model.save()
     }
 }

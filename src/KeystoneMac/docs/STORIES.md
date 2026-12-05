@@ -385,7 +385,7 @@ Screens: 16-taxes.png
 Depends: S-031
 Acceptance:
 - [unit] Rate = past tax ÷ (income − known deductions) for that year, applied to this year, minus this year's tax payments.
-Status: todo
+Status: done (also lists the year's tax bills and papers on Taxes)
 
 ### S-033 Review a financial year month by month
 As the user, I see income and spending per month for a financial year and where the money goes, and export it.

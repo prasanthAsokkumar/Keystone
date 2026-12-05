@@ -41,6 +41,11 @@ final class Account {
 }
 
 /// One time of a recurring entry that differs: another amount, or skipped (amount nil).
+struct TaxAssessment: Codable, Hashable {
+    var year: Int
+    var amount: Decimal
+}
+
 struct TimeChange: Codable, Hashable {
     var date: Day
     var amount: Decimal?
@@ -118,6 +123,10 @@ final class HouseholdSettings {
     var documentsFolder: String = ""
     /// Your Cover rows marked "doesn't apply" (insurance kinds' raw values) (S-019).
     var hiddenCover: [String] = []
+    /// Past years' total tax, from the assessment or final bill (S-032).
+    var taxAssessments: [TaxAssessment] = []
+    /// A tax rate in percent, entered by hand for when there is no assessment yet.
+    var taxRate: Decimal?
 
     init() {}
 }
