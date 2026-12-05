@@ -57,5 +57,33 @@ extension SelfTest {
         }
         model.quickTask = QuickTask()
         model.notice = nil
+
+        // S-043 Appointments
+        model.newAppointment()
+        check("S-043 New Appointment opens the form on Agenda ▸ Appointments",
+              model.appointmentForm != nil && model.tab(of: .agenda) == .appointments)
+        model.appointmentForm?.title = "Selftest viewing"
+        model.appointmentForm?.day = Day.today.adding(days: 3).date()
+        model.appointmentForm?.from = AppointmentDraft.time(17)
+        model.appointmentForm?.until = AppointmentDraft.time(16)
+        check("S-043 an end before the start is refused", model.saveAppointmentForm() == nil && model.appointmentForm?.timeError != nil)
+        model.appointmentForm?.until = AppointmentDraft.time(18)
+        model.appointmentForm?.reminder = .oneHour
+        let viewing = model.saveAppointmentForm()
+        check("S-043 a timed appointment is saved on its day with its reminder",
+              viewing.map { Day($0.start) == Day.today.adding(days: 3) && $0.end > $0.start && $0.remindMinutesBefore == 60 } == true
+              && model.upcomingAppointments().contains { $0 === viewing })
+        if let viewing {
+            model.edit(viewing)
+            model.appointmentForm?.isAllDay = true
+            model.appointmentForm?.hasLastDay = true
+            model.appointmentForm?.lastDay = Day.today.adding(days: 4).date()
+            model.saveAppointmentForm()
+            check("S-043 an all-day appointment covers its days", viewing.isAllDay
+                  && viewing.time.isOn(Day.today.adding(days: 4)) && !viewing.time.isOn(Day.today.adding(days: 5)))
+            model.undoManager?.removeAllActions()
+            model.delete(viewing)
+        }
+        model.notice = nil
     }
 }

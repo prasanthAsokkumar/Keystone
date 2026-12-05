@@ -666,3 +666,34 @@ final class TaskItem {
     var state: TaskState { TaskState(due: due, completedOn: completedOn) }
     var isDone: Bool { completedOn != nil }
 }
+
+/// The doctor, a parents' evening, a viewing (S-043). Calendar fields are for the sync with the Calendar app (S-044).
+@Model
+final class Appointment {
+    var title: String = ""
+    var place: String = ""
+    var notes: String = ""
+    /// For an all-day appointment, midnight of its first day.
+    var start: Date = Date.now
+    /// For an all-day appointment, midnight of its last day.
+    var end: Date = Date.now
+    var isAllDay: Bool = false
+    var member: Member?
+    /// Minutes before the start to be reminded; nil for no reminder.
+    var remindMinutesBefore: Int?
+    var createdAt: Date = Date.now
+    /// When it was last changed in Keystone; the later change wins in the sync.
+    var updatedAt: Date = Date.now
+    var calendarID: String?
+    var calendarEventKey: String?
+    var syncedAt: Date?
+
+    init(title: String, start: Date, end: Date, isAllDay: Bool = false) {
+        self.title = title
+        self.start = start
+        self.end = end
+        self.isAllDay = isAllDay
+    }
+
+    var time: AppointmentTime { AppointmentTime(start: start, end: end, isAllDay: isAllDay) }
+}

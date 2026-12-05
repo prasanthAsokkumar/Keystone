@@ -26,6 +26,8 @@ final class AppModel {
     var quickTaskFocus = 0
     var taskFilter = TaskFilter.toDo
     var taskSearch = ""
+    var appointmentFilter = AppointmentFilter.upcoming
+    var appointmentSearch = ""
     /// The member Household shows (S-034); nil for the first.
     var householdMember: PersistentIdentifier?
     /// The member waiting for "Delete?" to be confirmed.

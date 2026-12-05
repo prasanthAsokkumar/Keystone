@@ -22,6 +22,8 @@ enum Layout {
     static let filterSearchWidth: CGFloat = 220
     /// The leading symbol of a custom row (policies, contracts).
     static let rowIconWidth: CGFloat = 20
+    /// The day-and-month badge in front of an appointment.
+    static let dateBadgeSize: CGFloat = 44
     /// The "Cancel by" column of policy and contract rows, so dates line up.
     static let deadlineColumnWidth: CGFloat = 180
     /// A date at the start of a row, like "30 Nov 2027".

@@ -10,15 +10,18 @@ struct AgendaPage: View {
         let tab = model.tab(of: .agenda) ?? .tasks
         Group {
             switch tab {
-            case .tasks: TasksTab()
-            default: PlaceholderPage(place: .agenda, tab: tab)
+            case .appointments: AppointmentsTab()
+            default: TasksTab()
             }
         }
         .navigationTitle("Agenda")
         .navigationSubtitle(Text(tab.title))
         .toolbar {
-            if tab == .tasks {
-                ToolbarItem {
+            ToolbarItem {
+                if tab == .appointments {
+                    Button("New Appointment", systemImage: "plus") { model.newAppointment() }
+                        .help("Add an appointment")
+                } else {
                     Button("New Task", systemImage: "plus") { model.newTask() }
                         .help("Type a new task in the row above the list")
                 }

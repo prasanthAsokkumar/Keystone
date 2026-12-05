@@ -18,6 +18,7 @@ enum InspectorForm: Equatable {
     case job(EmploymentDraft)
     case sickLeave(SickLeaveDraft)
     case task(TaskDraft)
+    case appointment(AppointmentDraft)
     case pension(PensionDraft)
     /// A statement opens over its account's form, and saving or cancelling returns to it (S-027).
     case statement(StatementDraft, over: PensionDraft?)
@@ -121,6 +122,13 @@ extension AppModel {
         get { if case .task(let draft) = inspector { draft } else { nil } }
         set {
             if let newValue { inspector = .task(newValue) } else if case .task = inspector { inspector = nil }
+        }
+    }
+
+    var appointmentForm: AppointmentDraft? {
+        get { if case .appointment(let draft) = inspector { draft } else { nil } }
+        set {
+            if let newValue { inspector = .appointment(newValue) } else if case .appointment = inspector { inspector = nil }
         }
     }
 

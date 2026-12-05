@@ -46,3 +46,11 @@ Symptom: the import summary would show the raw markup instead of "3 members".
 Cause: `String(localized:)` does not apply automatic grammar agreement; only `AttributedString(localized:)` does.
 Fix: `Formats.inflected(AttributedString(localized: "^[\(n) day](inflect: true)"))`, used by the import sheet and the sick days.
 Rule: Never put `inflect: true` markup in `String(localized:)`; go through `Formats.inflected`.
+
+## Appointments page drew blank (S-043)
+
+Symptom: Agenda ▸ Appointments came out empty, its content 350–750 pt above the window.
+Cause: a `Text` with `.fixedSize(horizontal: false, vertical: true)` in an HStack of cards, on a page that isn't in a
+ScrollView. Measured at a narrow width it asked for a huge height, and the page grew past the window.
+Fix: `.lineLimit(3)` instead. A fixed-size HStack (to make the cards equally tall) did the same, so the cards keep their own heights.
+Rule: Use `fixedSize(vertical:)` only inside a ScrollView; on a page that fills the window, use `lineLimit`.

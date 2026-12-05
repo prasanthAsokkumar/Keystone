@@ -80,8 +80,33 @@ enum SeedData {
         insertMedicines(into: model, today: today, members: [lukas, anna, sofia])
         insertWork(into: model, today: today, members: [lukas, anna])
         insertTasks(into: model, today: today, members: [lukas, anna, sofia])
+        insertAppointments(into: model, today: today, members: [lukas, anna, sofia])
         // Entries start 14 months back, too short for last year's rate: the Meiers entered one by hand.
         model.settings.taxRate = 14
+        model.save()
+    }
+
+    /// A parents' evening in two days, Lukas's check-up next week, Sofia's school trip, and a past dentist visit.
+    static func insertAppointments(into model: AppModel, today: Day, members: [Member]) {
+        let (lukas, anna, sofia) = (members[0], members[1], members[2])
+        func at(_ day: Day, _ hour: Int, _ minute: Int = 0) -> Date {
+            Calendar.current.date(bySettingHour: hour, minute: minute, second: 0, of: day.date()) ?? day.date()
+        }
+        let evening = Appointment(title: "Parents' evening", start: at(today.adding(days: 2), 19), end: at(today.adding(days: 2), 20))
+        evening.member = anna
+        evening.place = "Primarschule Gotthelf"
+        evening.remindMinutesBefore = 60
+        let checkUp = Appointment(title: "Check-up", start: at(today.adding(days: 6), 9), end: at(today.adding(days: 6), 9, 30))
+        checkUp.member = lukas
+        checkUp.place = "Dr. med. R. Weber"
+        checkUp.notes = "Bring the insurance card"
+        checkUp.remindMinutesBefore = 1440
+        let trip = Appointment(title: "School ski trip", start: at(today.adding(days: 40), 0), end: at(today.adding(days: 44), 0), isAllDay: true)
+        trip.member = sofia
+        trip.place = "Adelboden"
+        let dentist = Appointment(title: "Dentist", start: at(today.adding(days: -26), 14), end: at(today.adding(days: -26), 14, 45))
+        dentist.member = anna
+        [evening, checkUp, trip, dentist].forEach(model.context.insert)
         model.save()
     }
 

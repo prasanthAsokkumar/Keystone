@@ -71,6 +71,7 @@ struct ContentView: View {
         case .job: EmploymentForm()
         case .sickLeave: SickLeaveForm()
         case .task: TaskForm()
+        case .appointment: AppointmentForm()
         }
     }
 

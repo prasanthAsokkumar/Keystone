@@ -490,7 +490,7 @@ Screens: 47-form-appointment.png, 20-agenda-appointments.png
 Depends: S-010
 Acceptance:
 - [snap] `form-appointment` (47) and `agenda-appointments` (20) match.
-Status: todo
+Status: done — Agenda ▸ Appointments: Next Appointment and Calendar cards, search, Upcoming/Past/All, rows with date badge, time, place, reminder bell, member chip; New/Edit Appointment in the inspector (timed or all day over several days, who, where, Remind Me, notes); File ▸ New ▸ Appointment. The Calendar card's Set Up comes with S-044. Snapshot: agenda-appointments.
 
 ### S-044 Keep appointments in step with the Calendar app
 As the user, I pick one calendar and appointments sync both ways.

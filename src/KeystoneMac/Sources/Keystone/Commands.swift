@@ -32,6 +32,7 @@ struct KeystoneCommands: Commands {
                 }
                 .disabled(model.members.isEmpty)
                 Button("Task") { model.newTask() }
+                Button("Appointment") { model.newAppointment() }
                 Button("Document…") { model.newDocument() }
                 Button("Insurance…") { model.newPolicy() }
                 Button("Contract…") { model.newContract() }

@@ -197,6 +197,15 @@ enum Snapshot {
         model.show(.tasks)
         try await Task.sleep(for: .seconds(0.8))
         capture(to: "\(dir)/agenda-tasks-\(mode).png")
+        // S-043: Agenda ▸ Appointments, then its form.
+        model.show(.appointments)
+        try await Task.sleep(for: .seconds(0.8))
+        capture(to: "\(dir)/agenda-appointments-\(mode).png")
+        model.newAppointment()
+        try await Task.sleep(for: .seconds(0.8))
+        capture(to: "\(dir)/form-appointment-\(mode).png")
+        model.closeForms()
+        model.show(.tasks)
         if let task = model.fetch(TaskItem.self).first(where: { $0.repeatRule == .weekly }) {
             model.edit(task)
             try await Task.sleep(for: .seconds(0.8))
