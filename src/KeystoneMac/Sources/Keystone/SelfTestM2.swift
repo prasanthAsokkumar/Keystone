@@ -459,5 +459,31 @@ extension SelfTest {
         model.context.delete(fund)
         model.context.delete(probe)
         model.save()
+
+        // S-030 Savings goals
+        model.newEmergencyFund()
+        let living = model.ledger().summary.livingCostsPerMonth
+        check("S-030 the emergency fund is 3 months of living costs",
+              model.goalForm?.target == GoalProgress.emergencyFund(livingCostsPerMonth: living))
+        let holdings = Account(name: "Selftest goal account", kind: .savings, order: 99)
+        model.context.insert(holdings)
+        model.save()
+        model.goalForm = GoalDraft(name: "Selftest goal", target: 1_200)
+        model.goalForm?.hasDate = true
+        model.goalForm?.targetDate = Day.today.monthStart.adding(months: 6).date()
+        model.goalForm?.account = holdings.persistentModelID
+        let goal = model.saveGoalForm()
+        let progress = goal.map { model.progress(of: $0) }
+        check("S-030 monthly needed is what is left over the months left", progress?.monthlyNeeded == 200)
+        let transfer = goal.flatMap { model.planTransfer(for: $0) }
+        check("S-030 one click adds a monthly transfer to the goal's account",
+              transfer?.kind == .transfer && transfer?.recurrence == .monthly && transfer?.amount == 200
+              && transfer?.toAccount === holdings && goal.map { !model.canPlanTransfer(for: $0, progress: model.progress(of: $0)) } == true)
+        model.undoManager?.removeAllActions()
+        if let goal { model.delete([goal]) }
+        if let transfer { model.context.delete(transfer) }
+        model.context.delete(holdings)
+        model.save()
+        model.undoManager?.removeAllActions()
     }
 }

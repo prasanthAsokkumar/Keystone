@@ -171,6 +171,10 @@ enum Snapshot {
             capture(to: "\(dir)/form-pension-statement-\(mode).png")
             model.closeForms()
         }
+        model.newEmergencyFund()
+        try await Task.sleep(for: .seconds(0.8))
+        capture(to: "\(dir)/form-goal-\(mode).png")
+        model.closeForms()
         model.sidebar = .contracts
         for tab in SidebarItem.contracts.tabs {
             model.show(tab)

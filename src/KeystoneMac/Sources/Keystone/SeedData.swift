@@ -67,6 +67,23 @@ enum SeedData {
         insertWarranties(into: model, today: today, members: [lukas, anna, sofia])
         insertAssets(into: model, today: today, members: [lukas, anna, sofia])
         insertPensions(into: model, today: today, members: [lukas, anna, sofia])
+        insertGoals(into: model, today: today, savings: savings)
+    }
+
+    /// A deposit for a flat kept in the savings account, a holiday saved by hand, and a reached goal.
+    static func insertGoals(into model: AppModel, today: Day, savings: Account) {
+        func add(_ name: String, _ target: Decimal, by date: Day?, in account: Account? = nil, saved: Decimal = 0) {
+            let goal = SavingsGoal(name: name, target: target)
+            goal.targetDate = date
+            goal.account = account
+            goal.saved = saved
+            goal.order = model.fetch(SavingsGoal.self).count
+            model.context.insert(goal)
+        }
+        add("Deposit for a flat", 60_000, by: Day(today.year + 2, 12, 31), in: savings)
+        add("Summer holiday in Japan", 7_500, by: Day(today.year + 1, 7, 1), saved: 2_400)
+        add("New sofa", 1_800, by: nil, saved: 1_800)
+        model.save()
     }
 
     /// A bike, a laptop and a coffee machine whose warranty has ended.

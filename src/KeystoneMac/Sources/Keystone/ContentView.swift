@@ -72,6 +72,8 @@ struct ContentView: View {
             StatementForm()
         } else if model.pensionForm != nil {
             PensionForm()
+        } else if model.goalForm != nil {
+            GoalForm()
         } else {
             EntryForm()
         }
@@ -109,6 +111,7 @@ struct ContentView: View {
             case .contracts: ContractsPage()
             case .debtsAndAssets: DebtsAndAssetsPage()
             case .retirement: RetirementPage()
+            case .planning: PlanningPage()
             default: PlaceholderPage(place: place, tab: model.tab(of: place))
             }
         }

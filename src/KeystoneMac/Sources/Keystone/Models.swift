@@ -477,3 +477,23 @@ final class PensionStatement {
         self.balance = balance
     }
 }
+
+/// Something to save towards (S-030). Its progress is an account's balance, or an amount kept by hand.
+@Model
+final class SavingsGoal {
+    var name: String = ""
+    var target: Decimal = 0
+    var targetDate: Day?
+    /// The account the money is kept in; nil to track by hand in `saved`.
+    @Relationship(deleteRule: .nullify) var account: Account?
+    var saved: Decimal = 0
+    /// The monthly transfer added with one click, so it isn't offered twice.
+    @Relationship(deleteRule: .nullify) var transfer: Entry?
+    var order: Int = 0
+    var createdAt: Date = Date.now
+
+    init(name: String, target: Decimal) {
+        self.name = name
+        self.target = target
+    }
+}

@@ -25,6 +25,7 @@ final class AppModel {
     var assetForm: AssetDraft?
     var pensionForm: PensionDraft?
     var statementForm: StatementDraft?
+    var goalForm: GoalDraft?
     /// The list of many files to file at once (S-014).
     var bulkImport: BulkImport?
     /// Reading QR-bills of files just added (S-015); the self-test waits for it.
@@ -79,7 +80,7 @@ final class AppModel {
     // MARK: Forms
 
     /// The inspector holds one form at a time.
-    var isFormOpen: Bool { entryForm != nil || documentForm != nil || insuranceForm != nil || contractForm != nil || dateForm != nil || warrantyForm != nil || debtForm != nil || assetForm != nil || pensionForm != nil || statementForm != nil }
+    var isFormOpen: Bool { entryForm != nil || documentForm != nil || insuranceForm != nil || contractForm != nil || dateForm != nil || warrantyForm != nil || debtForm != nil || assetForm != nil || pensionForm != nil || statementForm != nil || goalForm != nil }
 
     func closeForms() {
         entryForm = nil
@@ -92,6 +93,7 @@ final class AppModel {
         assetForm = nil
         pensionForm = nil
         statementForm = nil
+        goalForm = nil
     }
 
     // MARK: Entries

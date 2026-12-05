@@ -366,7 +366,7 @@ Acceptance:
 - [unit] Monthly needed = (target − saved) / months left; "Add emergency fund" presets 3 months of living costs.
 - [self] One click adds a monthly transfer to the goal's account.
 - [snap] `form-goal` (35) and `planning` (12) match.
-Status: todo
+Status: done (the "What if" tab comes with its own story; the form shows in the inspector, checked by the self-test)
 
 ### S-031 See this year's taxes in one place
 As the user, I pick a tax year and see income, deductions, assets and debts on 31 December and the papers still to collect.
