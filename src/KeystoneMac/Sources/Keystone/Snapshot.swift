@@ -177,6 +177,11 @@ enum Snapshot {
         try await Task.sleep(for: .seconds(0.8))
         capture(to: "\(dir)/form-goal-\(mode).png")
         model.closeForms()
+        for tab in SidebarItem.retirement.tabs {
+            model.show(tab)
+            try await Task.sleep(for: .seconds(0.8))
+            capture(to: "\(dir)/retirement-\(tab.rawValue)-\(mode).png")
+        }
         model.newMember()
         model.memberForm?.healthOpen = true
         try await Task.sleep(for: .seconds(0.8))

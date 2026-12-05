@@ -296,3 +296,24 @@ extension AppModel {
         }
     }
 }
+
+extension AppModel {
+    /// Plan for 65 (S-029): each member's pension accounts with their latest letters, against today's living costs.
+    func retirementPlan(today: Day = .today) -> RetirementPlan.Result {
+        let accounts = pensionAccounts
+        let pillar3a = pillar3aYear(today: today)
+        func person(_ member: Member?) -> RetirementPlan.Person {
+            let own = accounts.filter { $0.member === member }.compactMap { account -> RetirementPlan.Account? in
+                guard let latest = account.latest else { return nil }
+                return RetirementPlan.Account(name: account.name, pillar: account.pillar, balance: latest.balance,
+                                              projectedPension: latest.projectedPension, projectedCapital: latest.projectedCapital)
+            }
+            let year = pillar3a.first { $0.member === member }
+            return RetirementPlan.Person(name: member?.name ?? String(localized: "Household"), birthYear: member?.birthDate?.year,
+                                         accounts: own, pillar3aPerYear: year.map { $0.paid + $0.planned } ?? 0)
+        }
+        let people = members.map(person) + [person(nil)]
+        return RetirementPlan.plan(livingCostsPerMonth: ledger(today: today).summary.livingCostsPerMonth,
+                                   needPercent: settings.retirementNeedPercent, people: people, thisYear: today.year)
+    }
+}

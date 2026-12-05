@@ -136,6 +136,8 @@ final class HouseholdSettings {
     var taxAssessments: [TaxAssessment] = []
     /// A tax rate in percent, entered by hand for when there is no assessment yet.
     var taxRate: Decimal?
+    /// Plan for 65: the share of today's living costs needed in retirement (S-029).
+    var retirementNeedPercent: Int = 80
 
     init() {}
 }

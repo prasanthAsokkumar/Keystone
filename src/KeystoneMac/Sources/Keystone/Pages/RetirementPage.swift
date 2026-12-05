@@ -2,7 +2,7 @@ import SwiftData
 import SwiftUI
 import KeystoneKit
 
-/// Retirement: pension accounts per member with their latest statements (S-027); Plan for 65 comes with S-029.
+/// Retirement: pension accounts per member with their latest statements (S-027); Plan for 65 (S-029).
 struct RetirementPage: View {
     @Environment(AppModel.self) private var model
 
@@ -11,6 +11,7 @@ struct RetirementPage: View {
         Group {
             switch tab {
             case .pensionAccounts: PensionAccountsTab()
+            case .planFor65: PlanFor65Tab()
             default: PlaceholderPage(place: .retirement, tab: tab)
             }
         }

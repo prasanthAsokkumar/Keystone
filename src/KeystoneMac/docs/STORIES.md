@@ -356,7 +356,7 @@ Depends: S-027, S-034
 Acceptance:
 - [unit] 3a withdrawals spread one account per year before 65, from 60.
 - [snap] `retirement-plan` matches 11.
-Status: todo
+Status: done (birth years come from the members' birth dates; "Add Birth Date" opens the member form)
 
 ### S-030 Add a savings goal
 As the user, I add a goal with an amount, optional date and an account (or by hand), and see the monthly amount needed.
