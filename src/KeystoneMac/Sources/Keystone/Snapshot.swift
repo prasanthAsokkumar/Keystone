@@ -162,6 +162,15 @@ enum Snapshot {
             capture(to: "\(dir)/debtsAndAssets-\(tab.rawValue)-\(mode).png")
         }
         model.show(.debts)
+        if let fund = model.pensionAccounts.first(where: { $0.pillar == .pensionFund }) {
+            model.edit(fund)
+            try await Task.sleep(for: .seconds(0.8))
+            capture(to: "\(dir)/form-pension-account-\(mode).png")
+            if let statement = fund.latest { model.edit(statement) }
+            try await Task.sleep(for: .seconds(0.8))
+            capture(to: "\(dir)/form-pension-statement-\(mode).png")
+            model.closeForms()
+        }
         model.sidebar = .contracts
         for tab in SidebarItem.contracts.tabs {
             model.show(tab)

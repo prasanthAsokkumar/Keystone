@@ -66,6 +66,7 @@ enum SeedData {
         insertDates(into: model, today: today, members: [lukas, anna, sofia])
         insertWarranties(into: model, today: today, members: [lukas, anna, sofia])
         insertAssets(into: model, today: today, members: [lukas, anna, sofia])
+        insertPensions(into: model, today: today, members: [lukas, anna, sofia])
     }
 
     /// A bike, a laptop and a coffee machine whose warranty has ended.
@@ -145,6 +146,31 @@ enum SeedData {
         add("Bitcoin", .crypto, members[1], at: "Relai", symbol: "BTC", values: [(2, 3_250)])
         add("Skoda Octavia", .vehicle, nil, values: [(15, 21_000)])
         add("Loan to a friend", .moneyLent, members[1], values: [(4, 1_500)])
+        model.save()
+    }
+
+    /// AHV, pension funds and 3a accounts for Lukas and Anna, with two years of letters.
+    static func insertPensions(into model: AppModel, today: Day, members: [Member]) {
+        func add(_ name: String, _ pillar: PensionPillar, _ member: Member, letters: [(yearsAgo: Int, balance: Decimal, pension: Decimal?, capital: Decimal?, buyIn: Decimal?)]) {
+            let account = PensionAccount(name: name, pillar: pillar)
+            account.member = member
+            account.order = model.fetch(PensionAccount.self).count
+            model.context.insert(account)
+            for letter in letters {
+                let statement = PensionStatement(date: Day(today.year - letter.yearsAgo, 1, 1), balance: letter.balance)
+                statement.projectedPension = letter.pension
+                statement.projectedCapital = letter.capital
+                statement.buyInPotential = letter.buyIn
+                model.context.insert(statement)
+                statement.account = account
+            }
+        }
+        add("AHV", .ahv, members[0], letters: [(0, 0, 28_900, nil, nil)])
+        add("Pensionskasse Basel", .pensionFund, members[0], letters: [(1, 118_400, 31_200, 512_000, 64_000), (0, 131_900, 31_800, 518_000, 61_500)])
+        add("VIAC 3a", .pillar3a, members[0], letters: [(1, 27_300, nil, nil, nil), (0, 35_850, nil, nil, nil)])
+        add("AHV", .ahv, members[1], letters: [(0, 0, 24_100, nil, nil)])
+        add("Pensionskasse Rhein", .pensionFund, members[1], letters: [(0, 74_200, 19_400, 301_000, 38_000)])
+        add("Frankly 3a", .pillar3a, members[1], letters: [(0, 18_600, nil, nil, nil)])
         model.save()
     }
 

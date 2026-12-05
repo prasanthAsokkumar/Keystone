@@ -76,7 +76,7 @@ enum Store {
     static let models: [any PersistentModel.Type] = [
         Member.self, Account.self, Entry.self, HouseholdSettings.self, Document.self, Instalment.self, InsurancePolicy.self,
         Contract.self, ImportantDate.self, Warranty.self, Debt.self, DebtPayment.self,
-        Asset.self, AssetValue.self, AssetUnit.self,
+        Asset.self, AssetValue.self, AssetUnit.self, PensionAccount.self, PensionStatement.self,
     ]
 
     /// Where documents are filed. Test and snapshot runs use a folder next to their /tmp store, never ~/Documents.

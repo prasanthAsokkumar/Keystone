@@ -432,3 +432,48 @@ final class AssetUnit {
         self.units = units
     }
 }
+
+/// A retirement account of one member: AHV, pension fund, vested benefits, 3a or 3b (S-027).
+@Model
+final class PensionAccount {
+    /// Usually the provider, like "Pensionskasse Basel-Stadt" or "VIAC 3a".
+    var name: String = ""
+    var pillar: PensionPillar = PensionPillar.pillar3a
+    @Relationship(deleteRule: .nullify) var member: Member?
+    var notes: String = ""
+    var order: Int = 0
+    var createdAt: Date = Date.now
+    var uuid: UUID = UUID()
+    @Relationship(deleteRule: .cascade, inverse: \PensionStatement.account) var statements: [PensionStatement] = []
+
+    init(name: String, pillar: PensionPillar) {
+        self.name = name
+        self.pillar = pillar
+    }
+
+    var figures: [StatementFigure] { statements.map { StatementFigure(date: $0.date, balance: $0.balance) } }
+    var latest: PensionStatement? { statements.max { $0.date < $1.date } }
+}
+
+/// What one yearly letter said about an account.
+@Model
+final class PensionStatement {
+    /// The day the figures are valid on, usually 31 December or 1 January.
+    var date: Day = Day(2026, 1, 1)
+    /// Money saved up (Altersguthaben) or the account balance.
+    var balance: Decimal = 0
+    var paidIn: Decimal?
+    /// Pension fund: projected savings at 65.
+    var projectedCapital: Decimal?
+    /// Pension fund or AHV: projected pension a year from 65.
+    var projectedPension: Decimal?
+    /// Pension fund: how much can still be bought in.
+    var buyInPotential: Decimal?
+    var account: PensionAccount?
+    @Relationship(deleteRule: .nullify) var document: Document?
+
+    init(date: Day, balance: Decimal) {
+        self.date = date
+        self.balance = balance
+    }
+}

@@ -22,6 +22,7 @@ struct KeystoneCommands: Commands {
                 Button("Account…") { model.newAccount() }
                 Button("Debt…") { model.newDebt() }
                 Button("Asset…") { model.newAsset() }
+                Button("Pension Account…") { model.newPensionAccount() }
                 Button("Document…") { model.newDocument() }
                 Button("Insurance…") { model.newPolicy() }
                 Button("Contract…") { model.newContract() }

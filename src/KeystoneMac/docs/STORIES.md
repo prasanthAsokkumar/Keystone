@@ -338,7 +338,7 @@ Depends: S-010
 Acceptance:
 - [snap] `form-pension-account` (33), `form-pension-statement` (34) and `retirement` (10) match.
 - [unit] Retirement savings total the latest statement of each account.
-Status: todo
+Status: done (Retirement ▸ Accounts: savings, projected pension and buy-in tiles, a card per member; statements open over their account)
 
 ### S-028 Track pillar 3a against the limit
 As the user, I see per person how much I paid into 3a this year against the legal limit, and get a month-end suggestion.

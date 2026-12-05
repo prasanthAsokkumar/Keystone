@@ -1,0 +1,244 @@
+import Foundation
+import SwiftData
+import KeystoneKit
+
+/// What the pension account form holds (S-027).
+struct PensionDraft: Equatable {
+    var editing: PersistentIdentifier?
+    var name = ""
+    var pillar: PensionPillar = .pillar3a
+    var member: PersistentIdentifier?
+    var notes = ""
+    var showErrors = false
+
+    var nameError: String? { name.trimmingCharacters(in: .whitespaces).isEmpty ? String(localized: "Enter the provider, like “VIAC 3a”.") : nil }
+    var isValid: Bool { nameError == nil }
+
+    init(pillar: PensionPillar = .pillar3a) { self.pillar = pillar }
+
+    init(account: PensionAccount) {
+        editing = account.persistentModelID
+        name = account.name
+        pillar = account.pillar
+        member = account.member?.persistentModelID
+        notes = account.notes
+    }
+}
+
+/// What the yearly statement form holds (S-027).
+struct StatementDraft: Equatable {
+    var account: PersistentIdentifier
+    var editing: PersistentIdentifier?
+    var pillar: PensionPillar
+    var date = Day(Day.today.year, 1, 1).date()
+    var balanceText = ""
+    var paidInText = ""
+    var capitalText = ""
+    var pensionText = ""
+    var buyInText = ""
+    var document: PersistentIdentifier?
+    var showErrors = false
+
+    private static func optional(_ text: String) -> Decimal?? {
+        text.trimmingCharacters(in: .whitespaces).isEmpty ? .some(nil) : Money.parse(text).map { .some($0) }
+    }
+
+    var balance: Decimal? { pillar.hasSavings ? Money.parse(balanceText) : 0 }
+    var balanceError: String? { (balance ?? -1) >= 0 ? nil : String(localized: "Enter the balance from the letter.") }
+    var numbersError: String? {
+        [paidInText, capitalText, pensionText, buyInText].contains { Self.optional($0) == nil }
+            ? String(localized: "Enter amounts as numbers, or leave them empty.") : nil
+    }
+    var isValid: Bool { balanceError == nil && numbersError == nil }
+    var paidIn: Decimal? { Self.optional(paidInText) ?? nil }
+    var capital: Decimal? { Self.optional(capitalText) ?? nil }
+    var pension: Decimal? { Self.optional(pensionText) ?? nil }
+    var buyIn: Decimal? { Self.optional(buyInText) ?? nil }
+
+    init(account: PensionAccount) {
+        self.account = account.persistentModelID
+        pillar = account.pillar
+    }
+
+    init(statement: PensionStatement, account: PensionAccount) {
+        self.account = account.persistentModelID
+        editing = statement.persistentModelID
+        pillar = account.pillar
+        date = statement.date.date()
+        balanceText = statement.balance == 0 ? "" : Money.number(statement.balance)
+        paidInText = statement.paidIn.map { Money.number($0) } ?? ""
+        capitalText = statement.projectedCapital.map { Money.number($0) } ?? ""
+        pensionText = statement.projectedPension.map { Money.number($0) } ?? ""
+        buyInText = statement.buyInPotential.map { Money.number($0) } ?? ""
+        document = statement.document?.persistentModelID
+    }
+}
+
+extension AppModel {
+    var pensionAccounts: [PensionAccount] { fetch(PensionAccount.self).sorted { ($0.order, $0.createdAt) < ($1.order, $1.createdAt) } }
+
+    func pensionAccount(_ id: PersistentIdentifier?) -> PensionAccount? { id.flatMap { context.model(for: $0) as? PensionAccount } }
+    func statement(_ id: PersistentIdentifier?) -> PensionStatement? { id.flatMap { context.model(for: $0) as? PensionStatement } }
+
+    func newPensionAccount(pillar: PensionPillar = .pillar3a, member: PersistentIdentifier? = nil) {
+        closeForms()
+        var draft = PensionDraft(pillar: pillar)
+        draft.member = member
+        pensionForm = draft
+        show(.pensionAccounts)
+    }
+
+    func edit(_ account: PensionAccount) {
+        closeForms()
+        pensionForm = PensionDraft(account: account)
+    }
+
+    @discardableResult
+    func savePensionForm() -> PensionAccount? {
+        guard var draft = pensionForm else { return nil }
+        guard draft.isValid else {
+            draft.showErrors = true
+            pensionForm = draft
+            return nil
+        }
+        let account = pensionAccount(draft.editing) ?? {
+            let created = PensionAccount(name: "", pillar: draft.pillar)
+            created.order = (pensionAccounts.map(\.order).max() ?? -1) + 1
+            context.insert(created)
+            return created
+        }()
+        account.name = draft.name.trimmingCharacters(in: .whitespaces)
+        account.pillar = draft.pillar
+        account.member = member(draft.member)
+        account.notes = draft.notes
+        save()
+        show(.pensionAccounts)
+        highlighted = account.persistentModelID
+        pensionForm = nil
+        return account
+    }
+
+    /// Opens the statement form over the account form; Cancel or Save goes back to the account.
+    func newStatement(for account: PensionAccount) {
+        if account.persistentModelID != pensionForm?.editing { closeForms() }
+        var draft = StatementDraft(account: account)
+        // Most letters show 31 December or 1 January; start from the next year after the last one.
+        if let last = account.latest?.date { draft.date = last.adding(years: 1).date() }
+        statementForm = draft
+    }
+
+    func edit(_ statement: PensionStatement) {
+        guard let account = statement.account else { return }
+        if account.persistentModelID != pensionForm?.editing { closeForms() }
+        statementForm = StatementDraft(statement: statement, account: account)
+    }
+
+    @discardableResult
+    func saveStatementForm() -> PensionStatement? {
+        guard var draft = statementForm, let account = pensionAccount(draft.account) else { return nil }
+        guard draft.isValid, let balance = draft.balance else {
+            draft.showErrors = true
+            statementForm = draft
+            return nil
+        }
+        let statement = self.statement(draft.editing) ?? {
+            let created = PensionStatement(date: Day(draft.date), balance: balance)
+            context.insert(created)
+            created.account = account
+            return created
+        }()
+        statement.date = Day(draft.date)
+        statement.balance = balance
+        statement.paidIn = draft.paidIn
+        statement.projectedCapital = draft.capital
+        statement.projectedPension = draft.pension
+        statement.buyInPotential = draft.buyIn
+        statement.document = document(draft.document)
+        save()
+        statementForm = nil
+        return statement
+    }
+
+    func delete(_ statement: PensionStatement) {
+        if statementForm?.editing == statement.persistentModelID { statementForm = nil }
+        let account = statement.account, date = statement.date, balance = statement.balance, paidIn = statement.paidIn
+        let capital = statement.projectedCapital, pension = statement.projectedPension, buyIn = statement.buyInPotential
+        let document = statement.document
+        context.delete(statement)
+        save()
+        registerUndo(String(localized: "Delete Statement"), notice: String(localized: "Deleted the statement of \(Formats.date(date))")) { model in
+            let back = PensionStatement(date: date, balance: balance)
+            back.paidIn = paidIn; back.projectedCapital = capital; back.projectedPension = pension
+            back.buyInPotential = buyIn; back.document = document
+            model.context.insert(back)
+            back.account = account
+            model.save()
+            model.notice = nil
+        }
+    }
+
+    func delete(_ accounts: [PensionAccount]) {
+        guard !accounts.isEmpty else { return }
+        // Values are read now: a deleted model can't be read when Undo runs.
+        let copies = accounts.map { a in
+            let name = a.name, pillar = a.pillar, member = a.member, notes = a.notes, order = a.order, createdAt = a.createdAt
+            let statements = a.statements.map { ($0.date, $0.balance, $0.paidIn, $0.projectedCapital, $0.projectedPension, $0.buyInPotential, $0.document) }
+            return { (context: ModelContext) in
+                let copy = PensionAccount(name: name, pillar: pillar)
+                copy.member = member; copy.notes = notes; copy.order = order; copy.createdAt = createdAt
+                context.insert(copy)
+                for s in statements {
+                    let statement = PensionStatement(date: s.0, balance: s.1)
+                    statement.paidIn = s.2; statement.projectedCapital = s.3; statement.projectedPension = s.4
+                    statement.buyInPotential = s.5; statement.document = s.6
+                    context.insert(statement)
+                    statement.account = copy
+                }
+            }
+        }
+        if let editing = pensionForm?.editing, accounts.contains(where: { $0.persistentModelID == editing }) { closeForms() }
+        accounts.forEach(context.delete)
+        save()
+        let text = accounts.count == 1 ? String(localized: "Deleted “\(accounts[0].name)”") : String(localized: "Deleted \(accounts.count) accounts")
+        registerUndo(String(localized: "Delete Pension Account"), notice: text) { model in
+            copies.forEach { $0(model.context) }
+            model.save()
+            model.notice = nil
+        }
+    }
+
+    /// Retirement savings on a day: the latest statement of each account with savings (S-027).
+    func retirementSavings(on day: Day = .today) -> Decimal {
+        RetirementSavings.total(pensionAccounts.map { ($0.pillar, $0.figures) }, on: day)
+    }
+}
+
+extension PensionPillar {
+    nonisolated var title: LocalizedStringResource {
+        switch self {
+        case .ahv: "AHV (1st Pillar)"
+        case .pensionFund: "Pension Fund (2nd Pillar)"
+        case .vestedBenefits: "Vested Benefits (2nd Pillar)"
+        case .pillar3a: "Pillar 3a"
+        case .pillar3b: "Pillar 3b"
+        }
+    }
+
+    nonisolated var shortTitle: LocalizedStringResource {
+        switch self {
+        case .ahv: "1st Pillar"
+        case .pensionFund, .vestedBenefits: "2nd Pillar"
+        case .pillar3a: "Pillar 3a"
+        case .pillar3b: "Pillar 3b"
+        }
+    }
+
+    nonisolated var symbol: String {
+        switch self {
+        case .ahv: "building.columns"
+        case .pensionFund, .vestedBenefits: "briefcase"
+        case .pillar3a: "banknote"
+        case .pillar3b: "umbrella"
+        }
+    }
+}

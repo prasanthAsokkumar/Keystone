@@ -400,5 +400,32 @@ extension SelfTest {
             model.delete(model.assets.filter { $0.name == "Selftest ETF" })
             model.notice = nil
         }
+    
+        // S-027 Add a pension account and a yearly statement
+        let savingsBefore = model.retirementSavings()
+        model.newPensionAccount(pillar: .pillar3a)
+        check("S-027 Add Pension Account opens on Retirement", model.sidebar == .retirement && model.tab(of: .retirement) == .pensionAccounts)
+        model.pensionForm?.name = "Selftest 3a"
+        if let account = model.savePensionForm() {
+            model.edit(account)
+            model.newStatement(for: account)
+            check("S-027 a statement opens over its account", model.statementForm != nil && model.pensionForm?.editing == account.persistentModelID)
+            model.statementForm?.balanceText = "1000"
+            model.statementForm?.date = Day(Day.today.year - 1, 1, 1).date()
+            model.saveStatementForm()
+            model.newStatement(for: account)
+            model.statementForm?.balanceText = "7000"
+            check("S-027 the next statement starts a year after the last", model.statementForm?.date == Day(Day.today.year, 1, 1).date())
+            model.saveStatementForm()
+            check("S-027 back on the account after saving", model.statementForm == nil && model.pensionForm != nil)
+            check("S-027 retirement savings total the latest statement of each account",
+                  model.retirementSavings() == savingsBefore + 7000, "\(savingsBefore) → \(model.retirementSavings())")
+            model.closeForms()
+            model.delete([account])
+            model.notice?.undo?()
+            check("S-027 Undo brings an account back with its statements", model.pensionAccounts.first { $0.name == "Selftest 3a" }?.statements.count == 2)
+            model.delete(model.pensionAccounts.filter { $0.name == "Selftest 3a" })
+            model.notice = nil
+        }
     }
 }
