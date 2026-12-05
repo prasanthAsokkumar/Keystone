@@ -7,10 +7,11 @@ struct AccountsSettings: View {
     @Environment(AppModel.self) private var model
     @Query private var accounts: [Account]
     @Query private var entries: [Entry]
+    @Query private var debts: [Debt]
     @Query private var settings: [HouseholdSettings]
 
     var body: some View {
-        let ledger = Ledger(accounts: accounts, entries: entries, financialYearStartMonth: settings.first?.financialYearStartMonth ?? 1)
+        let ledger = Ledger(accounts: accounts, entries: entries, debts: debts, financialYearStartMonth: settings.first?.financialYearStartMonth ?? 1)
         Section {
             if ledger.accounts.isEmpty {
                 Text("No accounts yet. Add the account your salary arrives in.")

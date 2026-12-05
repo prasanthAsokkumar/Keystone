@@ -334,5 +334,28 @@ extension SelfTest {
             model.delete([kettle])
             model.notice = nil
         }
+    
+        // S-023 Add a debt and see when it's paid off
+        let monthlyBefore = model.ledger().summary.recurringMonthlyExpenses
+        model.newDebt()
+        check("S-023 Add Debt opens on Debts", model.tab(of: .debtsAndAssets) == .debts && model.sidebar == .debtsAndAssets)
+        model.debtForm?.name = "Selftest loan"
+        model.debtForm?.balanceText = "1200"
+        model.debtForm?.paymentText = "400"
+        model.debtForm?.start = Day.today.date()
+        model.debtForm?.firstPayment = Day.today.adding(days: 10).date()
+        check("S-023 the form shows when it is paid off", model.debtForm?.planLine?.contains(Formats.date(Day.today.adding(days: 10).adding(months: 2))) == true,
+              model.debtForm?.planLine ?? "nil")
+        let loan = model.saveDebtForm()
+        check("S-023 the debt is saved with three payments", loan?.plan.steps.count == 3 && loan?.plan.paysOff == true)
+        check("S-023 its payments count in how long the money lasts",
+              model.ledger().summary.recurringMonthlyExpenses == monthlyBefore + 400, "\(monthlyBefore) → \(model.ledger().summary.recurringMonthlyExpenses)")
+        if let loan {
+            model.delete([loan])
+            model.notice?.undo?()
+            check("S-023 Undo brings a deleted debt back", model.debts.contains { $0.name == "Selftest loan" })
+            model.delete(model.debts.filter { $0.name == "Selftest loan" })
+            model.notice = nil
+        }
     }
 }

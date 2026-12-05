@@ -8,6 +8,7 @@ struct OverviewPage: View {
     @Environment(\.openSettings) private var openSettings
     @Query private var accounts: [Account]
     @Query private var entries: [Entry]
+    @Query private var debts: [Debt]
     @Query private var settings: [HouseholdSettings]
 
     var body: some View {
@@ -23,7 +24,7 @@ struct OverviewPage: View {
                 }
             } else {
                 PageScroll {
-                    MoneyCard(ledger: Ledger(accounts: accounts, entries: entries,
+                    MoneyCard(ledger: Ledger(accounts: accounts, entries: entries, debts: debts,
                                              financialYearStartMonth: settings.first?.financialYearStartMonth ?? 1),
                               openAccounts: openAccounts)
                         .frame(maxWidth: Layout.contentMaxWidth, alignment: .leading)

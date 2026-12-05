@@ -64,6 +64,8 @@ struct ContentView: View {
             DateForm()
         } else if model.warrantyForm != nil {
             WarrantyForm()
+        } else if model.debtForm != nil {
+            DebtForm()
         } else {
             EntryForm()
         }
@@ -99,6 +101,7 @@ struct ContentView: View {
             case .documents: DocumentsPage()
             case .insurance: InsurancePage()
             case .contracts: ContractsPage()
+            case .debtsAndAssets: DebtsAndAssetsPage()
             default: PlaceholderPage(place: place, tab: model.tab(of: place))
             }
         }

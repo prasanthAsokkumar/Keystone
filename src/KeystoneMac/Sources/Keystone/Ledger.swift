@@ -8,13 +8,14 @@ import KeystoneKit
 struct Ledger {
     let accounts: [Account]
     let entries: [Entry]
-    let records: [EntryRecord]
+    private(set) var records: [EntryRecord]
     let accountRecords: [AccountRecord]
     let today: Day
     let financialYearStartMonth: Int
     private let accountIDs: [PersistentIdentifier: Int]
 
-    init(accounts: [Account], entries: [Entry], today: Day = .today, financialYearStartMonth: Int = 1) {
+    /// Debts' payments (S-023) join the entries as one-time records, so they count in balances and the runway.
+    init(accounts: [Account], entries: [Entry], debts: [Debt] = [], today: Day = .today, financialYearStartMonth: Int = 1) {
         let accounts = accounts.sorted { ($0.order, $0.createdAt) < ($1.order, $1.createdAt) }
         var ids: [PersistentIdentifier: Int] = [:]
         for (index, account) in accounts.enumerated() { ids[account.persistentModelID] = index + 1 }
@@ -32,6 +33,12 @@ struct Ledger {
                         accountID: entry.account.flatMap { ids[$0.persistentModelID] },
                         toAccountID: entry.toAccount.flatMap { ids[$0.persistentModelID] },
                         changes: Dictionary(entry.changes.map { ($0.date, $0.amount) }, uniquingKeysWith: { a, _ in a }))
+        }
+        var next = records.count
+        for debt in debts.sorted(by: { $0.createdAt < $1.createdAt }) {
+            let generated = debt.plan.records(firstID: next, accountID: debt.account.flatMap { ids[$0.persistentModelID] })
+            records += generated
+            next += generated.count
         }
     }
 

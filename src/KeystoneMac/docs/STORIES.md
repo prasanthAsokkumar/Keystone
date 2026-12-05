@@ -302,7 +302,7 @@ Depends: S-007
 Acceptance:
 - [unit] Payments and interest follow the plan; payments count in money lasts.
 - [snap] `form-debt` matches 31; `debts` matches 07 (four tiles, progress card).
-Status: todo
+Status: done (Debts tab: four tiles and a card per debt; payments join the ledger as debt payments, so they count in balances and money lasts)
 
 ### S-024 Pay extra or borrow more on a debt
 As the user, I record an extra repayment or more borrowing on a debt.

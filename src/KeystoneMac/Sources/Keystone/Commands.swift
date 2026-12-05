@@ -20,6 +20,7 @@ struct KeystoneCommands: Commands {
                     .disabled(model.accounts.count < 2)
                 Divider()
                 Button("Account…") { model.newAccount() }
+                Button("Debt…") { model.newDebt() }
                 Button("Document…") { model.newDocument() }
                 Button("Insurance…") { model.newPolicy() }
                 Button("Contract…") { model.newContract() }

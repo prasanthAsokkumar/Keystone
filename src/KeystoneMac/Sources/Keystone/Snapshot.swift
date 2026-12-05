@@ -144,6 +144,14 @@ enum Snapshot {
         try await Task.sleep(for: .seconds(0.8))
         capture(to: "\(dir)/form-warranty-\(mode).png")
         model.closeForms()
+        model.newDebt()
+        model.debtForm?.name = "Car loan"
+        model.debtForm?.balanceText = "14800"
+        model.debtForm?.rateText = "3.9"
+        model.debtForm?.paymentText = "420"
+        try await Task.sleep(for: .seconds(0.8))
+        capture(to: "\(dir)/form-debt-\(mode).png")
+        model.closeForms()
         model.sidebar = .contracts
         for tab in SidebarItem.contracts.tabs {
             model.show(tab)

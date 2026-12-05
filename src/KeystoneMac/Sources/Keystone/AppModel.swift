@@ -21,6 +21,7 @@ final class AppModel {
     var contractForm: ContractDraft?
     var dateForm: DateDraft?
     var warrantyForm: WarrantyDraft?
+    var debtForm: DebtDraft?
     /// The list of many files to file at once (S-014).
     var bulkImport: BulkImport?
     /// Reading QR-bills of files just added (S-015); the self-test waits for it.
@@ -64,7 +65,7 @@ final class AppModel {
     }
 
     func ledger(today: Day = .today) -> Ledger {
-        Ledger(accounts: accounts, entries: fetch(Entry.self), today: today,
+        Ledger(accounts: accounts, entries: fetch(Entry.self), debts: fetch(Debt.self), today: today,
                financialYearStartMonth: settings.financialYearStartMonth)
     }
 
@@ -75,7 +76,7 @@ final class AppModel {
     // MARK: Forms
 
     /// The inspector holds one form at a time.
-    var isFormOpen: Bool { entryForm != nil || documentForm != nil || insuranceForm != nil || contractForm != nil || dateForm != nil || warrantyForm != nil }
+    var isFormOpen: Bool { entryForm != nil || documentForm != nil || insuranceForm != nil || contractForm != nil || dateForm != nil || warrantyForm != nil || debtForm != nil }
 
     func closeForms() {
         entryForm = nil
@@ -84,6 +85,7 @@ final class AppModel {
         contractForm = nil
         dateForm = nil
         warrantyForm = nil
+        debtForm = nil
     }
 
     // MARK: Entries

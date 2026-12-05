@@ -53,6 +53,8 @@ enum SeedData {
         model.save()
         // Policies add their premiums as entries, so they come before the balances are matched.
         insertPolicies(into: model, today: today, members: [lukas, anna, sofia])
+        // Debt payments count in the balances too.
+        insertDebts(into: model, today: today, members: [lukas, anna, sofia])
 
         let ledger = model.ledger(today: today)
         for (account, balance) in [(household, Decimal(12_400)), (savings, 32_080), (card, -890)] {
@@ -96,6 +98,22 @@ enum SeedData {
         add(.mfk, members[0], Day(today.year + 1, 9, 30), title: "MFK Skoda")
         add(.tyres, nil, Day(today.year, 10, 15), title: "Winter tyres off")
         add(.vignette, nil, Day(today.year + 1, 1, 31))
+        model.save()
+    }
+
+    /// A car loan paid monthly and a family loan paid back all at once.
+    static func insertDebts(into model: AppModel, today: Day, members: [Member]) {
+        let car = Debt(name: "Car loan", balance: 14_800, start: today.monthStart.adding(months: -10))
+        car.yearlyRate = Decimal(string: "3.9")!
+        car.monthlyPayment = 420
+        car.firstPayment = car.start.adding(months: 1)
+        car.member = members[0]
+        let family = Debt(name: "Loan from parents", balance: 5_000, start: today.monthStart.adding(months: -3))
+        family.repayment = .allAtOnce
+        family.firstPayment = today.monthStart.adding(months: 8)
+        family.order = 1
+        model.context.insert(car)
+        model.context.insert(family)
         model.save()
     }
 

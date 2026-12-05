@@ -312,3 +312,43 @@ final class Warranty {
 
     var until: Day { WarrantyTerm.until(purchased: purchased, months: months) }
 }
+
+/// How a debt is repaid (S-023). Stored by raw value.
+enum DebtRepayment: String, Codable, CaseIterable {
+    case monthly, allAtOnce, interestOnly
+}
+
+/// A loan: what is owed on a day, its interest and how it is repaid (S-023).
+@Model
+final class Debt {
+    var name: String = ""
+    /// Owed on `start`.
+    var balance: Decimal = 0
+    var start: Day = Day(2026, 1, 1)
+    var yearlyRate: Decimal = 0
+    var repayment: DebtRepayment = DebtRepayment.monthly
+    var monthlyPayment: Decimal = 0
+    /// The first payment, or the due date when paid all at once.
+    var firstPayment: Day = Day(2026, 2, 1)
+    /// The account the payments go out of; nil for the main account.
+    @Relationship(deleteRule: .nullify) var account: Account?
+    @Relationship(deleteRule: .nullify) var member: Member?
+    var notes: String = ""
+    var order: Int = 0
+    var createdAt: Date = Date.now
+    var uuid: UUID = UUID()
+
+    init(name: String, balance: Decimal, start: Day) {
+        self.name = name
+        self.balance = balance
+        self.start = start
+    }
+
+    var terms: DebtTerms {
+        DebtTerms(name: name, balance: balance, start: start, yearlyRate: yearlyRate,
+                  monthlyPayment: repayment == .allAtOnce ? 0 : monthlyPayment,
+                  firstPayment: firstPayment, interestOnly: repayment == .interestOnly)
+    }
+
+    var plan: DebtPlan { DebtPlan.build(terms) }
+}
