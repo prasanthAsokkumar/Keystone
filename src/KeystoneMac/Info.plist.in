@@ -13,5 +13,6 @@
 <key>LSMinimumSystemVersion</key><string>26.0</string>
 <key>LSApplicationCategoryType</key><string>public.app-category.productivity</string>
 <key>NSHighResolutionCapable</key><true/>
+<key>NSCalendarsFullAccessUsageDescription</key><string>Keystone keeps your appointments in step with the calendar you choose, in both directions.</string>
 <key>NSPrincipalClass</key><string>NSApplication</string>
 </dict></plist>

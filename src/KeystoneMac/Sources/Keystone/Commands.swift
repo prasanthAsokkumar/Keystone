@@ -41,6 +41,9 @@ struct KeystoneCommands: Commands {
             }
             Button("Add Documents…") { model.pickingDocuments = true }
                 .keyboardShortcut("o")
+            Button("Sync with Calendar Now") { model.syncCalendar() }
+                .keyboardShortcut("s", modifiers: [.command, .control])
+                .disabled(model.syncCalendarID == nil)
             Divider()
             Button("Import from Earlier Keystone…") { model.showImport = true }
             Divider()

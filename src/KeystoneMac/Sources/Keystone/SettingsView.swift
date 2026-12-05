@@ -26,6 +26,7 @@ struct SettingsView: View {
             case .general: GeneralSettings()
             case .accounts: AccountsSettings()
             case .documents: DocumentsSettings()
+            case .reminders: RemindersSettings()
             case .appearance: AppearanceSettings()
             }
         }
@@ -37,7 +38,7 @@ struct SettingsView: View {
 
 /// The Settings tabs. Snapshot mode walks through every case.
 enum SettingsTab: String, CaseIterable, Identifiable {
-    case general, accounts, documents, appearance
+    case general, accounts, documents, reminders, appearance
 
     var id: String { rawValue }
 
@@ -46,6 +47,7 @@ enum SettingsTab: String, CaseIterable, Identifiable {
         case .general: "General"
         case .accounts: "Accounts"
         case .documents: "Documents"
+        case .reminders: "Reminders & Calendar"
         case .appearance: "Appearance"
         }
     }
@@ -55,6 +57,7 @@ enum SettingsTab: String, CaseIterable, Identifiable {
         case .general: "gearshape"
         case .accounts: "building.columns"
         case .documents: "doc.text"
+        case .reminders: "bell.badge"
         case .appearance: "paintpalette"
         }
     }

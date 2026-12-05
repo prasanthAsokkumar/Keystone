@@ -129,5 +129,51 @@ extension SelfTest {
             model.delete(viewing)
         }
         model.notice = nil
+
+        // S-044 Calendar sync, against the in-memory calendar of test stores
+        if let memory = model.calendarStore as? MemoryCalendar {
+            let near = Appointment(title: "Selftest physio", start: .now.addingTimeInterval(2 * 86_400),
+                                   end: .now.addingTimeInterval(2 * 86_400 + 3600))
+            let far = Appointment(title: "Selftest far away", start: .now.addingTimeInterval(400 * 86_400),
+                                  end: .now.addingTimeInterval(400 * 86_400 + 3600))
+            model.context.insert(near)
+            model.context.insert(far)
+            model.save()
+            await model.useCalendar("memory")
+            check("S-044 choosing a calendar sends the appointments in the window there, not those beyond a year",
+                  model.syncCalendarID == "memory" && near.calendarEventKey.map { memory.events[$0] != nil } == true
+                  && far.calendarEventKey == nil)
+            model.context.delete(far)
+            let phone = try? memory.save(CalendarFields(title: "Selftest from iPhone", start: .now.addingTimeInterval(5 * 86_400),
+                                                        end: .now.addingTimeInterval(5 * 86_400 + 3600)), key: nil, in: "memory")
+            model.syncCalendar()
+            let fromPhone = model.fetch(Appointment.self).first { $0.title == "Selftest from iPhone" }
+            check("S-044 an event added in Calendar comes in", fromPhone != nil && fromPhone?.calendarEventKey == phone)
+            if let fromPhone, let key = phone {
+                memory.events[key]?.fields.place = "Riehen"
+                memory.events[key]?.modified = .now.addingTimeInterval(60)
+                model.syncCalendar()
+                check("S-044 a later change in Calendar wins", fromPhone.place == "Riehen")
+                model.edit(fromPhone)
+                model.appointmentForm?.place = "Basel"
+                model.saveAppointmentForm()
+                fromPhone.updatedAt = .now.addingTimeInterval(120)
+                model.syncCalendar()
+                check("S-044 a later change in Keystone wins", memory.events[key]?.fields.place == "Basel")
+                model.undoManager?.removeAllActions()
+                model.delete(fromPhone)
+                model.syncCalendar()
+                check("S-044 deleting in Keystone deletes the event", memory.events[key] == nil)
+            }
+            if let other = model.fetch(Appointment.self).first(where: { $0.calendarEventKey != nil }), let key = other.calendarEventKey {
+                let title = other.title
+                memory.events[key] = nil
+                model.syncCalendar()
+                check("S-044 deleting in Calendar deletes the appointment", !model.fetch(Appointment.self).contains { $0.title == title })
+            }
+            await model.useCalendar(nil)
+            model.calendarSyncTask?.cancel()
+            model.notice = nil
+        }
     }
 }

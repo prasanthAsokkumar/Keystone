@@ -50,6 +50,11 @@ final class AppModel {
     /// The financial year Transactions ▸ Year shows, by the calendar year it starts in; nil for the current one (S-033).
     var reportStartYear: Int?
     var selection: Set<PersistentIdentifier> = []
+    /// The Calendar app (S-044). Test and snapshot stores get an in-memory calendar, never the person's real ones.
+    var calendarStore: any CalendarStore = Store.isOverridden ? MemoryCalendar() : MacCalendar()
+    var lastCalendarSync: Date?
+    var calendarSyncError: String?
+    var calendarSyncTask: Task<Void, Never>?
     /// The window's undo manager, handed over by the window when it opens.
     var undoManager: UndoManager?
     /// Settings reopens on the last tab. Test and snapshot runs leave it alone.

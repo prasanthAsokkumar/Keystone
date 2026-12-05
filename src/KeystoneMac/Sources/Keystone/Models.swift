@@ -139,6 +139,10 @@ final class HouseholdSettings {
     var hiddenCover: [String] = []
     /// "Needs your attention" kinds switched off with its filter (S-039), by `AttentionKind` raw value.
     var hiddenAttention: [String] = []
+    /// The Calendar app calendar appointments sync with (S-044); empty while sync is off.
+    var syncCalendarID: String = ""
+    /// Events of appointments deleted in Keystone, to delete in Calendar at the next sync.
+    var deletedEventKeys: [String] = []
     /// Past years' total tax, from the assessment or final bill (S-032).
     var taxAssessments: [TaxAssessment] = []
     /// A tax rate in percent, entered by hand for when there is no assessment yet.

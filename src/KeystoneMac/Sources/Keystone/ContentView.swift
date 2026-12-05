@@ -41,6 +41,7 @@ struct ContentView: View {
                 model.offerImportIfFirstLaunch()
             }
             model.readTexts()
+            if !SelfTest.requested { model.watchCalendar() }
             SelfTest.runIfRequested(model: model)
             Snapshot.runIfRequested(model: model, openSettings: openSettings)
         }

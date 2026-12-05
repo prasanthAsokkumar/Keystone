@@ -19,6 +19,8 @@ Keystone (app, SwiftUI, @MainActor)  ──depends on──▶  KeystoneKit (pur
 
 - **Store location**: `APP_STORE` picks the SwiftData file; tests, snapshots and the self-test use /tmp.
 - **Clipboard**: copy actions take an `NSPasteboard` (default `.general`); the self-test passes a private one.
+- **Calendar** (`CalendarStore` in `MacCalendar.swift`): `MacCalendar` is EventKit; stores in /tmp get `MemoryCalendar`,
+  so tests and snapshots never touch real calendars. The sync rules are pure (`KeystoneKit/CalendarSync.swift`).
 - **Snapshot mode** (`APP_SNAPSHOT`) and **self-test** (`APP_SELFTEST`) run inside the real app on a seeded /tmp store.
 
 ## The inspector

@@ -142,6 +142,7 @@ extension AppModel {
         appointment.notes = draft.notes
         appointment.updatedAt = .now
         save()
+        scheduleCalendarSync()
         appointmentForm = nil
         show(.appointments)
         highlighted = appointment.persistentModelID
@@ -154,13 +155,18 @@ extension AppModel {
                  appointment.member, appointment.remindMinutesBefore, appointment.createdAt,
                  appointment.calendarID, appointment.calendarEventKey, appointment.syncedAt)
         context.delete(appointment)
+        // Its event goes at the next sync too; Undo keeps it.
+        if let key = c.10 { settings.deletedEventKeys.append(key) }
         save()
+        scheduleCalendarSync()
         registerUndo(String(localized: "Delete Appointment"), notice: String(localized: "Deleted “\(c.0)”")) { model in
+            if let key = c.10 { model.settings.deletedEventKeys.removeAll { $0 == key } }
             let a = Appointment(title: c.0, start: c.3, end: c.4, isAllDay: c.5)
             a.place = c.1; a.notes = c.2; a.member = c.6; a.remindMinutesBefore = c.7; a.createdAt = c.8
             a.calendarID = c.9; a.calendarEventKey = c.10; a.syncedAt = c.11
             model.context.insert(a)
             model.save()
+            model.scheduleCalendarSync()
             model.notice = nil
         }
     }

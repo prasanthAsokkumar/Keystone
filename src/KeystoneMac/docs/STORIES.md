@@ -499,7 +499,7 @@ Depends: S-043
 Acceptance:
 - [unit] 30 days back to a year ahead; the later change wins; deletions go both ways.
 - [manual] An event added on the iPhone shows in Keystone after sync.
-Status: todo
+Status: done — Settings ▸ Reminders & Calendar: pick a calendar (asks for Calendar access first), Last Synced, Sync Now; File ▸ Sync with Calendar Now (⌃⌘S); the Calendar card on Appointments shows the state with Set Up… or Sync Now. Syncs at launch, after every appointment change, and when Calendar reports a change; 30 days back to a year ahead, the later change wins, deletions go both ways (a deleted appointment's event is remembered until the next sync; Undo keeps it). Repeating events come in once. Test and snapshot stores use an in-memory calendar. [manual] still to try: an event added on the iPhone. Snapshots: settings-reminders, agenda-appointments.
 
 ### S-045 Get reminders as notifications
 As the user, I get macOS notifications for bills due, tasks, notice deadlines, dates, warranties, medicines, sick notes and 3a at a time of day I choose, and see the coming ones in Settings.

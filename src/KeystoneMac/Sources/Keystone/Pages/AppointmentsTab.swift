@@ -25,12 +25,7 @@ struct AppointmentsTab: View {
                             Text("Nothing planned.").foregroundStyle(.secondary)
                         }
                     }
-                    DashboardCard("Calendar") {
-                        Text("Not synced with your calendar").font(.body.weight(.medium))
-                        Text("Calendar sync brings appointments from the Calendar app and your iPhone in, and sends these there.")
-                            .foregroundStyle(.secondary)
-                            .lineLimit(3)
-                    }
+                    CalendarCard()
                 }
                 .gridProbe("tiles", area: "appointments")
                 HStack(spacing: Space.sm) {
@@ -184,5 +179,45 @@ struct AppointmentForm: View {
         }
         .formStyle(.grouped)
         .onChange(of: draft.editing, initial: true) { if draft.title.isEmpty { titleFocused = true } }
+    }
+}
+
+/// Whether appointments sync with the Calendar app, and the way to set it up (S-044).
+private struct CalendarCard: View {
+    @Environment(AppModel.self) private var model
+    @Environment(\.openSettings) private var openSettings
+    @Query private var settings: [HouseholdSettings]
+
+    var body: some View {
+        let synced = !(settings.first?.syncCalendarID.isEmpty ?? true)
+        DashboardCard("Calendar") {
+            Group {
+            if synced {
+                Button("Sync Now") { model.syncCalendar() }
+                    .help("Sync with Calendar now (Control-Command-S)")
+            } else {
+                Button("Set Up…") {
+                    model.settingsTab = .reminders
+                    openSettings()
+                }
+                .help("Choose a calendar in Settings")
+            }
+            }
+            .controlSize(.small)
+        } content: {
+            if synced {
+                Text("In step with “\(model.syncCalendarName ?? String(localized: "your calendar"))”").font(.body.weight(.medium))
+                Text(model.calendarSyncError ?? model.lastCalendarSync.map {
+                    String(localized: "Last synced at \($0.formatted(date: .omitted, time: .shortened)).")
+                } ?? String(localized: "Syncs when something changes on either side."))
+                .foregroundStyle(model.calendarSyncError == nil ? AnyShapeStyle(.secondary) : AnyShapeStyle(Tone.warning))
+                .lineLimit(3)
+            } else {
+                Text("Not synced with your calendar").font(.body.weight(.medium))
+                Text("Calendar sync brings appointments from the Calendar app and your iPhone in, and sends these there.")
+                    .foregroundStyle(.secondary)
+                    .lineLimit(3)
+            }
+        }
     }
 }
