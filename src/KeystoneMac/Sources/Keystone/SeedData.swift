@@ -81,6 +81,7 @@ enum SeedData {
         insertWork(into: model, today: today, members: [lukas, anna])
         insertTasks(into: model, today: today, members: [lukas, anna, sofia])
         insertAppointments(into: model, today: today, members: [lukas, anna, sofia])
+        insertNotes(into: model)
         // Entries start 14 months back, too short for last year's rate: the Meiers entered one by hand.
         model.settings.taxRate = 14
         // Seed stores live in /tmp and get the in-memory notifications, so reminders can be on for the snapshots.
@@ -89,6 +90,17 @@ enum SeedData {
     }
 
     /// A parents' evening in two days, Lukas's check-up next week, Sofia's school trip, and a past dentist visit.
+    static func insertNotes(into model: AppModel) {
+        let holiday = Note(title: "Holiday ideas", body: "Ticino in July, or the coast in Portugal.\nAsk Sofia’s school about the dates.",
+                           project: "Holidays")
+        holiday.isPinned = true
+        let kitchen = Note(title: "Kitchen renovation", body: "Ask the landlord about the new oven.", project: "Home")
+        kitchen.updatedAt = .now.addingTimeInterval(-3 * 86_400)
+        let gifts = Note(title: "Gift ideas", body: "Anna: a pottery course. Lukas: new hiking boots.")
+        gifts.updatedAt = .now.addingTimeInterval(-9 * 86_400)
+        [holiday, kitchen, gifts].forEach(model.context.insert)
+    }
+
     static func insertAppointments(into model: AppModel, today: Day, members: [Member]) {
         let (lukas, anna, sofia) = (members[0], members[1], members[2])
         func at(_ day: Day, _ hour: Int, _ minute: Int = 0) -> Date {

@@ -212,6 +212,16 @@ enum Snapshot {
             capture(to: "\(dir)/form-task-\(mode).png")
             model.closeForms()
         }
+        // S-050: Notes with a note open.
+        if let note = AppModel.orderedNotes(model.fetch(Note.self)).first {
+            model.closeForms()
+            model.sidebar = .notes
+            try await Task.sleep(for: .seconds(0.8))
+            model.noteSelection = note.persistentModelID
+            try await Task.sleep(for: .seconds(0.8))
+            capture(to: "\(dir)/notes-open-\(mode).png")
+            model.noteSelection = nil
+        }
         // S-041: a repeating entry's form with the picker of its regular dates.
         if let rent = model.fetch(Entry.self).first(where: { $0.recurrence == .monthly && $0.kind == .expense }) {
             model.sidebar = .transactions

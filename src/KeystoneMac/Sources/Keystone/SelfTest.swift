@@ -156,6 +156,7 @@ enum SelfTest {
         await runM2(model)
         await runM3(model)
         await runReminders(model)
+        await runM4(model)
     }
 
     static func check(_ name: String, _ ok: Bool, _ detail: String = "") {

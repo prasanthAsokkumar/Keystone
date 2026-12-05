@@ -28,6 +28,8 @@ enum Layout {
     static let dotSize: CGFloat = 6
     /// The day-and-month badge in front of an appointment.
     static let dateBadgeSize: CGFloat = 44
+    /// The notes list beside the open note.
+    static let noteListWidth: CGFloat = 300
     /// The "Cancel by" column of policy and contract rows, so dates line up.
     static let deadlineColumnWidth: CGFloat = 180
     /// A date at the start of a row, like "30 Nov 2027".

@@ -706,3 +706,21 @@ final class Appointment {
 
     var time: AppointmentTime { AppointmentTime(start: start, end: end, isAllDay: isAllDay) }
 }
+
+/// A note with an optional project, saved as it is typed (S-050).
+@Model
+final class Note {
+    var title: String = ""
+    var body: String = ""
+    /// "Holidays", "Home"… Empty for a note without a project.
+    var project: String = ""
+    var isPinned: Bool = false
+    var createdAt: Date = Date.now
+    var updatedAt: Date = Date.now
+
+    init(title: String = "", body: String = "", project: String = "") {
+        self.title = title
+        self.body = body
+        self.project = project
+    }
+}

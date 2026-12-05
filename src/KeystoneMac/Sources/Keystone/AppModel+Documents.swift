@@ -486,6 +486,7 @@ extension AppModel {
         switch sidebar {
         case .transactions: selection
         case .documents: documentSelection
+        case .notes: noteSelection.map { [$0] } ?? []
         default: []
         }
     }
@@ -503,6 +504,7 @@ extension AppModel {
         switch sidebar {
         case .transactions: delete(selection.compactMap(entry))
         case .documents: delete(documentSelection.compactMap(document))
+        case .notes: if let note = note(noteSelection) { delete(note) }
         default: break
         }
     }

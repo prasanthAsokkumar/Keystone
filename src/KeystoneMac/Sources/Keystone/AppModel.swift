@@ -28,6 +28,12 @@ final class AppModel {
     var taskSearch = ""
     var appointmentFilter = AppointmentFilter.upcoming
     var appointmentSearch = ""
+    /// Notes (S-050): the open note, the list's search and project, and a counter that puts the cursor in the title.
+    var noteSelection: PersistentIdentifier?
+    var noteSearch = ""
+    var noteProject: String?
+    var noteFocus = 0
+    var noteSaveTask: Task<Void, Never>?
     /// The member Household shows (S-034); nil for the first.
     var householdMember: PersistentIdentifier?
     /// The member waiting for "Delete?" to be confirmed.

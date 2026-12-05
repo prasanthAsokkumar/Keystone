@@ -555,7 +555,7 @@ Depends: S-010
 Acceptance:
 - [self] Quitting mid-sentence loses nothing.
 - [snap] `notes` (21) and `empty-notes` (61) match.
-Status: todo
+Status: done — Notes: list (search, All Projects / a project, pinned first then latest; title, time or date, first line, project chip) beside the open note (title, pin, project with suggestions, Edited time, text). Saved half a second after typing, when another note opens and when quitting; Delete with Undo, context menu Pin/Delete; File ▸ New ▸ Note and the toolbar's New Note put the cursor in the title. Done before S-046 so search can find notes. Snapshots: notes, notes-open, empty-notes.
 
 ## M5 System
 

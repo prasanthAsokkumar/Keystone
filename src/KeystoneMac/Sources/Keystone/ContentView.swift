@@ -43,6 +43,7 @@ struct ContentView: View {
             model.readTexts()
             if !SelfTest.requested { model.watchCalendar() }
             model.scheduleReminders(after: .zero)
+            model.saveNotesWhenQuitting()
             SelfTest.runIfRequested(model: model)
             Snapshot.runIfRequested(model: model, openSettings: openSettings)
         }
@@ -114,7 +115,7 @@ struct ContentView: View {
             case .taxes: TaxesPage()
             case .household: HouseholdPage()
             case .agenda: AgendaPage()
-            default: PlaceholderPage(place: place, tab: model.tab(of: place))
+            case .notes: NotesPage()
             }
         }
         .safeAreaInset(edge: .top, spacing: 0) {
