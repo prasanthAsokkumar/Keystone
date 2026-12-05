@@ -22,7 +22,39 @@ struct DocumentDraft: Equatable {
     /// The bill becomes a one-time expense on its due date (S-012).
     var addToExpenses = false
     var category = "Bills"
+    /// Pay in instalments (S-013): the parts, made by Split and editable one by one.
+    var inParts = false
+    var partCount = 3
+    var everyMonths = 1
+    var parts: [PartDraft] = []
     var showErrors = false
+
+    struct PartDraft: Equatable, Identifiable {
+        var id = UUID()
+        var date: Date
+        var amountText: String
+        var paidOn: Day?
+        var amount: Decimal? { Money.parse(amountText).flatMap { $0 > 0 ? $0 : nil } }
+    }
+
+    /// Splits the amount into equal parts from the due date (or a month after the document date).
+    mutating func splitParts() {
+        guard let total = amount, total > 0 else { parts = []; return }
+        let first = hasDue ? Day(dueDate) : Day(date).adding(months: 1)
+        let paid = parts.map(\.paidOn)
+        parts = InstalmentPlan.split(total: total, count: partCount, first: first, everyMonths: everyMonths).enumerated().map { index, part in
+            PartDraft(date: part.dueDate.date(), amountText: Money.number(part.amount), paidOn: index < paid.count ? paid[index] : nil)
+        }
+    }
+
+    var partsError: String? {
+        guard inParts, kind.isPayable else { return nil }
+        guard let total = amount, total > 0 else { return String(localized: "Enter the bill’s amount to pay it in parts.") }
+        if parts.isEmpty { return String(localized: "Split the amount into parts.") }
+        if parts.contains(where: { $0.amount == nil }) { return String(localized: "Every part needs an amount above zero.") }
+        let sum = parts.reduce(Decimal(0)) { $0 + ($1.amount ?? 0) }
+        return sum == total ? nil : String(localized: "The parts add up to \(Money.exact(sum)), not \(Money.exact(total)).")
+    }
 
     var amount: Decimal? { Money.parse(amountText) }
     var titleError: String? {
@@ -33,7 +65,7 @@ struct DocumentDraft: Equatable {
         guard kind.isPayable, !amountText.trimmingCharacters(in: .whitespaces).isEmpty else { return nil }
         return (amount ?? 0) > 0 ? nil : String(localized: "Enter an amount above zero, or leave it empty.")
     }
-    var isValid: Bool { titleError == nil && amountError == nil }
+    var isValid: Bool { titleError == nil && amountError == nil && partsError == nil }
 
     init(file: URL? = nil) {
         self.file = file
@@ -55,8 +87,18 @@ struct DocumentDraft: Equatable {
         paid = document.paidOn != nil
         paidDate = (document.paidOn ?? .today).date()
         notes = document.notes
-        addToExpenses = document.expense != nil
-        category = document.expense?.category ?? "Bills"
+        let partExpense = document.instalments.compactMap(\.expense).first
+        addToExpenses = document.expense != nil || partExpense != nil
+        category = (document.expense ?? partExpense)?.category ?? "Bills"
+        inParts = document.hasInstalments
+        if inParts {
+            parts = document.partsInOrder.map { PartDraft(date: $0.dueDate.date(), amountText: Money.number($0.amount), paidOn: $0.paidOn) }
+            partCount = parts.count
+            if parts.count > 1 {
+                let first = Day(parts[0].date), second = Day(parts[1].date)
+                everyMonths = max(1, (second.year - first.year) * 12 + second.month - first.month)
+            }
+        }
     }
 }
 
@@ -99,8 +141,10 @@ extension AppModel {
         document.date = Day(draft.date)
         document.amount = draft.kind.isPayable ? draft.amount.flatMap { $0 > 0 ? $0 : nil } : nil
         document.dueDate = draft.kind.isPayable && draft.hasDue ? Day(draft.dueDate) : nil
-        document.paidOn = draft.kind.isPayable && draft.paid ? Day(draft.paidDate) : nil
+        document.paidOn = draft.kind.isPayable && draft.paid && !draft.inParts ? Day(draft.paidDate) : nil
         document.notes = draft.notes
+        if draft.editing == nil { context.insert(document) }
+        syncParts(of: document, draft.kind.isPayable && draft.inParts ? draft.parts : [])
         syncExpense(of: document, add: draft.addToExpenses, category: draft.category)
         do {
             if draft.editing == nil {
@@ -108,12 +152,12 @@ extension AppModel {
                     document.fileHash = DocumentFiler.hash(of: file) ?? ""
                     document.path = try filer.add(file, kind: document.kind, title: document.title, date: document.date, person: member?.name)
                 }
-                context.insert(document)
             } else if !document.path.isEmpty {
                 document.path = try filer.refile(document.path, kind: document.kind, title: document.title,
                                                  date: document.date, person: member?.name)
             }
         } catch {
+            if draft.editing == nil { context.delete(document) }
             draft.showErrors = true
             documentForm = draft
             notice = Notice(text: String(localized: "Keystone could not file “\(document.title)”: \(error.localizedDescription)"))
@@ -154,7 +198,28 @@ extension AppModel {
     /// Keeps the bill's one-time expense in step: on its due date (or its date), its amount, title and member.
     /// Turning "Add to Expenses" off removes the expense again.
     func syncExpense(of document: Document, add: Bool, category: String) {
-        guard add, document.kind.isPayable, let amount = document.amount, amount > 0 else {
+        let category = Categories.normalize(category.isEmpty ? "Bills" : category)
+        let summary = document.sender.isEmpty ? document.title : "\(document.sender): \(document.title)"
+        // With instalments each part has its own expense, replacing the bill's single one.
+        let parts = document.partsInOrder
+        for (index, part) in parts.enumerated() {
+            guard add else {
+                if let expense = part.expense { part.expense = nil; context.delete(expense) }
+                continue
+            }
+            let expense = part.expense ?? {
+                let created = Entry(summary: "", amount: part.amount, kind: .expense, date: part.dueDate)
+                context.insert(created)
+                part.expense = created
+                return created
+            }()
+            expense.summary = String(localized: "\(summary) (\(index + 1) of \(parts.count))")
+            expense.amount = part.amount
+            expense.date = part.dueDate
+            expense.member = document.member
+            expense.category = category
+        }
+        guard add, parts.isEmpty, document.kind.isPayable, let amount = document.amount, amount > 0 else {
             if let expense = document.expense {
                 document.expense = nil
                 context.delete(expense)
@@ -167,25 +232,61 @@ extension AppModel {
             document.expense = created
             return created
         }()
-        expense.summary = document.sender.isEmpty ? document.title : "\(document.sender): \(document.title)"
+        expense.summary = summary
         expense.amount = amount
         expense.kind = .expense
         expense.recurrence = .oneTime
         expense.date = document.dueDate ?? document.date
         expense.member = document.member
-        expense.category = Categories.normalize(category.isEmpty ? "Bills" : category)
+        expense.category = category
+    }
+
+    /// Replaces the bill's parts with the form's. A bill in parts is paid once every part is.
+    func syncParts(of document: Document, _ parts: [DocumentDraft.PartDraft]) {
+        for old in document.instalments {
+            if let expense = old.expense { context.delete(expense) }
+            context.delete(old)
+        }
+        document.instalments = parts.compactMap { draft in
+            guard let amount = draft.amount else { return nil }
+            let part = Instalment(dueDate: Day(draft.date), amount: amount)
+            part.paidOn = draft.paidOn
+            context.insert(part)
+            return part
+        }
+        if document.hasInstalments {
+            document.paidOn = document.progress.isPaid ? document.partsInOrder.compactMap(\.paidOn).max() : nil
+        }
     }
 
     /// Ticks bills off as paid today. Their expenses stay as they are. Undo unticks them.
+    /// A bill in parts ticks off its next part, and is paid with its last.
     func markPaid(_ documents: [Document], on day: Day = .today) {
         let open = documents.filter { $0.kind.isPayable && !$0.isPaid }
         guard !open.isEmpty else { return }
-        open.forEach { $0.paidOn = day }
+        var ticked: [Instalment] = []
+        for document in open {
+            if let part = document.nextInstalment {
+                part.paidOn = day
+                ticked.append(part)
+                if document.progress.isPaid { document.paidOn = day }
+            } else {
+                document.paidOn = day
+            }
+        }
         save()
         let ids = open.map(\.persistentModelID)
-        let text = open.count == 1 ? String(localized: "Marked “\(open[0].title)” paid") : String(localized: "Marked \(open.count) bills paid")
+        let partIDs = ticked.map(\.persistentModelID)
+        let text: String
+        if open.count == 1, let part = ticked.first, let document = part.document, !document.isPaid {
+            let number = (document.partsInOrder.firstIndex { $0 === part } ?? 0) + 1
+            text = String(localized: "Marked part \(number) of \(document.instalments.count) of “\(document.title)” paid")
+        } else {
+            text = open.count == 1 ? String(localized: "Marked “\(open[0].title)” paid") : String(localized: "Marked \(open.count) bills paid")
+        }
         registerUndo(String(localized: "Mark Paid"), notice: text) { model in
             ids.compactMap(model.document).forEach { $0.paidOn = nil }
+            partIDs.compactMap { model.context.model(for: $0) as? Instalment }.forEach { $0.paidOn = nil }
             model.save()
             model.notice = nil
         }
@@ -223,9 +324,11 @@ private struct DocumentCopy {
     let amount: Decimal?
     let dueDate, paidOn: Day?
     let expense: Entry?
+    let parts: [(dueDate: Day, amount: Decimal, paidOn: Day?, expense: Entry?)]
     let createdAt: Date
 
     init(_ document: Document) {
+        parts = document.partsInOrder.map { ($0.dueDate, $0.amount, $0.paidOn, $0.expense) }
         title = document.title; sender = document.sender; notes = document.notes; path = document.path
         fileHash = document.fileHash; paymentIban = document.paymentIban; paymentReference = document.paymentReference
         kind = document.kind; member = document.member; date = document.date; amount = document.amount
@@ -239,6 +342,13 @@ private struct DocumentCopy {
         document.amount = amount; document.dueDate = dueDate; document.paidOn = paidOn; document.expense = expense
         document.createdAt = createdAt
         context.insert(document)
+        document.instalments = parts.map { saved in
+            let part = Instalment(dueDate: saved.dueDate, amount: saved.amount)
+            part.paidOn = saved.paidOn
+            part.expense = saved.expense
+            context.insert(part)
+            return part
+        }
         return document
     }
 }

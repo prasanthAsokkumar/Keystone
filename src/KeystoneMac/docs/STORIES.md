@@ -210,7 +210,7 @@ Acceptance:
 - [unit] Parts are equal in whole 5 centimes, the last takes the rest; each is editable and has its own expense and reminder.
 - [unit] The bill counts as paid with its last part; open bills use next due date and amount left.
 - [snap] `form-document-instalments` shows the parts list.
-Status: todo
+Status: done (each part's reminder comes with the reminders story in M3; the form view is checked by self-test, snapshots can't draw the inspector without Screen Recording)
 
 ### S-014 Add many documents at once and skip duplicates
 As the user, I drop many files; Keystone lists them with guessed details and flags ones already filed.

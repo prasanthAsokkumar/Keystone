@@ -74,3 +74,32 @@ struct DocumentFilingTests {
         #expect(DocumentFiler.hash(of: a) != DocumentFiler.hash(of: c))
     }
 }
+
+@Suite("Instalments")
+struct InstalmentTests {
+    @Test func partsAreWhole5CentimesAndTheLastTakesTheRest() {
+        let parts = InstalmentPlan.split(total: 1000, count: 3, first: Day(2027, 1, 31))
+        #expect(parts.map(\.amount) == [333.30, 333.30, 333.40].map { Decimal(string: "\($0)")! })
+        #expect(parts.reduce(Decimal(0)) { $0 + $1.amount } == 1000)
+        #expect(parts.map(\.dueDate) == [Day(2027, 1, 31), Day(2027, 2, 28), Day(2027, 3, 31)])
+    }
+
+    @Test func everyNMonthsAndClampedCount() {
+        let parts = InstalmentPlan.split(total: Decimal(string: "4567.85")!, count: 4, first: Day(2027, 3, 1), everyMonths: 3)
+        #expect(parts.map(\.dueDate) == [Day(2027, 3, 1), Day(2027, 6, 1), Day(2027, 9, 1), Day(2027, 12, 1)])
+        #expect(parts.dropLast().allSatisfy { $0.amount == Decimal(string: "1141.95")! })
+        #expect(parts.last?.amount == Decimal(string: "1142.00")!)
+        #expect(InstalmentPlan.split(total: 100, count: 99, first: Day(2027, 1, 1)).count == InstalmentPlan.maxParts)
+    }
+
+    @Test func progressUsesNextDueDateAndAmountLeft() {
+        let parts: [(dueDate: Day, amount: Decimal, paidOn: Day?)] = [
+            (Day(2027, 2, 1), 300, nil), (Day(2027, 1, 1), 300, Day(2027, 1, 1)), (Day(2027, 3, 1), 400, nil),
+        ]
+        let progress = InstalmentPlan.progress(parts)
+        #expect(progress.nextIndex == 1 && progress.nextDueDate == Day(2027, 2, 1) && progress.nextAmount == 300)
+        #expect(progress.amountLeft == 700 && !progress.isPaid)
+        let allPaid = InstalmentPlan.progress(parts.map { ($0.dueDate, $0.amount, Day(2027, 3, 1)) })
+        #expect(allPaid.isPaid && allPaid.amountLeft == 0 && allPaid.nextDueDate == nil)
+    }
+}

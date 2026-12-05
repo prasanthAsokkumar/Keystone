@@ -84,5 +84,46 @@ extension SelfTest {
             model.delete([bill])
             model.notice = nil
         }
+
+        // S-013 Pay a bill in instalments
+        model.newDocument()
+        model.documentForm?.title = "Tax bill 2026"
+        model.documentForm?.kind = .bill
+        model.documentForm?.amountText = "1000"
+        model.documentForm?.hasDue = true
+        model.documentForm?.dueDate = Day(2027, 1, 31).date()
+        model.documentForm?.inParts = true
+        model.documentForm?.partCount = 3
+        model.documentForm?.splitParts()
+        check("S-013 Split makes equal parts in 5 centimes, the last takes the rest",
+              model.documentForm?.parts.map(\.amountText) == ["333.30", "333.30", "333.40"], "\(model.documentForm?.parts.map(\.amountText) ?? [])")
+        model.documentForm?.parts[2].amountText = "300"
+        check("S-013 parts that don't add up are refused", model.documentForm?.partsError != nil)
+        model.documentForm?.parts[2].amountText = "333.40"
+        model.documentForm?.addToExpenses = true
+        let taxBill = model.saveDocumentForm()
+        if let taxBill {
+            check("S-013 each part has its own expense, replacing the bill's one",
+                  taxBill.expense == nil && taxBill.instalments.allSatisfy { $0.expense?.amount == $0.amount && $0.expense?.date == $0.dueDate })
+            check("S-013 the open bill uses the next due date and amount left",
+                  taxBill.nextDueDate == Day(2027, 1, 31) && taxBill.amountLeft == 1000 && taxBill.nextAmount == Decimal(string: "333.30"))
+            model.markPaid([taxBill], on: Day(2027, 1, 30))
+            check("S-013 Mark Paid ticks off the next part only", !taxBill.isPaid && taxBill.nextDueDate == Day(2027, 2, 28)
+                  && taxBill.amountLeft == Decimal(string: "666.70"))
+            model.markPaid([taxBill], on: Day(2027, 2, 27))
+            // Each tick is its own click in the app. Here no event comes between them, so the undo manager
+            // would group them; start the last one with a clean undo stack instead.
+            model.undoManager?.removeAllActions()
+            model.markPaid([taxBill], on: Day(2027, 3, 30))
+            check("S-013 the bill is paid with its last part", taxBill.isPaid && taxBill.paidOn == Day(2027, 3, 30) && taxBill.amountLeft == 0)
+            model.notice?.undo?()
+            check("S-013 Undo unticks the last part and the bill", !taxBill.isPaid && taxBill.amountLeft == Decimal(string: "333.40"),
+                  "paid \(taxBill.isPaid) left \(taxBill.amountLeft) parts \(taxBill.partsInOrder.map { $0.paidOn?.iso ?? "-" })")
+            let expenses = taxBill.instalments.compactMap(\.expense)
+            model.delete([taxBill])
+            expenses.forEach(model.context.delete)
+            model.save()
+            model.notice = nil
+        }
     }
 }

@@ -101,6 +101,11 @@ enum Snapshot {
         model.documentForm?.hasDue = true
         try await Task.sleep(for: .seconds(0.8))
         capture(to: "\(dir)/form-document-\(mode).png")
+        if let taxBill = model.fetch(Document.self).first(where: { $0.hasInstalments }) {
+            model.edit(taxBill)
+            try await Task.sleep(for: .seconds(0.8))
+            capture(to: "\(dir)/form-document-instalments-\(mode).png")
+        }
     }
 
     /// Captures the real window with screencapture, so glass, sidebars, and

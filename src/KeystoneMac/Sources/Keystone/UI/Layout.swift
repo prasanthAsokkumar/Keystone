@@ -20,6 +20,8 @@ enum Layout {
     static let tileMinHeight: CGFloat = 132
     /// The search field in a filter row.
     static let filterSearchWidth: CGFloat = 220
+    /// An amount typed in a row next to a date (instalment parts).
+    static let amountFieldWidth: CGFloat = 96
     /// A popover with one value (Match Bank Balance).
     static let popoverWidth: CGFloat = 320
     /// Sheets: one short task (Add Account) and a review list (Import Bank Statement).

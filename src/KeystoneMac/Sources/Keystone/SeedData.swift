@@ -86,6 +86,15 @@ enum SeedData {
         add("Kindergarten place", .letter, from: "Erziehungsdepartement Basel-Stadt", member: sofia, daysAgo: 40)
         add("Household contents policy", .policy, from: "Mobiliar", member: nil, daysAgo: 300)
         add("Tax assessment 2025", .notice, from: "Steuerverwaltung Basel-Stadt", member: nil, daysAgo: 60)
+        add("Tax bill 2025", .bill, from: "Steuerverwaltung Basel-Stadt", member: nil, daysAgo: 70, amount: 4_800, dueIn: -40)
+        if let taxBill = model.fetch(Document.self).first(where: { $0.title == "Tax bill 2025" }) {
+            taxBill.instalments = InstalmentPlan.split(total: 4_800, count: 6, first: today.adding(days: -40)).enumerated().map { index, plan in
+                let part = Instalment(dueDate: plan.dueDate, amount: plan.amount)
+                if index < 2 { part.paidOn = plan.dueDate }
+                model.context.insert(part)
+                return part
+            }
+        }
         model.save()
     }
 }

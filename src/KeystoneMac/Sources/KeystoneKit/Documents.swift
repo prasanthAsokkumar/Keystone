@@ -161,3 +161,52 @@ public struct DocumentFiler: Sendable {
         return SHA256.hash(data: data).map { String(format: "%02x", $0) }.joined()
     }
 }
+
+/// Splits a bill too big to pay at once into parts, e.g. a tax bill over six months (S-013).
+/// Parts are whole 5 centimes (the smallest Swiss coin); the last takes what is left, so they add up exactly.
+public enum InstalmentPlan {
+    public static let maxParts = 36
+
+    public struct Part: Equatable, Sendable {
+        public var dueDate: Day
+        public var amount: Decimal
+        public init(dueDate: Day, amount: Decimal) {
+            self.dueDate = dueDate
+            self.amount = amount
+        }
+    }
+
+    public static func split(total: Decimal, count: Int, first: Day, everyMonths: Int = 1) -> [Part] {
+        let count = min(max(count, 1), maxParts)
+        var twentieths = total / Decimal(count) * 20, each = Decimal()
+        NSDecimalRound(&each, &twentieths, 0, .down)
+        each /= 20
+        return (0..<count).map { index in
+            Part(dueDate: dueDate(first: first, index: index, everyMonths: everyMonths),
+                 amount: index == count - 1 ? total - each * Decimal(count - 1) : each)
+        }
+    }
+
+    /// Counted from the first part each time, so a plan from 31 January is due on 28 February and 31 March.
+    public static func dueDate(first: Day, index: Int, everyMonths: Int) -> Day {
+        first.adding(months: index * min(max(everyMonths, 1), 12))
+    }
+
+    /// Where a bill paid in parts stands: the next part, what's left, and whether all are paid.
+    public struct Progress: Equatable, Sendable {
+        public let nextIndex: Int?
+        public let nextDueDate: Day?
+        public let nextAmount: Decimal
+        public let amountLeft: Decimal
+        public var isPaid: Bool { nextIndex == nil }
+    }
+
+    /// `parts` in any order; a part with `paidOn` set is paid.
+    public static func progress(_ parts: [(dueDate: Day, amount: Decimal, paidOn: Day?)]) -> Progress {
+        let ordered = parts.enumerated().sorted { ($0.element.dueDate, $0.offset) < ($1.element.dueDate, $1.offset) }.map(\.element)
+        let next = ordered.firstIndex { $0.paidOn == nil }
+        let left = ordered.filter { $0.paidOn == nil }.reduce(Decimal(0)) { $0 + $1.amount }
+        return Progress(nextIndex: next, nextDueDate: next.map { ordered[$0].dueDate },
+                        nextAmount: next.map { ordered[$0].amount } ?? 0, amountLeft: left)
+    }
+}

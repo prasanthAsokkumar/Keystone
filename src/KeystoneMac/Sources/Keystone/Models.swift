@@ -144,6 +144,8 @@ final class Document {
     var paymentReference: String = ""
     /// The expense made from this bill (S-012).
     @Relationship(deleteRule: .nullify) var expense: Entry?
+    /// The parts of a bill paid in instalments (S-013); empty for a bill paid at once.
+    @Relationship(deleteRule: .cascade, inverse: \Instalment.document) var instalments: [Instalment] = []
     var createdAt: Date = Date.now
     var uuid: UUID = UUID()
 
@@ -156,4 +158,31 @@ final class Document {
     var isPaid: Bool { paidOn != nil }
     /// A bill or invoice with an amount not paid yet.
     var isOpenBill: Bool { kind.isPayable && !isPaid && (amount ?? 0) > 0 }
+
+    var hasInstalments: Bool { !instalments.isEmpty }
+    var partsInOrder: [Instalment] { instalments.sorted { ($0.dueDate, $0.createdAt) < ($1.dueDate, $1.createdAt) } }
+    var progress: InstalmentPlan.Progress { InstalmentPlan.progress(partsInOrder.map { ($0.dueDate, $0.amount, $0.paidOn) }) }
+    /// The part to pay next; nil without a plan or once all are paid.
+    var nextInstalment: Instalment? { progress.nextIndex.map { partsInOrder[$0] } }
+    /// Open bills use these, never `dueDate` and `amount`: with instalments they are the next part's.
+    var nextDueDate: Day? { hasInstalments ? progress.nextDueDate : dueDate }
+    var nextAmount: Decimal { hasInstalments ? progress.nextAmount : amount ?? 0 }
+    var amountLeft: Decimal { !isOpenBill ? 0 : hasInstalments ? progress.amountLeft : amount ?? 0 }
+}
+
+/// One part of a bill paid in instalments, with its own date, amount, expense and tick (S-013).
+@Model
+final class Instalment {
+    var dueDate: Day = Day(2026, 1, 1)
+    var amount: Decimal = 0
+    var paidOn: Day?
+    var document: Document?
+    /// Its one-time expense, when the bill's payments are in the expenses.
+    @Relationship(deleteRule: .nullify) var expense: Entry?
+    var createdAt: Date = Date.now
+
+    init(dueDate: Day, amount: Decimal) {
+        self.dueDate = dueDate
+        self.amount = amount
+    }
 }

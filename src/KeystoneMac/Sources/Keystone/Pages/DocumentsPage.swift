@@ -15,6 +15,8 @@ nonisolated struct DocumentRow: Identifiable, Sendable {
     let dueDate: Day?
     let paidOn: Day?
     let isOpenBill: Bool
+    /// "Part 2 of 6" for a bill paid in instalments.
+    let partText: String?
     let fileMissing: Bool
     /// Sorts To Pay by the next date that matters: due date for open bills, paid date otherwise.
     let toPaySort: String
@@ -28,12 +30,14 @@ nonisolated struct DocumentRow: Identifiable, Sendable {
         sender = document.sender
         member = document.member?.name ?? ""
         date = document.date
-        amount = document.amount ?? 0
-        dueDate = document.dueDate
+        amount = document.nextAmount
+        dueDate = document.nextDueDate
+        partText = document.hasInstalments && document.isOpenBill
+            ? String(localized: "Part \((document.progress.nextIndex ?? 0) + 1) of \(document.instalments.count)") : nil
         paidOn = document.paidOn
         isOpenBill = document.isOpenBill
         fileMissing = !document.path.isEmpty && !filer.exists(document.path)
-        toPaySort = document.isOpenBill ? "0" + (document.dueDate?.iso ?? "9") : document.paidOn.map { "1" + $0.iso } ?? "2"
+        toPaySort = document.isOpenBill ? "0" + (document.nextDueDate?.iso ?? "9") : document.paidOn.map { "1" + $0.iso } ?? "2"
     }
 
     nonisolated static let defaultSort = [KeyPathComparator(\DocumentRow.date, order: .reverse)]
@@ -76,7 +80,7 @@ struct DocumentsPage: View {
 
     private func header(_ rows: [DocumentRow]) -> some View {
         let open = rows.filter(\.isOpenBill)
-        let total = open.reduce(Decimal(0)) { $0 + $1.amount }
+        let total = documents.reduce(Decimal(0)) { $0 + $1.amountLeft }
         return Text(open.isEmpty ? String(localized: "Nothing to pay")
                     : String(localized: "\(Money.exact(total)) to pay on \(open.count) bills"))
             .font(.title2.weight(.semibold).monospacedDigit())
@@ -146,6 +150,9 @@ struct DocumentsPage: View {
         } else if row.isOpenBill {
             // One line, so every row keeps the table's height.
             HStack(spacing: Space.sm) {
+                if let part = row.partText {
+                    Text(part).foregroundStyle(.secondary).lineLimit(1)
+                }
                 if let due = row.dueDate {
                     Text(due < today ? "Overdue \(Formats.date(due))" : "Due \(Formats.date(due))")
                         .foregroundStyle(due < today ? Tone.negative : .secondary)

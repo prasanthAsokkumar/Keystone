@@ -48,9 +48,22 @@ struct DocumentForm: View {
                     if draft.hasDue {
                         DatePicker("Due Date", selection: binding.dueDate, displayedComponents: .date)
                     }
-                    Toggle("Already Paid", isOn: binding.paid)
-                    if draft.paid {
-                        DatePicker("Paid On", selection: binding.paidDate, displayedComponents: .date)
+                    Toggle("Pay in Instalments", isOn: binding.inParts)
+                    if draft.inParts {
+                        Stepper(value: binding.partCount, in: 2...InstalmentPlan.maxParts) {
+                            LabeledContent("Parts", value: "\(draft.partCount)")
+                        }
+                        Picker("Every", selection: binding.everyMonths) {
+                            Text("Month").tag(1)
+                            Text("2 Months").tag(2)
+                            Text("3 Months").tag(3)
+                            Text("6 Months").tag(6)
+                        }
+                    } else {
+                        Toggle("Already Paid", isOn: binding.paid)
+                        if draft.paid {
+                            DatePicker("Paid On", selection: binding.paidDate, displayedComponents: .date)
+                        }
                     }
                     Toggle(draft.hasDue ? "Add to Expenses on the Due Date" : "Add to Expenses", isOn: binding.addToExpenses)
                         .help("The bill’s amount becomes a one-time expense, so it counts in how long the money lasts.")
@@ -60,6 +73,31 @@ struct DocumentForm: View {
                                 ForEach(Categories.expense, id: \.self) { Text(Categories.display($0)).textInputCompletion($0) }
                             }
                     }
+                }
+            }
+            if draft.kind.isPayable, draft.inParts {
+                Section {
+                    ForEach(binding.parts) { $part in
+                        let number = (draft.parts.firstIndex { $0.id == part.id } ?? 0) + 1
+                        HStack(spacing: Space.sm) {
+                            Image(systemName: part.paidOn == nil ? "circle" : "checkmark.circle.fill")
+                                .foregroundStyle(part.paidOn == nil ? Color.secondary : Tone.income)
+                                .accessibilityLabel(part.paidOn == nil ? "Not paid" : "Paid")
+                            DatePicker("Part \(number)", selection: $part.date, displayedComponents: .date)
+                            TextField("Amount", text: $part.amountText)
+                                .labelsHidden()
+                                .multilineTextAlignment(.trailing)
+                                .monospacedDigit()
+                                .frame(width: Layout.amountFieldWidth)
+                        }
+                    }
+                    error(draft.partsError, draft)
+                } header: {
+                    Text("Parts")
+                } footer: {
+                    Text("Equal parts in whole 5 centimes; the last takes the rest. Each part can be changed.")
+                        .font(.footnote)
+                        .foregroundStyle(.secondary)
                 }
             }
             Section("Notes") {
@@ -91,6 +129,10 @@ struct DocumentForm: View {
         }
         .formStyle(.grouped)
         .onChange(of: draft.editing, initial: true) { titleFocused = true }
+        // A new plan re-splits; a part changed by hand stays until the plan changes.
+        .onChange(of: PlanKey(draft)) { old, new in
+            if new.inParts, old.editing == new.editing { model.documentForm?.splitParts() }
+        }
     }
 
     @ViewBuilder
@@ -98,5 +140,23 @@ struct DocumentForm: View {
         if draft.showErrors, let text {
             Text(text).font(.callout).foregroundStyle(Tone.negative)
         }
+    }
+}
+
+/// What the parts are split from: changing any of these makes a new split.
+private struct PlanKey: Equatable {
+    let editing: PersistentIdentifier?
+    let inParts: Bool
+    let count, every: Int
+    let amount: Decimal?
+    let first: Date
+
+    init(_ draft: DocumentDraft) {
+        editing = draft.editing
+        inParts = draft.inParts
+        count = draft.partCount
+        every = draft.everyMonths
+        amount = draft.amount
+        first = draft.hasDue ? draft.dueDate : draft.date
     }
 }
