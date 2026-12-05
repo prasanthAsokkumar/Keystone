@@ -72,8 +72,8 @@ struct ImportSheet: View {
 
     /// "3 members, 3 accounts, 13 entries".
     private func found(_ data: EarlierKeystone) -> String {
-        [String(localized: "^[\(data.members.count) member](inflect: true)"),
-         String(localized: "^[\(data.accounts.count) account](inflect: true)"),
-         String(localized: "^[\(data.entries.count) entry](inflect: true)")].joined(separator: ", ")
+        [Formats.inflected(AttributedString(localized: "^[\(data.members.count) member](inflect: true)")),
+         Formats.inflected(AttributedString(localized: "^[\(data.accounts.count) account](inflect: true)")),
+         Formats.inflected(AttributedString(localized: "^[\(data.entries.count) entry](inflect: true)"))].joined(separator: ", ")
     }
 }

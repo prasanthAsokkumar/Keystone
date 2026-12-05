@@ -39,3 +39,10 @@ nullify rule never ran for them.
 Fix: `delete(_ member:)` clears `member` on every model that has one before deleting the member.
 Rule: When deleting a model that others reference without an inverse, clear those references yourself; add new
 member-holding models to `delete(_ member:)`.
+
+## Counts showed "^[3 member](inflect: true)" (S-008, found in S-036)
+
+Symptom: the import summary would show the raw markup instead of "3 members".
+Cause: `String(localized:)` does not apply automatic grammar agreement; only `AttributedString(localized:)` does.
+Fix: `Formats.inflected(AttributedString(localized: "^[\(n) day](inflect: true)"))`, used by the import sheet and the sick days.
+Rule: Never put `inflect: true` markup in `String(localized:)`; go through `Formats.inflected`.

@@ -424,7 +424,7 @@ Acceptance:
 - [unit] Certificate due date from "from day N"; Bern scale for sick pay without an insurer; per-year totals.
 - [self] "Ill today" shows the steps and a message to copy for work.
 - [snap] `form-employment` (44) and `form-sick-leave` (45) match.
-Status: todo
+Status: done — Work and Sick Days cards on the member page (two columns); job form (whom to tell, by when, certificate day, insurers); Ill Today / Accident with steps, Copy Message to Work, Back at Work; per-year totals. Snapshots: household, household-ill, form-employment, form-sick-leave. Sick-day reminders and Overview alerts wait for S-039/S-042.
 
 ### S-037 Look at one person's things
 As the user, I pick a person in the sidebar and every page shows only their items until I choose "Show everyone".

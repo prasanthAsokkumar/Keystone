@@ -15,12 +15,22 @@ struct HouseholdPage: View {
             if let member = shown {
                 PageScroll {
                     VStack(alignment: .leading, spacing: Space.lg) {
-                        ProfileCard(member: member)
-                        HealthCard(member: member)
-                        MedicinesCard(member: member)
-                        GuideNote("Kept only on this Mac. Medicine amounts are what you enter; follow your doctor and the package leaflet. A guide, not medical advice.")
+                        HStack(alignment: .top, spacing: Space.lg) {
+                            VStack(alignment: .leading, spacing: Space.lg) {
+                                ProfileCard(member: member)
+                                HealthCard(member: member)
+                                MedicinesCard(member: member)
+                            }
+                            .gridProbe("member", area: "household")
+                            VStack(alignment: .leading, spacing: Space.lg) {
+                                WorkCard(member: member)
+                                SickDaysCard(member: member)
+                            }
+                            .gridProbe("work", area: "household-work")
+                            .gridArea("household-work", inset: 0)
+                        }
+                        GuideNote("Kept only on this Mac. Medicine amounts are what you enter; follow your doctor and the package leaflet. Sick pay and certificate rules depend on the contract; a guide, not advice.")
                     }
-                    .gridProbe("member", area: "household")
                     .frame(maxWidth: Layout.contentMaxWidth, alignment: .leading)
                     .padding(Space.margin)
                     .gridArea("household")

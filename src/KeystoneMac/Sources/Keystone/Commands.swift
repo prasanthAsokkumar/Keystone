@@ -25,8 +25,12 @@ struct KeystoneCommands: Commands {
                 Button("Pension Account…") { model.newPensionAccount() }
                 Button("Savings Goal…") { model.newGoal() }
                 Button("Household Member…") { model.newMember() }
-                Button("Medicine…") { model.newMedicine() }
-                    .disabled(model.members.isEmpty)
+                Group {
+                    Button("Medicine…") { model.newMedicine() }
+                    Button("Job…") { model.newJob() }
+                    Button("Sick Days…") { model.newSickLeave() }
+                }
+                .disabled(model.members.isEmpty)
                 Button("Document…") { model.newDocument() }
                 Button("Insurance…") { model.newPolicy() }
                 Button("Contract…") { model.newContract() }

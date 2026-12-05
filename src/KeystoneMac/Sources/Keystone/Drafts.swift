@@ -106,6 +106,9 @@ struct Notice: Identifiable {
 
 /// The one way money and dates are written.
 enum Formats {
+    /// Applies `^[3 day](inflect: true)` grammar agreement; `String(localized:)` leaves the markup as it is.
+    static func inflected(_ text: AttributedString) -> String { String(text.characters) }
+
     static func date(_ day: Day) -> String {
         day.date().formatted(.dateTime.day().month(.abbreviated).year())
     }

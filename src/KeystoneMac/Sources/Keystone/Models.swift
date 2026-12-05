@@ -18,6 +18,9 @@ final class Member {
     var emergencyContact: String = ""
     /// Medicines go with the member (S-035).
     @Relationship(deleteRule: .cascade, inverse: \Medicine.member) var medicines: [Medicine] = []
+    /// Jobs and sick days go with the member too (S-036).
+    @Relationship(deleteRule: .cascade, inverse: \Employment.member) var jobs: [Employment] = []
+    @Relationship(deleteRule: .cascade, inverse: \SickLeave.member) var sickLeaves: [SickLeave] = []
     var createdAt: Date = Date.now
     var uuid: UUID = UUID()
 
@@ -562,4 +565,83 @@ final class Medicine {
     }
 
     func hasStopped(today: Day) -> Bool { endsOn.map { $0 < today } ?? false }
+}
+
+/// How someone tells work they're ill.
+enum SickReportChannel: String, Codable, CaseIterable, Identifiable {
+    case phone, email, text, portal
+    var id: String { rawValue }
+    var symbol: String {
+        switch self {
+        case .phone: "phone.arrow.up.right"
+        case .email: "envelope"
+        case .text: "message"
+        case .portal: "globe"
+        }
+    }
+}
+
+/// A job: whom to tell when ill and by when, the certificate rule and the insurers (S-036).
+@Model
+final class Employment {
+    var member: Member?
+    var employer: String = ""
+    var role: String = ""
+    /// Percent of full time.
+    var workload: Int = 100
+    var startedOn: Day?
+    var endedOn: Day?
+    var phone: String = ""
+    var managerName: String = ""
+    var managerPhone: String = ""
+    var managerEmail: String = ""
+    var hrName: String = ""
+    var hrPhone: String = ""
+    var hrEmail: String = ""
+    var reportBy: SickReportChannel = SickReportChannel.phone
+    /// "Before 08:00", as minutes after midnight; nil when the contract names no time.
+    var reportBeforeMinutes: Int?
+    var certificateFromDay: Int = 3
+    /// The daily sickness allowance insurer (Krankentaggeld); empty means the Bern scale applies.
+    var sickPayInsurer: String = ""
+    var accidentInsurer: String = ""
+    var notes: String = ""
+    var createdAt: Date = Date.now
+    @Relationship(deleteRule: .nullify, inverse: \SickLeave.job) var sickLeaves: [SickLeave] = []
+
+    init(employer: String) {
+        self.employer = employer
+    }
+
+    func hasEnded(today: Day) -> Bool { endedOn.map { $0 < today } ?? false }
+
+    /// Whom to tell first: the manager, else HR, else the employer's number.
+    var firstContact: (name: String, phone: String, email: String) {
+        if !managerName.isEmpty || !managerPhone.isEmpty || !managerEmail.isEmpty { return (managerName, managerPhone, managerEmail) }
+        if !hrName.isEmpty || !hrPhone.isEmpty || !hrEmail.isEmpty { return (hrName, hrPhone, hrEmail) }
+        return ("", phone, "")
+    }
+}
+
+/// A time off sick or after an accident (S-036).
+@Model
+final class SickLeave {
+    var member: Member?
+    var job: Employment?
+    var from: Day = Day.today
+    /// The last day off; nil while still off.
+    var to: Day?
+    var isAccident: Bool = false
+    var reason: String = ""
+    var informed: Bool = false
+    var certificateSent: Bool = false
+    var notes: String = ""
+    var createdAt: Date = Date.now
+
+    init(from: Day) {
+        self.from = from
+    }
+
+    var spell: SickSpell { SickSpell(from: from, to: to, certificateSent: certificateSent) }
+    var certificateFromDay: Int { job?.certificateFromDay ?? SickPay.usualCertificateDay }
 }

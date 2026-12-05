@@ -78,8 +78,52 @@ enum SeedData {
         insertPensions(into: model, today: today, members: [lukas, anna, sofia])
         insertGoals(into: model, today: today, savings: savings)
         insertMedicines(into: model, today: today, members: [lukas, anna, sofia])
+        insertWork(into: model, today: today, members: [lukas, anna])
         // Entries start 14 months back, too short for last year's rate: the Meiers entered one by hand.
         model.settings.taxRate = 14
+        model.save()
+    }
+
+    /// Anna is a nurse in Basel and was off with flu in spring; Lukas works for an insurer with sick pay insurance.
+    static func insertWork(into model: AppModel, today: Day, members: [Member]) {
+        let (lukas, anna) = (members[0], members[1])
+        let spital = Employment(employer: "Spital Basel Nord")
+        spital.member = anna
+        spital.role = "Nurse"
+        spital.workload = 80
+        spital.startedOn = today.adding(years: -3).adding(months: -2)
+        spital.managerName = "Martin Frei"
+        spital.managerPhone = "061 555 20 10"
+        spital.managerEmail = "m.frei@example.ch"
+        spital.hrPhone = "061 555 20 00"
+        spital.reportBeforeMinutes = 6 * 60 + 30
+        spital.certificateFromDay = 3
+        spital.accidentInsurer = "Suva"
+        let office = Employment(employer: "Rheinblick Versicherungen")
+        office.member = lukas
+        office.role = "Analyst"
+        office.startedOn = today.adding(years: -6)
+        office.managerName = "Claudia Roth"
+        office.managerEmail = "c.roth@example.ch"
+        office.reportBy = .email
+        office.reportBeforeMinutes = 9 * 60
+        office.certificateFromDay = 4
+        office.sickPayInsurer = "Rhein Taggeld AG"
+        let flu = SickLeave(from: Day(today.year, 3, 9))
+        flu.member = anna
+        flu.job = spital
+        flu.to = Day(today.year, 3, 13)
+        flu.reason = "Flu"
+        flu.informed = true
+        flu.certificateSent = true
+        let back = SickLeave(from: Day(today.year, 9, 22))
+        back.member = anna
+        back.job = spital
+        back.to = Day(today.year, 9, 23)
+        back.reason = "Back pain"
+        back.informed = true
+        [spital, office].forEach(model.context.insert)
+        [flu, back].forEach(model.context.insert)
         model.save()
     }
 

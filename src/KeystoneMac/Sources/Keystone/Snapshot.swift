@@ -193,6 +193,22 @@ enum Snapshot {
         try await Task.sleep(for: .seconds(0.8))
         capture(to: "\(dir)/form-medicine-\(mode).png")
         model.closeForms()
+        model.newJob()
+        try await Task.sleep(for: .seconds(0.8))
+        capture(to: "\(dir)/form-employment-\(mode).png")
+        model.closeForms()
+        model.newSickLeave()
+        try await Task.sleep(for: .seconds(0.8))
+        capture(to: "\(dir)/form-sick-leave-\(mode).png")
+        model.closeForms()
+        // Anna off ill today: the steps, the message to work and "Back at Work".
+        if let anna = model.shownMember, let leave = model.reportSick(anna) {
+            try await Task.sleep(for: .seconds(0.8))
+            capture(to: "\(dir)/household-ill-\(mode).png")
+            model.context.delete(leave)
+            model.save()
+            model.notice = nil
+        }
         model.sidebar = .contracts
         for tab in SidebarItem.contracts.tabs {
             model.show(tab)

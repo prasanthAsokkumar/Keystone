@@ -31,6 +31,8 @@ final class AppModel {
     var goalForm: GoalDraft?
     var memberForm: MemberDraft?
     var medicineForm: MedicineDraft?
+    var jobForm: EmploymentDraft?
+    var sickLeaveForm: SickLeaveDraft?
     /// The member Household shows (S-034); nil for the first.
     var householdMember: PersistentIdentifier?
     /// The member waiting for "Delete?" to be confirmed.
@@ -93,7 +95,7 @@ final class AppModel {
     // MARK: Forms
 
     /// The inspector holds one form at a time.
-    var isFormOpen: Bool { entryForm != nil || documentForm != nil || insuranceForm != nil || contractForm != nil || dateForm != nil || warrantyForm != nil || debtForm != nil || assetForm != nil || pensionForm != nil || statementForm != nil || goalForm != nil || memberForm != nil || medicineForm != nil }
+    var isFormOpen: Bool { entryForm != nil || documentForm != nil || insuranceForm != nil || contractForm != nil || dateForm != nil || warrantyForm != nil || debtForm != nil || assetForm != nil || pensionForm != nil || statementForm != nil || goalForm != nil || memberForm != nil || medicineForm != nil || jobForm != nil || sickLeaveForm != nil }
 
     func closeForms() {
         entryForm = nil
@@ -109,6 +111,8 @@ final class AppModel {
         goalForm = nil
         memberForm = nil
         medicineForm = nil
+        jobForm = nil
+        sickLeaveForm = nil
     }
 
     // MARK: Entries

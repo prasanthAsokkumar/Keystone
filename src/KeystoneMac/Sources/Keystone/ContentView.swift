@@ -78,6 +78,10 @@ struct ContentView: View {
             MemberForm()
         } else if model.medicineForm != nil {
             MedicineForm()
+        } else if model.jobForm != nil {
+            EmploymentForm()
+        } else if model.sickLeaveForm != nil {
+            SickLeaveForm()
         } else {
             EntryForm()
         }
