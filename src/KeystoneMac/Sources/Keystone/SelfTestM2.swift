@@ -262,5 +262,15 @@ extension SelfTest {
             model.save()
             model.notice = nil
         }
+
+        // S-019 Check which common insurances are missing
+        model.setCover(.legalProtection, hidden: true)
+        check("S-019 “doesn’t apply” is remembered", model.settings.hiddenCover.contains(InsuranceKind.legalProtection.rawValue))
+        model.notice?.undo?()
+        check("S-019 Undo shows it again", !model.settings.hiddenCover.contains(InsuranceKind.legalProtection.rawValue))
+        model.notice = nil
+        model.newPolicy(kind: .legalProtection, member: nil)
+        check("S-019 + opens a policy of that kind", model.insuranceForm?.kind == .legalProtection)
+        model.insuranceForm = nil
     }
 }

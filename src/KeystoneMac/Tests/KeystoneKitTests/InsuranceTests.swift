@@ -60,3 +60,22 @@ struct HealthCostTests {
         #expect(HealthCosts.person(premiums: [], costSharing: [], deductible: nil, isChild: false).stillPossible == nil)
     }
 }
+
+@Suite("Your cover")
+struct CoverTests {
+    let health = SwissCover.items.first { $0.kind == .healthBasic }!
+    let contents = SwissCover.items.first { $0.kind == .householdContents }!
+
+    @Test func basicHealthIsPerPerson() {
+        let policies: [(kind: InsuranceKind, memberIndex: Int?)] = [(.healthBasic, 0), (.healthBasic, 2)]
+        #expect(SwissCover.missing(health, policies: policies, memberCount: 3) == [1])
+        #expect(!SwissCover.has(health, policies: policies, memberCount: 3))
+        #expect(SwissCover.has(health, policies: policies + [(.healthBasic, 1)], memberCount: 3))
+    }
+
+    @Test func aCombinedPolicyCountsForContentsAndLiability() {
+        let policies: [(kind: InsuranceKind, memberIndex: Int?)] = [(.householdLiability, nil)]
+        #expect(SwissCover.has(contents, policies: policies, memberCount: 3))
+        #expect(!SwissCover.has(SwissCover.items.first { $0.kind == .car }!, policies: policies, memberCount: 3))
+    }
+}

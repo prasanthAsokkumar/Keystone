@@ -142,6 +142,20 @@ extension AppModel {
         entry.member = policy.member
     }
 
+    /// Marks a common insurance "doesn't apply" (or back); remembered with the household's settings, with Undo.
+    func setCover(_ kind: InsuranceKind, hidden: Bool) {
+        var list = settings.hiddenCover.filter { $0 != kind.rawValue }
+        if hidden { list.append(kind.rawValue) }
+        settings.hiddenCover = list
+        save()
+        guard hidden else { return }
+        registerUndo(String(localized: "Doesn’t Apply"),
+                     notice: String(localized: "“\(String(localized: kind.title))” hidden from Your Cover")) { model in
+            model.setCover(kind, hidden: false)
+            model.notice = nil
+        }
+    }
+
     /// Deletes policies; their premium entries stay (money already planned). Undo brings them back.
     func delete(_ policies: [InsurancePolicy]) {
         guard !policies.isEmpty else { return }

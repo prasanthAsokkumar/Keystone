@@ -266,7 +266,7 @@ Depends: S-017
 Acceptance:
 - [snap] `insurance` Your cover card; `empty-insurance` matches 59 with every kind "Not added yet".
 - [self] + opens the insurance form with the kind chosen; × hides the row and is remembered.
-Status: todo
+Status: done (Your Cover card on Insurance; hidden rows can be shown again; `APP_SNAPSHOT_SCROLL=640` shows it in snapshots)
 
 ### S-020 Add a contract with its notice deadline
 As the user, I add a phone, internet, gym, rent or other contract and see its cancel-by date with all deadlines of the next 12 months.

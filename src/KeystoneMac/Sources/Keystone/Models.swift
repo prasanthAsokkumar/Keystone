@@ -116,6 +116,8 @@ final class HouseholdSettings {
     var importOffered: Bool = false
     /// The documents folder; empty means the default, `~/Documents/Keystone` (S-011).
     var documentsFolder: String = ""
+    /// Your Cover rows marked "doesn't apply" (insurance kinds' raw values) (S-019).
+    var hiddenCover: [String] = []
 
     init() {}
 }

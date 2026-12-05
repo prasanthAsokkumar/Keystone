@@ -154,13 +154,20 @@ struct PageScroll<Content: View>: View {
         ProcessInfo.processInfo.environment["APP_SNAPSHOT"] != nil && !CGPreflightScreenCaptureAccess()
     }
 
+    static var snapshotScroll: CGFloat {
+        CGFloat(Double(ProcessInfo.processInfo.environment["APP_SNAPSHOT_SCROLL"] ?? "") ?? .zero)
+    }
+
     var body: some View {
         if Self.flat {
-            VStack(spacing: 0) {
-                content
-                Spacer(minLength: 0)
-            }
-            .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
+            // Its own height, cut at the window's bottom: a page taller than the window would otherwise draw blank.
+            Color.clear
+                .overlay(alignment: .top) {
+                    VStack(spacing: 0) { content }
+                        .fixedSize(horizontal: false, vertical: true)
+                        // APP_SNAPSHOT_SCROLL=<points> shows a lower part of a tall page.
+                        .offset(y: -Self.snapshotScroll) // grid: ok, snapshots only
+                }
             .clipped()
         } else {
             ScrollView { content }

@@ -82,3 +82,61 @@ public enum HealthCosts {
                maximum: deductible.map { maximum(deductible: $0, isChild: isChild) })
     }
 }
+
+/// The insurances most Swiss households have or should think about (S-019). A guide, not advice: what is
+/// required can depend on the canton, the job and whether you rent or own.
+public enum SwissCover {
+    public enum Need: Sendable { case required, recommended, ifItApplies, optional }
+
+    public struct Item: Sendable, Identifiable {
+        /// The kind a new policy for it gets.
+        public let kind: InsuranceKind
+        /// Policy kinds that give this cover (a combined household policy covers contents and liability).
+        public let countsAs: [InsuranceKind]
+        public let need: Need
+        /// English; the app translates.
+        public let needText: String
+        public let hint: String
+        /// Each member needs their own (basic health insurance).
+        public let perPerson: Bool
+        public var id: String { kind.rawValue }
+    }
+
+    public static let items: [Item] = [
+        Item(kind: .healthBasic, countsAs: [.healthBasic], need: .required, needText: "Required by law",
+             hint: "Everyone living in Switzerland needs it, within 3 months of moving here or of birth.", perPerson: true),
+        Item(kind: .privateLiability, countsAs: [.privateLiability, .householdLiability], need: .recommended, needText: "Recommended",
+             hint: "Pays for damage you cause to others. It costs little, and most landlords ask for it.", perPerson: false),
+        Item(kind: .householdContents, countsAs: [.householdContents, .householdLiability], need: .recommended, needText: "Recommended",
+             hint: "Covers your belongings against fire, water damage and theft. Required in a few cantons.", perPerson: false),
+        Item(kind: .car, countsAs: [.car], need: .ifItApplies, needText: "If you have a car",
+             hint: "Liability insurance is required by law for every car and motorbike; partial or full casco is up to you.", perPerson: false),
+        Item(kind: .building, countsAs: [.building], need: .ifItApplies, needText: "If you own a home",
+             hint: "Required in most cantons for home owners, often with the cantonal building insurance.", perPerson: false),
+        Item(kind: .accident, countsAs: [.accident], need: .ifItApplies, needText: "If you aren’t employed",
+             hint: "Employers insure you if you work at least 8 hours a week; otherwise add accident cover to your basic health insurance.", perPerson: false),
+        Item(kind: .legalProtection, countsAs: [.legalProtection], need: .optional, needText: "Optional",
+             hint: "Pays for lawyers and court costs, like in a dispute with a landlord, an employer or after a traffic accident.", perPerson: false),
+        Item(kind: .healthSupplementary, countsAs: [.healthSupplementary], need: .optional, needText: "Optional",
+             hint: "Extras basic insurance doesn’t pay for, such as dental care, glasses or a private room in hospital.", perPerson: false),
+        Item(kind: .life, countsAs: [.life], need: .optional, needText: "If others depend on you",
+             hint: "Pays out if you die, so a partner or children can keep the home or pay off a mortgage.", perPerson: false),
+        Item(kind: .incomeProtection, countsAs: [.incomeProtection], need: .optional, needText: "Optional",
+             hint: "Tops up your income if illness keeps you from working for long. Check first what your employer and pension fund pay.", perPerson: false),
+        Item(kind: .travel, countsAs: [.travel], need: .optional, needText: "Optional",
+             hint: "Cancellation costs and help abroad. Often already included with a credit card or a supplementary health insurance.", perPerson: false),
+    ]
+
+    /// Which members still lack a per-person cover: their indexes in `members`.
+    public static func missing(_ item: Item, policies: [(kind: InsuranceKind, memberIndex: Int?)], memberCount: Int) -> [Int] {
+        let have = Set(policies.filter { item.countsAs.contains($0.kind) }.compactMap(\.memberIndex))
+        return (0..<memberCount).filter { !have.contains($0) }
+    }
+
+    /// The household has this cover (for per-person ones: everyone has it).
+    public static func has(_ item: Item, policies: [(kind: InsuranceKind, memberIndex: Int?)], memberCount: Int) -> Bool {
+        item.perPerson ? missing(item, policies: policies, memberCount: memberCount).isEmpty && memberCount > 0
+            || memberCount == 0 && policies.contains { item.countsAs.contains($0.kind) }
+            : policies.contains { item.countsAs.contains($0.kind) }
+    }
+}

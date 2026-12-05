@@ -135,6 +135,8 @@ struct InsuranceExtraCards: View {
     var body: some View {
         HealthCostsCard()
             .gridProbe("health-costs", area: "insurance")
+        YourCoverCard()
+            .gridProbe("cover", area: "insurance")
     }
 }
 
@@ -216,5 +218,94 @@ struct HealthCostsCard: View {
         let basic = policies.first { $0.member === member && $0.kind == .healthBasic }
         return HealthCosts.person(premiums: premiums, costSharing: sharing, deductible: basic?.deductible,
                                   isChild: HealthCosts.isChild(birthDate: member.birthDate, in: year))
+    }
+}
+
+/// The insurances most Swiss households have, which the household has, and what's missing (S-019).
+struct YourCoverCard: View {
+    @Environment(AppModel.self) private var model
+    @Query(sort: \Member.createdAt) private var members: [Member]
+    @Query private var policies: [InsurancePolicy]
+    @Query private var settings: [HouseholdSettings]
+    @State private var showHidden = false
+
+    var body: some View {
+        let hidden = Set(settings.first?.hiddenCover ?? [])
+        let shown = SwissCover.items.filter { showHidden || !hidden.contains($0.kind.rawValue) }
+        let hiddenCount = SwissCover.items.filter { hidden.contains($0.kind.rawValue) }.count
+        DashboardCard("Your Cover") {
+            if hiddenCount > 0 {
+                Button(showHidden ? "Hide the Ones That Don’t Apply" : "Show \(hiddenCount) Hidden") { showHidden.toggle() }
+                    .buttonStyle(.link)
+            }
+        } content: {
+            VStack(spacing: 0) {
+                ForEach(Array(shown.enumerated()), id: \.element.id) { index, item in
+                    if index > 0 { Divider() }
+                    row(item, hidden: hidden.contains(item.kind.rawValue))
+                }
+            }
+            GuideNote("What most Swiss households have. What is required can depend on the canton, your job and whether you rent or own. A guide, not advice.")
+        }
+    }
+
+    private var policyFacts: [(kind: InsuranceKind, memberIndex: Int?)] {
+        policies.map { policy in (policy.kind, policy.member.flatMap { member in members.firstIndex { $0 === member } }) }
+    }
+
+    private func row(_ item: SwissCover.Item, hidden: Bool) -> some View {
+        let has = SwissCover.has(item, policies: policyFacts, memberCount: members.count)
+        let matching = policies.filter { item.countsAs.contains($0.kind) }
+        let missing = item.perPerson ? SwissCover.missing(item, policies: policyFacts, memberCount: members.count).map { members[$0] } : []
+        return HStack(alignment: .firstTextBaseline, spacing: Space.md) {
+            Image(systemName: has ? "checkmark.circle.fill" : "circle.dashed")
+                .foregroundStyle(has ? Tone.income : .secondary)
+                .frame(width: Layout.rowIconWidth)
+                .accessibilityLabel(has ? "You have it" : "Not added yet")
+            VStack(alignment: .leading, spacing: Space.xs) {
+                HStack(spacing: Space.sm) {
+                    Text(item.kind.title).font(.body.weight(.medium))
+                    Chip(text: String(localized: String.LocalizationValue(item.needText)),
+                         tint: item.need == .required ? Palette.accentText : nil)
+                }
+                Text(String(localized: String.LocalizationValue(item.hint)))
+                    .font(.callout)
+                    .foregroundStyle(.secondary)
+                    .fixedSize(horizontal: false, vertical: true)
+                Text(status(has: has, matching: matching, missing: missing))
+                    .font(.callout)
+                    .foregroundStyle(has ? .secondary : (item.need == .required ? Tone.warning : .secondary))
+            }
+            Spacer()
+            HStack(spacing: Space.xs) {
+                if !has {
+                    Button("Add \(String(localized: item.kind.title))", systemImage: "plus") {
+                        model.newPolicy(kind: item.kind, member: missing.first?.persistentModelID)
+                    }
+                    .help("Add this insurance")
+                }
+                if hidden {
+                    Button("Show Again", systemImage: "eye") { model.setCover(item.kind, hidden: false) }
+                        .help("Show this insurance in Your Cover again")
+                } else if !has {
+                    Button("Doesn’t Apply", systemImage: "xmark") { model.setCover(item.kind, hidden: true) }
+                        .help("Doesn’t apply to us: hide it")
+                }
+            }
+            .labelStyle(.iconOnly)
+            .buttonStyle(.borderless)
+        }
+        .padding(.vertical, Space.sm)
+        .opacity(hidden ? 0.6 : 1)
+    }
+
+    private func status(has: Bool, matching: [InsurancePolicy], missing: [Member]) -> String {
+        if !missing.isEmpty, !matching.isEmpty {
+            return String(localized: "Missing for \(missing.map(\.name).formatted(.list(type: .and)))")
+        }
+        guard !matching.isEmpty else { return String(localized: "Not added yet") }
+        let insurers = Array(Set(matching.map(\.insurer))).sorted().joined(separator: ", ")
+        let people = matching.compactMap(\.member?.name)
+        return people.isEmpty ? insurers : "\(insurers) · \(Array(Set(people)).sorted().formatted(.list(type: .and)))"
     }
 }
