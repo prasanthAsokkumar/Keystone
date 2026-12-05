@@ -6,16 +6,9 @@ import KeystoneKit
 /// "Coming Up" on the Overview (S-040): the next three weeks, day by day, with what the money does.
 struct ComingUpCard: View {
     @Environment(AppModel.self) private var model
-    // Read so the card redraws when any of its sources change.
-    @Query private var entries: [Entry]
-    @Query private var appointments: [Appointment]
-    @Query private var documents: [Document]
-    @Query private var policies: [InsurancePolicy]
-    @Query private var contracts: [Contract]
-    @Query private var dates: [ImportantDate]
 
     var body: some View {
-        let _ = (entries.count, appointments.count, documents.count, policies.count, contracts.count, dates.count)
+        let _ = model.dataVersion // redraws after every save
         let items = model.comingUp()
         let days = Dictionary(grouping: items, by: \.day).sorted { $0.key < $1.key }
         DashboardCard("Coming Up") {

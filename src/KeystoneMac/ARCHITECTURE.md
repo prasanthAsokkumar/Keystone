@@ -33,6 +33,11 @@ Setting a form replaces the open one; the statement form is the one that opens o
 A new form: a draft type, a case, an accessor in `InspectorForm.swift`, the branch ContentView's switch asks for,
 and a File ▸ New item.
 
+## Redrawing what reads everything
+
+Views that compute from many models through `AppModel` (the Overview cards, Net Worth) read `model.dataVersion`,
+which `save()` bumps, instead of holding `@Query` lists they don't use. Every change goes through `save()`.
+
 ## Threading
 
 Everything in the app target runs on the main actor. Reading PDF text, scanning QR-bills and reading the earlier

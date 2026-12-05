@@ -6,14 +6,9 @@ import KeystoneKit
 /// Debts & Assets ▸ Net Worth: today's net worth, what it is made of, and the last two years (S-026).
 struct NetWorthTab: View {
     @Environment(AppModel.self) private var model
-    // Read so the page redraws when any part changes.
-    @Query private var entries: [Entry]
-    @Query private var assets: [Asset]
-    @Query private var debts: [Debt]
-    @Query private var pensions: [PensionAccount]
 
     var body: some View {
-        let _ = (entries.count, assets.count, debts.count, pensions.count)
+        let _ = model.dataVersion // redraws after every save
         let series = model.netWorthSeries()
         if let now = series.last {
             let yearAgo = series.count > 12 ? series[series.count - 13] : series.first!

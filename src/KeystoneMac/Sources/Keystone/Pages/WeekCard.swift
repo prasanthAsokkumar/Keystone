@@ -5,15 +5,9 @@ import KeystoneKit
 /// "This Week" on the Overview (S-038): seven day tiles from today, overdue things on today.
 struct WeekCard: View {
     @Environment(AppModel.self) private var model
-    // Read so the card redraws when any of its sources change.
-    @Query private var appointments: [Appointment]
-    @Query private var tasks: [TaskItem]
-    @Query private var documents: [Document]
-    @Query private var entries: [Entry]
-    @Query private var medicines: [Medicine]
 
     var body: some View {
-        let _ = (appointments.count, tasks.count, documents.count, entries.count, medicines.count)
+        let _ = model.dataVersion // redraws after every save
         let today = Day.today
         let plan = model.thisWeek(today: today)
         DashboardCard("This Week") {

@@ -60,6 +60,9 @@ final class AppModel {
     /// What is scheduled now, soonest first, for Settings.
     var plannedReminders: [PlannedNotification] = []
     var reminderTask: Task<Void, Never>?
+    /// Bumped after every save (ours, Undo's, the calendar sync's). Views that compute from the whole household read
+    /// it to redraw, instead of holding queries they don't use.
+    private(set) var dataVersion = 0
     /// The window's undo manager, handed over by the window when it opens.
     var undoManager: UndoManager?
     /// Settings reopens on the last tab. Test and snapshot runs leave it alone.
@@ -270,6 +273,7 @@ final class AppModel {
 
     func save() {
         do { try context.save() } catch { print("Keystone could not save: \(error)") }
+        dataVersion += 1
         // Anything saved may move a reminder; planning waits for a quiet moment.
         scheduleReminders()
     }

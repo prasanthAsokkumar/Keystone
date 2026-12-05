@@ -5,21 +5,9 @@ import KeystoneKit
 /// "Needs Your Attention" on the Overview (S-039): what to deal with now, each line with Open.
 struct AttentionCard: View {
     @Environment(AppModel.self) private var model
-    // Read so the card redraws when any of its sources change.
-    @Query private var documents: [Document]
-    @Query private var tasks: [TaskItem]
-    @Query private var appointments: [Appointment]
-    @Query private var medicines: [Medicine]
-    @Query private var leaves: [SickLeave]
-    @Query private var policies: [InsurancePolicy]
-    @Query private var contracts: [Contract]
-    @Query private var dates: [ImportantDate]
-    @Query private var warranties: [Warranty]
-    @Query private var settings: [HouseholdSettings]
 
     var body: some View {
-        let _ = (documents.count, tasks.count, appointments.count, medicines.count, leaves.count, policies.count,
-                 contracts.count, dates.count, warranties.count, settings.first?.hiddenAttention)
+        let _ = model.dataVersion // redraws after every save
         let lines = model.needsAttention()
         let hidden = model.hiddenAttention
         DashboardCard("Needs Your Attention") {

@@ -181,6 +181,9 @@ extension SelfTest {
 extension SelfTest {
     /// S-045 Reminders, on the in-memory notifications of test stores.
     static func runReminders(_ model: AppModel) async {
+        let version = model.dataVersion
+        model.save()
+        check("Saving tells the Overview cards to redraw", model.dataVersion == version + 1)
         guard let memory = model.notifications as? MemoryNotifications else { return }
         let bill = Document(title: "Selftest power bill", kind: .bill, date: .today)
         bill.amount = 120
