@@ -21,6 +21,8 @@ struct KeystoneCommands: Commands {
                 Divider()
                 Button("Account…") { model.newAccount() }
                 Button("Document…") { model.newDocument() }
+                Button("Insurance…") { model.newPolicy() }
+                Button("Contract…") { model.newContract() }
             }
             Button("Add Documents…") { model.pickingDocuments = true }
                 .keyboardShortcut("o")

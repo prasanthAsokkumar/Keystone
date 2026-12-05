@@ -24,6 +24,8 @@ enum Layout {
     static let rowIconWidth: CGFloat = 20
     /// The "Cancel by" column of policy and contract rows, so dates line up.
     static let deadlineColumnWidth: CGFloat = 180
+    /// A date at the start of a row, like "30 Nov 2027".
+    static let dateColumnWidth: CGFloat = 112
     /// The year between ‹ and › steppers, so the arrows don't move.
     static let yearLabelWidth: CGFloat = 44
     /// A small progress bar under a figure (health costs, pillar 3a).

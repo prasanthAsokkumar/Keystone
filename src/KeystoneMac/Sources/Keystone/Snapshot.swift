@@ -130,6 +130,12 @@ enum Snapshot {
         try await Task.sleep(for: .seconds(0.8))
         capture(to: "\(dir)/form-insurance-\(mode).png")
         model.closeForms()
+        model.newContract()
+        model.contractForm?.provider = "Swisscom"
+        model.contractForm?.costText = "65"
+        try await Task.sleep(for: .seconds(0.8))
+        capture(to: "\(dir)/form-contract-\(mode).png")
+        model.closeForms()
     }
 
     /// Captures the real window with screencapture, so glass, sidebars, and

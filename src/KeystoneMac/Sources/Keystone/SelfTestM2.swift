@@ -272,5 +272,37 @@ extension SelfTest {
         model.newPolicy(kind: .legalProtection, member: nil)
         check("S-019 + opens a policy of that kind", model.insuranceForm?.kind == .legalProtection)
         model.insuranceForm = nil
+    
+        // S-020 Add a contract with its notice deadline
+        model.newContract(kind: .gym)
+        check("S-020 a new gym contract opens on Contracts with 1 month's notice",
+              model.contractForm?.noticeMonths == 1 && model.sidebar == .contracts && model.tab(of: .contracts) == .contracts)
+        model.contractForm?.provider = "Selftest Gym"
+        model.contractForm?.costText = "79"
+        model.contractForm?.termEnd = Day(Day.today.year + 1, 8, 31).date()
+        check("S-020 the form shows the cancel-by date", model.contractForm?.cancelByLine?.contains(Formats.date(Day(Day.today.year + 1, 7, 31))) == true,
+              model.contractForm?.cancelByLine ?? "nil")
+        model.contractForm?.addCost = true
+        let contract = model.saveContractForm()
+        check("S-020 the contract is saved with its cost as a monthly expense",
+              contract?.provider == "Selftest Gym" && contract?.costEntry?.recurrence == .monthly && contract?.costEntry?.category == "Subscriptions")
+        check("S-020 its deadline is listed with insurance deadlines",
+              model.deadlinesNextYear().contains { $0.item.title == "Selftest Gym" }
+              && model.policies.filter { $0.nextDeadline(today: .today).map { $0.cancelBy <= Day.today.adding(months: 12) } ?? false }
+                .allSatisfy { policy in model.deadlinesNextYear().contains { $0.item.title == policy.insurer } })
+        if let contract {
+            model.edit(contract)
+            model.contractForm?.hasTermEnd = false
+            check("S-020 without a term end it can be cancelled any time", model.contractForm?.cancelByLine?.contains("any time") == true)
+            model.contractForm = nil
+            let entry = contract.costEntry
+            model.delete([contract])
+            model.notice?.undo?()
+            check("S-020 Undo brings a deleted contract back", model.contracts.contains { $0.provider == "Selftest Gym" })
+            model.delete(model.contracts.filter { $0.provider == "Selftest Gym" })
+            if let entry { model.context.delete(entry) }
+            model.save()
+            model.notice = nil
+        }
     }
 }

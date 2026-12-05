@@ -275,7 +275,7 @@ Depends: S-017
 Acceptance:
 - [snap] `form-contract` matches 39; `contracts-dates` matches 17 with contracts' and insurance deadlines together.
 - [unit] The deadline rule is the same as S-017; a contract without an end date can be cancelled any time.
-Status: todo
+Status: done (Contracts tab: contracts card, then notice deadlines of 12 months with insurance; File ▸ New ▸ Contract…)
 
 ### S-021 Add an important date
 As the user, I add a passport, ID, driving licence, MFK, tyre change or vignette date with a lead time and repeat.

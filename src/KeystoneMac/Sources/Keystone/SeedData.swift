@@ -60,6 +60,28 @@ enum SeedData {
         }
         model.save()
         insertDocuments(into: model, today: today, members: [lukas, anna, sofia])
+        insertContracts(into: model, today: today, members: [lukas, anna, sofia])
+    }
+
+    /// Mobile, rent and gym; the first two are paid by entries that already exist.
+    static func insertContracts(into model: AppModel, today: Day, members: [Member]) {
+        let entries = model.fetch(Entry.self)
+        func add(_ provider: String, _ kind: ContractKind, _ member: Member?, cost: Decimal, end: Day?, notice: Int,
+                 entry summary: String? = nil, number: String = "") {
+            let contract = Contract(provider: provider, kind: kind)
+            contract.member = member
+            contract.cost = cost
+            contract.termEnd = end
+            contract.noticeMonths = notice
+            contract.customerNumber = number
+            contract.costEntry = summary.flatMap { name in entries.first { $0.summary == name } }
+            contract.order = model.fetch(Contract.self).count
+            model.context.insert(contract)
+        }
+        add("Swisscom", .mobile, members[0], cost: 65, end: Day(today.year + 1, 2, 28), notice: 2, entry: "Swisscom Mobile", number: "MADE-UP-77")
+        add("Hausverwaltung Rhein AG", .rent, nil, cost: 2_450, end: nil, notice: 3, entry: "Rent")
+        add("Fitnesspark Basel", .gym, members[1], cost: 89, end: Day(today.year + 1, 6, 30), notice: 2)
+        model.save()
     }
 
     /// The Meiers' policies: health insurance per person, contents and liability, car.

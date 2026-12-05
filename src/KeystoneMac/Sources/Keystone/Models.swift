@@ -232,3 +232,36 @@ final class InsurancePolicy {
     }
     func hasEnded(today: Day) -> Bool { !renews && (termEnd.map { $0 < today } ?? false) }
 }
+
+/// A contract that isn't insurance: phone, internet, rent, gym… with when it must be cancelled (S-020).
+@Model
+final class Contract {
+    var provider: String = ""
+    var kind: ContractKind = ContractKind.other
+    @Relationship(deleteRule: .nullify) var member: Member?
+    /// Per `costRecurrence`; 0 when there is none to track.
+    var cost: Decimal = 0
+    var costRecurrence: Recurrence = Recurrence.monthly
+    /// The last day of the current term; nil for a contract that can be cancelled any time.
+    var termEnd: Day?
+    var renews: Bool = true
+    var noticeMonths: Int = 1
+    var customerNumber: String = ""
+    var notes: String = ""
+    /// The repeating expense that pays it.
+    @Relationship(deleteRule: .nullify) var costEntry: Entry?
+    var order: Int = 0
+    var createdAt: Date = Date.now
+    var uuid: UUID = UUID()
+
+    init(provider: String, kind: ContractKind) {
+        self.provider = provider
+        self.kind = kind
+    }
+
+    var yearlyCost: Decimal { Premiums.yearly(cost, every: costRecurrence) }
+    func nextDeadline(today: Day) -> (end: Day, cancelBy: Day)? {
+        NoticeDeadline.next(termEnd: termEnd, renews: renews, noticeMonths: noticeMonths, today: today)
+    }
+    func hasEnded(today: Day) -> Bool { !renews && (termEnd.map { $0 < today } ?? false) }
+}
