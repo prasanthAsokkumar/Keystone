@@ -1,0 +1,672 @@
+# Keystone (native) — user stories
+
+Source: [screens/INDEX.md](screens/INDEX.md) (62 screens of the current .NET/Avalonia Keystone) and the
+feature table in the repo's `CLAUDE.md`. There is no BRIEF.md or research yet; the old app is the spec.
+
+The user is the household's owner: one person on one Mac, keeping money, paperwork, deadlines, health and
+retirement of a Swiss household in order. Everything stays on the Mac.
+
+Rules that carry over from the old app and apply to every story:
+- Every text in English and German (Swiss: ss not ß, «quotes», informal "du").
+- Money as `CHF 1'234`, dates as "03 Jan 2027" / "3. Jan. 2027".
+- Every Swiss rule shown in the UI carries a "guide, not advice" note.
+- Seed data for snapshots is the fictional Meier family in Basel (Lukas, Anna, Sofia). Every field it
+  sets is one a story lets the user enter.
+- Snapshot pages are named after the reference screenshots (e.g. `overview`, `form-entry`); each panel
+  or sheet has its own page.
+
+## M1 Money core
+
+One day of use: Keystone opens with the household's real accounts and entries from the old app, shows
+cash today and how long the money lasts, and new income and spending can be entered. Data survives a
+restart.
+
+### S-001 Add a bank account
+As the user, I add an account (current, savings, credit card, cash) with a name, IBAN, balance today and
+overdraft limit.
+Screens: 23-settings-accounts.png, 30-form-account.png
+Acceptance:
+- [snap] `form-account` matches 30: name, type, IBAN (optional), balance today, overdraft limit, Save/Cancel.
+- [snap] `settings-accounts` lists each account with icon, kind, balance (red when negative) and limit.
+- [unit] Balance today becomes the opening balance so that opening + entries up to today = balance entered.
+- [self] The account is still there after quitting and reopening.
+UX:
+- Flow: Settings > Accounts "Add Account", + New > Account, or the "Add your first account" button on the empty Overview -> sheet, Name has focus -> Return adds, the row appears selected in the list -> Escape cancels at any step
+- Surface: sheet (one short task that must finish or cancel)
+- States: empty list "No accounts yet. Add the account your salary arrives in." + "Add Account"; error under Name "Give the account a name."; IBAN that fails the checksum: "This IBAN isn't valid. Check the last digits." (saving still allowed without it); long names truncate with a tooltip
+- Words: title "Add Account" / "Edit Account"; fields Name, Type (Current Account, Savings Account, Credit Card, Cash), IBAN (optional), Balance Today, Overdraft Limit (optional); buttons "Add" / "Save", "Cancel"; IBAN hint "Used to recognise this account in bank statements."
+- Access: Tab order Name > Type > IBAN > Balance Today > Overdraft Limit; Type is a picker read as "Type, Current Account"; negative balances show a minus sign and red, never red alone
+Status: todo
+
+### S-002 Add a one-time income or expense
+As the user, I add an entry with description, amount, date, category, person and account.
+Screens: 28-form-entry.png, 02-transactions-income.png, 03-transactions-expenses.png
+Depends: S-001
+Acceptance:
+- [snap] `form-entry` matches 28: Expense/Income/Transfer segments, account, description, amount, person, category (pick or type), how often, date.
+- [self] After Add the panel stays open and empty, ready for the next entry; Escape closes it.
+- [unit] Built-in categories are stored in English and shown translated; a typed new category is kept.
+- [unit] An entry without an account belongs to the first account.
+UX:
+- Flow: Transactions header "New Expense"/"New Income" (follows the tab), + New, ⌘N > Entry -> panel slides in beside the list, Description has focus, type preset from the tab -> Return or "Add" adds, the row appears and flashes in the list, the panel empties and keeps focus for the next entry -> Escape or × closes
+- Surface: panel (input people repeat while they watch the list) — the old app's right-hand panel, kept
+- States: error inline under the field: "Enter an amount above zero.", "Give the entry a description."; category field shows matching categories as you type and offers "Add “<text>”" for a new one; done: the new row is highlighted for 1 s, footer totals update in the same frame
+- Words: panel title "Add Entry" / "Edit Entry"; segments Expense · Income · Transfer; fields Account, Description, Amount, Member (default "Shared"), Category, How Often (One-Time · Monthly · Quarterly · Yearly), Date; button "Add"; hint "The panel stays open, so you can add several in a row."
+- Access: whole form by keyboard, ⌘1–3 switch Expense/Income/Transfer; amount field accepts 1'234.50 and 1234,50; VoiceOver reads the segment as "Entry type, Expense, 1 of 3"
+Status: todo
+
+### S-003 Add a repeating entry
+As the user, I set an entry to repeat monthly, quarterly or yearly from a start date, with an optional end.
+Screens: 28-form-entry.png, 05-transactions-recurring.png
+Depends: S-002
+Acceptance:
+- [unit] Monthly from 31 Jan falls on the last day of shorter months; quarterly and yearly expand correctly; nothing after the end date.
+- [snap] `form-entry` with Monthly selected shows "Starts on" and "Ends on (optional)".
+- [unit] Totals sum each occurrence's own amount, never the source entry's amount.
+UX:
+- Flow: in Add Entry, How Often: Monthly/Quarterly/Yearly -> Date becomes "Starts On" and "Ends On (optional)" appears below -> Add -> the entry lands on the Recurring tab (expense) or Income tab, with "/ mo", "/ qtr", "/ yr" after the amount
+- Surface: inline in the entry panel (one more value on screen)
+- States: error "The end date is before the start." under Ends On; a summary line under the dates: "12 payments of CHF 110 until 31 Dec 2027" or "Every month from 15 Jan 2027"
+- Words: How Often, Starts On, Ends On (optional); never "repeat" or "schedule" in labels (the filter is "Any Schedule" in the old app — rename to "How Often")
+- Access: the summary line is read after the dates; date fields accept typing and ↑↓ to step days
+Status: todo
+
+### S-004 Move money between accounts
+As the user, I add a transfer from one account to another, once or repeating.
+Screens: 28-form-entry.png, 04-transactions-transfers.png
+Depends: S-001, S-003
+Acceptance:
+- [unit] A transfer changes both balances and counts neither as income nor as spending.
+- [snap] `transactions-transfers` rows read "Household account → Savings"; the tab is hidden with one account.
+UX:
+- Flow: Add Entry > Transfer (or "New Transfer" on the Transfers tab) -> fields become From and To accounts, Amount, How Often, Date -> Add -> row on the Transfers tab "Household Account → Savings"
+- Surface: the same entry panel (same task, different type)
+- States: Transfer segment hidden with one account; error "Choose two different accounts." under To; Transfers tab appears when a second account is added
+- Words: From, To; row detail "Transfer · Monthly · Household Account → Savings"; headline "CHF 800 a month moved between accounts"
+- Access: the arrow is read as "to" by VoiceOver
+Status: todo
+
+### S-005 See entries on Income, Expenses, Recurring and Transfers tabs
+As the user, I switch between tabs that each list one kind of entry with its own headline total, filters and footer.
+Screens: 02-transactions-income.png, 03-transactions-expenses.png, 04-transactions-transfers.png, 05-transactions-recurring.png
+Depends: S-002, S-003
+Acceptance:
+- [snap] Each tab matches its screen: headline total ("CHF 11'300 a month coming in"), filter row (search, person, account, category, schedule, clear), table, footer count and totals.
+- [unit] Expenses lists one-time expenses only; monthly/quarterly/yearly expenses are on Recurring.
+- [self] "New …" in the header follows the tab; a saved entry opens the tab it belongs to.
+UX:
+- Flow: sidebar Transactions -> Entries tab -> segmented Income · Expenses · Recurring · Transfers (⌘[ / ⌘] step through) -> filter row narrows the table -> double-click or Return on a row opens Edit Entry in the panel
+- Surface: sidebar page with a segmented control and a native Table (a place people come back to)
+- States: empty per tab with its own sentence and button, e.g. Expenses "No one-time expenses yet. Add a purchase, a repair or a bill. Costs that come back go on the Recurring tab." + "New Expense"; filtered to nothing: "No entries match. Clear Filters"; too much: 5,000 rows scroll smoothly, descriptions truncate with a tooltip
+- Words: tabs Income, Expenses, Recurring, Transfers; headlines "CHF 11'300 a month coming in", "CHF 1'730 one-time in 2026", "CHF 3'660 a month going out"; filters Search, Member, Account, Category, How Often, "Clear Filters"; footer "3 of 3 entries · One-time: CHF 1'730"
+- Access: Table rows read "Groceries, Food, Monthly, Household Account, Shared, CHF 1'100 a month"; income amounts carry "+" and green, never green alone; icon buttons in rows have tooltips ("Edit this entry", "Change or skip one time", "Delete this entry")
+Status: todo
+
+### S-006 Edit or delete an entry, with Undo
+As the user, I edit an entry in the same panel, or delete it and undo within 12 seconds.
+Screens: 03-transactions-expenses.png, 28-form-entry.png
+Depends: S-005
+Acceptance:
+- [self] Delete shows a notice with Undo for 12 seconds; Undo brings the entry back unchanged; ⌘Z does the same.
+- [snap] `form-entry-edit` shows the entry's values and "Save changes".
+UX:
+- Flow: row hover pencil / double-click / Return -> panel "Edit Entry" with values -> "Save" -> row updates in place; row trash / Delete key / context menu "Delete" -> row leaves at once, notice "Deleted “Groceries”" with "Undo" for 12 s; ⌘Z = Undo Delete Entry
+- Surface: the entry panel for editing; no confirmation dialog for delete (Undo makes it safe)
+- States: done: notice at the bottom of the window; after 12 s it fades; deleting a recurring entry says "Deleted “Rent” and its future times"
+- Words: "Edit Entry", "Save", "Delete", notice "Deleted “<description>”" + "Undo", Edit menu "Undo Delete Entry"
+- Access: Delete key works on the selected row; the notice is announced by VoiceOver and its Undo is reachable with Tab
+Status: todo
+
+### S-007 See cash today and how long the money lasts
+As the user, I open Keystone and see cash per account, "Money lasts" with its status, this month in/out and saving this year.
+Screens: 01-overview.png, 56-empty-overview.png
+Depends: S-001, S-003
+Acceptance:
+- [unit] Runway: the first day projected cash (with overdraft) goes below zero, or "Indefinitely"; status Healthy/Watch/Critical; months without income.
+- [unit] Saving this financial year = income − spending from its start month; transfers excluded.
+- [snap] `overview` Money card matches 01 (four tiles); with no data it matches 56 ("Out of cash", "Match my bank balance →").
+UX:
+- Flow: launch -> Overview -> Money card shows four tiles; clicking Cash Today opens Settings > Accounts, Money Lasts opens the cash chart, this month opens Transactions, Saving This Year opens the Year tab
+- Surface: sidebar page (Overview), tiles inline
+- States: no accounts: "Add the account your salary arrives in to see your money." + "Add Account"; no income: Money Lasts shows the date in red with "Critical" and "without income"; healthy: "Indefinitely" + "Healthy"; negative balances red with a minus sign
+- Words: tiles "Cash Today", "Money Lasts", "<Month>" (in/out), "Saving <year>"; status words Healthy, Watch, Critical (always as words beside the colour); "Without income 16.4 months"
+- Access: each tile is one VoiceOver element: "Money lasts, indefinitely, healthy"; status never by colour alone
+Status: todo
+
+### S-008 Bring in everything from the current Keystone
+As the user, on first start I import my data from the old app's database so I can switch apps without retyping.
+Screens: none (one-time sheet `import-old-keystone`)
+Depends: S-001, S-002
+Acceptance:
+- [unit] Reading a copy of a `keystone.db` made by the old app's latest migration brings every table across (people, accounts, entries and entry changes, documents with paths and hashes, insurance, contracts, dates, warranties, goals, debts and payments, assets, pension, tasks, appointments, notes, medicines, jobs, sick days, settings).
+- [unit] Cash today and money lasts computed from the imported data equal the old app's figures for the same fixture.
+- [self] The old database is only read, never changed; the import runs once and can be repeated from Settings.
+- [manual] The owner checks their own Overview against the old app side by side.
+UX:
+- Flow: first launch finds the Earlier Keystone database -> welcome sheet "Bring In Your Data?" with what was found ("3 members, 4 accounts, 1,240 entries, 312 documents…") -> "Import" (default) or "Start Empty" -> progress bar "Importing entries (412 of 1,240)" -> done: Overview with the data and a notice "Imported from Earlier Keystone" ; also Settings > General "Import from Earlier Keystone…" later
+- Surface: sheet (one task that must finish or cancel before the app is used)
+- States: not found: no sheet, empty Overview; loading: bar with words, Cancel safe (nothing is kept until the end); error: "Unable to read the Earlier Keystone database. Quit the earlier app and try again." with "Try Again"; documents folder missing: imported anyway, rows show "File not found"
+- Words: "Bring In Your Data?", body "Keystone found your data from the earlier version. It's copied, never changed.", buttons "Import" / "Start Empty"; Settings "Import from Earlier Keystone…"
+- Access: Return = Import, Escape = Start Empty; progress announced every 25%
+Status: todo
+
+### S-009 Match my bank balance
+As the user, I type what the bank shows today for an account and Keystone adjusts the opening balance.
+Screens: 23-settings-accounts.png, 56-empty-overview.png
+Depends: S-001
+Acceptance:
+- [unit] After matching, the account's balance today equals the typed amount; entries are untouched.
+- [snap] `settings-accounts` row shows the ✓ match button; the empty Overview links to it.
+UX:
+- Flow: Settings > Accounts row "Match Bank Balance" (or the empty Overview's link) -> popover anchored to the row with one field "Balance at the bank today", prefilled with Keystone's figure, selected -> Return matches, the row's balance updates, notice with Undo -> Escape closes
+- Surface: popover (one value tied to one control)
+- States: error "Enter an amount." under the field; done: balance updates in the same frame, notice "Balance of Savings matched to CHF 30'800" + "Undo"
+- Words: button "Match Bank Balance", field "Balance at the Bank Today", confirm "Match"; tooltip on the icon button "Set this account to what your bank shows today"
+- Access: icon button has the tooltip and VoiceOver label "Match bank balance for Savings"
+Status: todo
+
+## M2 Organize: places, paperwork and the rest of the money
+
+One day of use: every sidebar place works, bills and papers are filed, and insurance, contracts, debts,
+assets, retirement, taxes and the household are all in.
+
+### S-010 Move between places with the sidebar and tabs
+As the user, I pick a place in the sidebar (grouped Money / Paperwork / Home) and switch its tabs under the title.
+Screens: 01-overview.png, 06-transactions-year.png, 09-net-worth.png, 11-retirement-plan.png, 20-agenda-appointments.png
+Acceptance:
+- [snap] Sidebar matches the reference: Overview; Money (Transactions, Debts & assets, Retirement, Planning); Paperwork (Documents, Insurance, Taxes, Contracts & dates); Home (Household, Agenda, Notes); Settings; + New.
+- [self] A place reopens the tab used last; ⌘1…⌘9 go to places in order.
+- [snap] Page header: title, subtitle, actions on the right, tabs below.
+Status: todo
+
+### S-011 File a document
+As the user, I add a bill, letter, payslip or other paper; Keystone copies it into the documents folder as `Person/Year/Type/yyyy-MM-dd Title.ext`.
+Screens: 36-form-document.png, 14-documents.png, 26-settings-documents-ai.png
+Depends: S-010
+Acceptance:
+- [snap] `form-document` matches 36 (type, person, title, from, date, amount, due, already paid, instalments, add to expenses, notes).
+- [unit] The filed path follows the pattern; a name clash gets a number; deleted files go to `Deleted/`.
+- [self] Dropping a file on the window opens the form with the file attached.
+- [unit] The documents folder can be changed in Settings and defaults to `~/Documents/Keystone`.
+Status: todo
+
+### S-012 Mark a bill paid and add it to expenses
+As the user, I tick a bill as paid, or let its amount become a one-time expense on the due date.
+Screens: 14-documents.png, 36-form-document.png
+Depends: S-011, S-002
+Acceptance:
+- [unit] "Add to expenses" creates one expense on the due date in the bill's category; paying the bill keeps it.
+- [snap] `documents` "To pay" column shows amount and due date, or "Paid <date>" in green.
+Status: todo
+
+### S-013 Pay a bill in instalments
+As the user, I split a large bill into equal parts every N months and tick each part off.
+Screens: 36-form-document.png
+Depends: S-012
+Acceptance:
+- [unit] Parts are equal in whole 5 centimes, the last takes the rest; each is editable and has its own expense and reminder.
+- [unit] The bill counts as paid with its last part; open bills use next due date and amount left.
+- [snap] `form-document-instalments` shows the parts list.
+Status: todo
+
+### S-014 Add many documents at once and skip duplicates
+As the user, I drop many files; Keystone lists them with guessed details and flags ones already filed.
+Screens: 37-form-bulk-import.png
+Depends: S-011
+Acceptance:
+- [unit] Duplicates: same SHA-256, same QR reference, or same sender + amount + date; they arrive unticked.
+- [snap] `form-bulk-import` matches 37 empty and shows a filled list with "Show it / Skip / File anyway".
+Status: todo
+
+### S-015 Read a Swiss QR-bill
+As the user, I add a QR-bill PDF or photo and amount, payee, IBAN, reference and due date fill in.
+Screens: 36-form-document.png
+Depends: S-011
+Acceptance:
+- [unit] SPC 0200 payloads parse; Swico S1 /11/ gives the invoice date and /40/ "0:30" a due date 30 days later.
+- [unit] QR values win over any other reading for amount, payee, IBAN and reference.
+Status: todo
+
+### S-016 Find a document
+As the user, I filter documents by person, type, status and topic and search their titles, senders, notes and text.
+Screens: 14-documents.png, 58-empty-documents.png
+Depends: S-011
+Acceptance:
+- [unit] Search finds words inside PDFs and recognised scans (Vision OCR).
+- [unit] "Past keeping time" follows the retention guide (bills 5 years after paying, tax papers 10, letters 2, payslips/contracts/policies kept).
+- [snap] `documents` matches 14; `empty-documents` matches 58.
+Status: todo
+
+### S-017 Add an insurance policy and see when to cancel
+As the user, I add a policy with premium, term end and notice period and see its "cancel by" date.
+Screens: 38-form-insurance.png, 15-insurance.png
+Depends: S-010
+Acceptance:
+- [unit] Cancel by = term end + 1 day − notice months − 1 day; auto-renewing terms roll to next year once passed; basic health insurance by 30 November.
+- [unit] "Add the premium to expenses" creates a repeating expense in Health insurance / Other insurance.
+- [snap] `form-insurance` matches 38; `insurance` Policies card matches 15.
+Status: todo
+
+### S-018 See health costs for a year
+As the user, I see per person this year's health premiums and cost-sharing bills against the year's maximum.
+Screens: 15-insurance.png
+Depends: S-017, S-011
+Acceptance:
+- [unit] Maximum = deductible + 10% share capped at 700 (children 350).
+- [snap] `insurance` Health costs card with year stepper matches 15.
+Status: todo
+
+### S-019 Check which common insurances are missing
+As the user, I see the insurances most Swiss households have, which I have, and mark gaps "doesn't apply".
+Screens: 15-insurance.png, 59-empty-insurance.png
+Depends: S-017
+Acceptance:
+- [snap] `insurance` Your cover card; `empty-insurance` matches 59 with every kind "Not added yet".
+- [self] + opens the insurance form with the kind chosen; × hides the row and is remembered.
+Status: todo
+
+### S-020 Add a contract with its notice deadline
+As the user, I add a phone, internet, gym, rent or other contract and see its cancel-by date with all deadlines of the next 12 months.
+Screens: 39-form-contract.png, 17-contracts-dates.png
+Depends: S-017
+Acceptance:
+- [snap] `form-contract` matches 39; `contracts-dates` matches 17 with contracts' and insurance deadlines together.
+- [unit] The deadline rule is the same as S-017; a contract without an end date can be cancelled any time.
+Status: todo
+
+### S-021 Add an important date
+As the user, I add a passport, ID, driving licence, MFK, tyre change or vignette date with a lead time and repeat.
+Screens: 40-form-important-date.png, 17-contracts-dates.png
+Depends: S-010
+Acceptance:
+- [snap] `form-important-date` matches 40; `contracts-dates-dates` lists dates.
+- [unit] A repeating date moves to its next time after it passes.
+Status: todo
+
+### S-022 Add a warranty with its receipt
+As the user, I add what I bought, where, when and for how much, and link the receipt.
+Screens: 41-form-warranty.png, 17-contracts-dates.png
+Depends: S-011
+Acceptance:
+- [unit] Warranty until = purchase date + months (24 by default).
+- [snap] `form-warranty` matches 41; `contracts-dates-warranties` lists warranties.
+Status: todo
+
+### S-023 Add a debt and see when it's paid off
+As the user, I add a loan (monthly, all at once, interest only) and see what's owed, next month's payment and the debt-free date.
+Screens: 31-form-debt.png, 07-debts.png
+Depends: S-007
+Acceptance:
+- [unit] Payments and interest follow the plan; payments count in money lasts.
+- [snap] `form-debt` matches 31; `debts` matches 07 (four tiles, progress card).
+Status: todo
+
+### S-024 Pay extra or borrow more on a debt
+As the user, I record an extra repayment or more borrowing on a debt.
+Screens: 07-debts.png
+Depends: S-023
+Acceptance:
+- [unit] Borrowing more grows the debt and comes in as income that isn't earnings; an extra payment shortens the plan.
+Status: todo
+
+### S-025 Add an asset and record its value
+As the user, I add shares, crypto, property, a vehicle or money lent and record its value over time.
+Screens: 32-form-asset.png, 08-assets.png
+Depends: S-010
+Acceptance:
+- [unit] One value per day; change since the last value; a nudge when the last value is over a year old.
+- [unit] Units are dated lines; later-dated (still to vest) units don't count yet.
+- [snap] `form-asset` matches 32; `assets` matches 08.
+Status: todo
+
+### S-026 See net worth over two years
+As the user, I see net worth for the last 24 months and what it is made of.
+Screens: 09-net-worth.png
+Depends: S-023, S-025, S-027
+Acceptance:
+- [unit] Net worth on a date = cash + retirement savings + assets − debts on that date.
+- [snap] `net-worth` matches 09.
+Status: todo
+
+### S-027 Add a pension account and a yearly statement
+As the user, I add AHV, pension fund, vested benefits or 3a/3b accounts per person and enter each year's statement.
+Screens: 33-form-pension-account.png, 34-form-pension-statement.png, 10-retirement.png
+Depends: S-010
+Acceptance:
+- [snap] `form-pension-account` (33), `form-pension-statement` (34) and `retirement` (10) match.
+- [unit] Retirement savings total the latest statement of each account.
+Status: todo
+
+### S-028 Track pillar 3a against the limit
+As the user, I see per person how much I paid into 3a this year against the legal limit, and get a month-end suggestion.
+Screens: 10-retirement.png, 01-overview.png
+Depends: S-027, S-002
+Acceptance:
+- [unit] Limits per year with and without pension fund; the latest known year is reused.
+- [unit] In a month's last 7 days the suggestion is income − spending this month, in whole 50 francs, up to the room left; not in December.
+Status: todo
+
+### S-029 Plan for 65
+As the user, I see what I'll need at 65, what I'll have, the gap, and a 3a withdrawal plan.
+Screens: 11-retirement-plan.png
+Depends: S-027, S-034
+Acceptance:
+- [unit] 3a withdrawals spread one account per year before 65, from 60.
+- [snap] `retirement-plan` matches 11.
+Status: todo
+
+### S-030 Add a savings goal
+As the user, I add a goal with an amount, optional date and an account (or by hand), and see the monthly amount needed.
+Screens: 35-form-goal.png, 12-planning.png
+Depends: S-001
+Acceptance:
+- [unit] Monthly needed = (target − saved) / months left; "Add emergency fund" presets 3 months of living costs.
+- [self] One click adds a monthly transfer to the goal's account.
+- [snap] `form-goal` (35) and `planning` (12) match.
+Status: todo
+
+### S-031 See this year's taxes in one place
+As the user, I pick a tax year and see income, deductions, assets and debts on 31 December and the papers still to collect.
+Screens: 16-taxes.png
+Depends: S-002, S-011, S-023, S-025, S-027
+Acceptance:
+- [unit] 3a capped at the limit; medical costs only above 5% of net income; health premiums listed.
+- [unit] The checklist ticks a certificate when a matching document is filed.
+- [self] "Copy summary" puts the year as plain text on the clipboard.
+- [snap] `taxes` matches 16.
+Status: todo
+
+### S-032 Estimate this year's tax
+As the user, I enter last year's total tax (or a rate) and see about how much more I'll pay or get back.
+Screens: 16-taxes.png
+Depends: S-031
+Acceptance:
+- [unit] Rate = past tax ÷ (income − known deductions) for that year, applied to this year, minus this year's tax payments.
+Status: todo
+
+### S-033 Review a financial year month by month
+As the user, I see income and spending per month for a financial year and where the money goes, and export it.
+Screens: 06-transactions-year.png
+Depends: S-005
+Acceptance:
+- [unit] Any start month; planned spending after today shown apart.
+- [self] Export as CSV (semicolons, BOM, 1234.50) or a one-page PDF summary.
+- [snap] `transactions-year` matches 06.
+Status: todo
+
+### S-034 Add a household member
+As the user, I add a member with birth date, contacts, health basics and an emergency contact.
+Screens: 42-form-member.png, 18-household.png, 62-empty-household.png
+Depends: S-010
+Acceptance:
+- [snap] `form-member` (42), `household` (18) and `empty-household` (62) match.
+- [self] "Copy" puts the health summary on the clipboard.
+- [unit] Deleting a member deletes their medicines, jobs and sick days; their entries become shared.
+Status: todo
+
+### S-035 Add a medicine and know when it runs out
+As the user, I add a medicine with dose and times, stock counted on a day and pack size, and refill with one click.
+Screens: 43-form-medicine.png, 18-household.png
+Depends: S-034
+Acceptance:
+- [unit] Runs out on = counted day + stock ÷ daily dose; "as needed" has no date.
+- [snap] `form-medicine` matches 43.
+Status: todo
+
+### S-036 Add a job and record sick days
+As the user, I add a job with whom to tell and by when, then use "Ill today" / "Accident" and "Back at work".
+Screens: 44-form-employment.png, 45-form-sick-leave.png, 18-household.png
+Depends: S-034
+Acceptance:
+- [unit] Certificate due date from "from day N"; Bern scale for sick pay without an insurer; per-year totals.
+- [self] "Ill today" shows the steps and a message to copy for work.
+- [snap] `form-employment` (44) and `form-sick-leave` (45) match.
+Status: todo
+
+### S-037 Look at one person's things
+As the user, I pick a person in the sidebar and every page shows only their items until I choose "Show everyone".
+Screens: 49-person-view.png
+Depends: S-010, S-034
+Acceptance:
+- [snap] `person-view` matches 49 with the bar under the title.
+- [unit] Shared items (no person) are left out, as each page's own person filter does.
+Status: todo
+
+## M3 Time
+
+One day of use: the Overview says what's due this week and what needs attention, tasks and appointments
+are in, and macOS notifications remind me.
+
+### S-038 See this week at a glance
+As the user, I see seven day tiles with appointments, tasks, bills, payments, deadlines and medicines running out; overdue things sit on today.
+Screens: 01-overview.png, 56-empty-overview.png
+Depends: S-007, S-042, S-043
+Acceptance:
+- [snap] `overview` This week matches 01; empty matches 56 ("A quiet week").
+Status: todo
+
+### S-039 See what needs my attention
+As the user, I see overdue and this week's bills, tasks due, notice deadlines within 60 days, dates in their lead time, warranties ending, inbox scans, medicines running out and anyone off sick, each with "Open".
+Screens: 01-overview.png, 56-empty-overview.png
+Depends: S-012, S-017, S-020, S-021, S-035, S-036, S-042
+Acceptance:
+- [unit] Each kind appears in its window and can be hidden with the filter; hidden kinds are remembered.
+- [self] "Open" goes to the item's page and opens it.
+- [snap] Empty shows "All clear".
+Status: todo
+
+### S-040 See what's coming up in three weeks
+As the user, I see payments, appointments, unpaid bills, deadlines and dates for the next 3 weeks and the cash chart.
+Screens: 01-overview.png
+Depends: S-038
+Acceptance:
+- [snap] `overview-coming-up` shows the list and chart (history, projection).
+Status: todo
+
+### S-041 Change or skip one time of a repeating entry
+As the user, I change the amount of one occurrence of a repeating entry, or skip it.
+Screens: 28-form-entry.png
+Depends: S-003
+Acceptance:
+- [unit] A skipped date isn't expanded; a changed amount is used in every total.
+- [snap] `form-entry-change-one` shows the date picker of regular dates.
+Status: todo
+
+### S-042 Add a task from the quick-add row
+As the user, I type a task, optionally a due date and person, and press Enter; ticking a repeating task adds the next one.
+Screens: 19-agenda-tasks.png, 46-form-task.png, 60-empty-agenda-tasks.png
+Depends: S-010
+Acceptance:
+- [unit] Weekly/monthly/quarterly/yearly repeat creates the next task from the due date.
+- [snap] `agenda-tasks` (19), `form-task` (46), `empty-agenda-tasks` (60) match.
+Status: todo
+
+### S-043 Add an appointment
+As the user, I add a timed or all-day appointment with place, person, notes and a reminder.
+Screens: 47-form-appointment.png, 20-agenda-appointments.png
+Depends: S-010
+Acceptance:
+- [snap] `form-appointment` (47) and `agenda-appointments` (20) match.
+Status: todo
+
+### S-044 Keep appointments in step with the Calendar app
+As the user, I pick one calendar and appointments sync both ways.
+Screens: 20-agenda-appointments.png, 24-settings-household.png
+Depends: S-043
+Acceptance:
+- [unit] 30 days back to a year ahead; the later change wins; deletions go both ways.
+- [manual] An event added on the iPhone shows in Keystone after sync.
+Status: todo
+
+### S-045 Get reminders as notifications
+As the user, I get macOS notifications for bills due, tasks, notice deadlines, dates, warranties, medicines, sick notes and 3a at a time of day I choose, and see the coming ones in Settings.
+Screens: 24-settings-household.png
+Depends: S-039
+Acceptance:
+- [unit] Ids are stable and prefixed (bill-, task-, insurance-, contract-, date-, warranty-, pillar3a-, medicine-, sick-); at most 60 scheduled.
+- [snap] `settings-reminders` shows the switch, time and the coming list (on the Reminders & calendar tab — the old app shows it under Household by mistake).
+Status: todo
+
+## M4 Speed
+
+### S-046 Search everything
+As the user, I press ⌘F, type, and see results from every area; Enter opens the first.
+Screens: 48-search.png
+Depends: S-010
+Acceptance:
+- [snap] `search` matches 48 (title, detail, kind chip).
+- [self] Escape clears; results come from entries, documents (with their text), policies, contracts, tasks, notes, people.
+Status: todo
+
+### S-047 Add anything from + New
+As the user, I press ⌘N and pick what to add, the current place's things first, and its form opens.
+Screens: 28-form-entry.png, 36-form-document.png, 46-form-task.png
+Depends: S-010
+Acceptance:
+- [self] Every form in 28–47 can be reached from + New.
+- [snap] `new-menu` shows the grouped list.
+Status: todo
+
+### S-048 Import a bank statement
+As the user, I import a camt.053/054/052 file, a CSV or a Revolut PDF and tick the entries to add.
+Screens: 29-form-import-statement.png
+Depends: S-005
+Acceptance:
+- [unit] The same bank reference is never imported twice; Revolut PDFs keep the CHF part with direction from the balance change.
+- [unit] Categories are guessed from earlier entries.
+- [snap] `form-import-statement` lists found entries with ticks.
+Status: todo
+
+### S-049 Sort any list by its columns
+As the user, I click a column title (or "Sort by") to sort; the choice is remembered per list.
+Screens: 03-transactions-expenses.png, 10-retirement.png, 17-contracts-dates.png
+Depends: S-005
+Acceptance:
+- [self] Sort survives a restart; lists with "manual" order can be reordered by drag.
+Status: todo
+
+### S-050 Write a note
+As the user, I start a note, give it a project and pin it; it saves as I type.
+Screens: 21-notes.png, 61-empty-notes.png
+Depends: S-010
+Acceptance:
+- [self] Quitting mid-sentence loses nothing.
+- [snap] `notes` (21) and `empty-notes` (61) match.
+Status: todo
+
+## M5 System
+
+### S-051 Lock the app with Touch ID
+As the user, I turn on the lock; Keystone locks when the Mac locks or sleeps, or with ⌘L, and opens with Touch ID.
+Screens: 27-settings-backup-lock.png
+Acceptance:
+- [manual] Locking the screen locks Keystone; Touch ID unlocks it; file pickers don't trigger it.
+- [self] Drops are refused while locked.
+Status: todo
+
+### S-052 Back up every day and restore
+As the user, I get a daily copy of my data in the documents folder (last 30 kept), can back up now, and restore one.
+Screens: 27-settings-backup-lock.png
+Depends: S-011
+Acceptance:
+- [unit] One backup a day, 30 kept; restore backs up the current data first.
+- [snap] `settings-backup-lock` matches 27.
+Status: todo
+
+### S-053 File phone scans from the inbox folder
+As the user, I scan with my phone into `<documents>/Inbox` and Keystone offers each file for filing, reading scans with text recognition.
+Screens: 26-settings-documents-ai.png
+Depends: S-011
+Acceptance:
+- [unit] Files older than 5 s are offered; filed ones leave the inbox; inbox copies of filed scans go to `Deleted/`.
+- [unit] Image-only PDFs and photos get text via Vision.
+Status: todo
+
+## M6 Polish
+
+### S-054 Use Keystone in dark mode
+As the user, I switch macOS to dark and every page and panel follows.
+Screens: 50-overview-dark.png, 51-transactions-expenses-dark.png, 52-documents-dark.png, 53-household-dark.png, 54-form-entry-dark.png
+Acceptance:
+- [snap] Every snapshot page in dark matches the references' contrast; red/green amounts stay readable.
+Status: todo
+
+### S-055 Use Keystone in German
+As the user, I pick German (Swiss) and every text, date and amount follows; nothing is cut off.
+Screens: 55-overview-german.png, 22-settings-general.png
+Acceptance:
+- [unit] Every UI string has a German translation (test fails otherwise).
+- [snap] `overview-german` matches 55; no truncated labels in the sidebar or tiles.
+Status: todo
+
+### S-056 See helpful empty pages
+As the user, on an empty page I read what goes there and how to add the first one.
+Screens: 56-empty-overview.png, 57-empty-transactions.png, 58-empty-documents.png, 59-empty-insurance.png, 60-empty-agenda-tasks.png, 61-empty-notes.png, 62-empty-household.png
+Acceptance:
+- [snap] Each empty page matches its reference text and has one clear action.
+Status: todo
+
+### S-057 Set language, financial year and documents folder
+As the user, I set the language, the month my financial year starts, and the documents folder in Settings.
+Screens: 22-settings-general.png, 26-settings-documents-ai.png
+Acceptance:
+- [snap] `settings-general` (22) and `settings-documents-ai` (26) match; each tab's cards are its own (no swap).
+- [unit] Changing the documents folder moves nothing silently and keeps working paths.
+Status: todo
+
+### S-058 Drag things where they belong
+As the user, I drag an entry onto Insurance/Taxes/Income/Expenses, a document onto a section or a person, and reorder policies, contracts, tasks, goals and debts.
+Screens: 03-transactions-expenses.png, 14-documents.png
+Depends: S-005, S-011
+Acceptance:
+- [unit] Each drop changes the right field (category, type, section, person + refile, sort order).
+- [manual] Dragging a row and dropping it outside the window doesn't crash.
+Status: todo
+
+## Later
+
+### S-059 Try a what-if scenario
+As the user, I change an entry's share or amount from a date and compare runway and cash with today.
+Screens: 13-planning-scenarios.png
+Status: todo
+
+### S-060 Read papers with the local AI
+As the user, with Ollama on, dropped bills, payslips, pension letters and policies fill in their forms and suggest entries.
+Screens: 26-settings-documents-ai.png, 34-form-pension-statement.png
+Status: todo
+
+### S-061 File insurance papers automatically
+As the user, a filed policy or premium letter updates the policy and its premium entry (with one Undo); "Check filed papers" does it for older ones.
+Screens: 15-insurance.png
+Depends: S-060
+Status: todo
+
+### S-062 Follow share and crypto prices
+As the user, with live prices on, shares and crypto with a symbol are valued at today's price in CHF.
+Screens: 08-assets.png
+Status: todo
+
+### S-063 Move and fold Overview and Insurance cards
+As the user, I move cards up and down and fold them; the layout is remembered.
+Screens: 01-overview.png, 15-insurance.png
+Status: todo
+
+### S-064 See open tasks, bills and appointments in a widget
+As the user, I add a small, medium or large widget to the desktop showing open tasks, bills to pay and the next appointments.
+Screens: none (widget snapshot)
+Status: todo
+
+### S-065 Offer to save records from filed contracts and IDs
+As the user, filing a contract, ID or purchase receipt offers to add it under Contracts & dates.
+Screens: 17-contracts-dates.png
+Depends: S-060
+Status: todo
+
+## Dropped
+
+- 25-settings-reminders-calendar.png: the member list in Settings repeats the Household page; members are added only there (S-034).
+- 24/25 card swap between the Household and Reminders & calendar tabs: a bug of the old app, not carried over (S-045, S-057).
+- Moving data from the "Runway" names (runway.db, RunwayApp folders, /Applications/Runway.app): replaced by the one-time import S-008.
+- Ctrl+N as a second New shortcut: Windows habit; ⌘N only.
+- Windows icon (keystone.ico) and Avalonia workarounds (date picker text, drag pasteboard marker).
+- Releases as unsigned DMGs for others: decided later, when the app ships; version one is for the owner's Mac.

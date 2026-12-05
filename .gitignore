@@ -492,3 +492,6 @@ $RECYCLE.BIN/
 /*.jpeg
 /*.png
 /*.heic
+
+# Screens of the old app, kept local (reference for the native rebuild)
+src/KeystoneMac/docs/screens/*.png

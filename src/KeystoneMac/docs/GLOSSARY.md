@@ -1,0 +1,40 @@
+# Glossary
+
+One name per thing, everywhere: buttons, menus, titles, tooltips, errors, VoiceOver. German in brackets
+(Swiss, informal "du"). Buttons and menu items are Title Case in English (Apple style; the old app used
+sentence case), German keeps normal German capitalisation.
+
+## Things
+
+| Term | Means | Not |
+| --- | --- | --- |
+| Household | Everyone the app keeps things for [Haushalt] | family, users |
+| Member | One person in the household [Mitglied] | user, profile, person record |
+| Shared | Belongs to no single member [Gemeinsam] | household (as a person), everyone |
+| Account | A bank account, savings account, credit card or cash [Konto] | bank, wallet |
+| Balance Today | What an account holds today, as the bank shows it [Kontostand heute] | starting balance, opening balance (that's internal) |
+| Overdraft Limit | How far an account may go below zero [Überzugslimite] | credit line |
+| Entry | One income, expense or transfer, once or recurring [Eintrag] | transaction, booking, item, record |
+| Income | Money coming in [Einnahme] | earnings, revenue |
+| Expense | Money going out [Ausgabe] | spending (allowed only in totals: "Spending this month"), cost, payment |
+| Transfer | Money moved between two accounts; neither income nor expense [Umbuchung] | move, transaction |
+| One-Time | Happens once [Einmalig] | single, once-off |
+| Recurring | Comes back monthly, quarterly or yearly [Wiederkehrend] | repeating, regular, standing order |
+| Category | What an entry is for, e.g. Housing [Kategorie] | tag, type |
+| Cash Today | All accounts' balances today together [Guthaben heute] | net cash, liquidity |
+| Money Lasts | The date cash would run out at today's pace, or "Indefinitely" [Geld reicht] | runway (code only), burn |
+| Saving This Year | Income minus spending since the financial year began [Sparen <Jahr>] | profit, surplus |
+| Financial Year | The 12 months the app's yearly figures use; any start month [Geschäftsjahr] | fiscal year |
+| Earlier Keystone | The current .NET Keystone and its database [Bisheriges Keystone] | old app, legacy, Runway |
+
+## Actions
+
+| Term | Means | Not |
+| --- | --- | --- |
+| Add | Create something new; the confirm button of every new form [Hinzufügen] | Create, Save (for new things), Submit |
+| Save | Keep changes to something that exists [Sichern] | Update, Apply |
+| Edit | Open something to change it [Bearbeiten] | Change, Modify |
+| Delete | Remove an entry or account; Undo brings it back for 12 seconds [Löschen] | Remove, Move to Trash (only for document files) |
+| Undo | Bring back what was just deleted or changed [Rückgängig] | Revert, Restore |
+| Match Bank Balance | Set an account's Balance Today to what the bank shows [An Bankstand anpassen] | reconcile, adjust, correct |
+| Import | Bring entries or data in from a file or the Earlier Keystone [Importieren] | load, migrate, sync |

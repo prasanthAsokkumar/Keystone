@@ -1,0 +1,10 @@
+.build/
+.swiftpm/
+DerivedData/
+*.xcodeproj/
+xcuserdata/
+.DS_Store
+.env*
+/shots/
+# The repo root ignores "Icon" (a Visual Studio template line); this app's icon source belongs in git.
+!/Icon/
