@@ -21,6 +21,11 @@ final class AppModel {
     var personView: PersistentIdentifier? {
         didSet { if let personView { householdMember = personView } }
     }
+    /// The quick-add row on Agenda ▸ Tasks (S-042); bumping the counter puts the cursor in it.
+    var quickTask = QuickTask()
+    var quickTaskFocus = 0
+    var taskFilter = TaskFilter.toDo
+    var taskSearch = ""
     /// The member Household shows (S-034); nil for the first.
     var householdMember: PersistentIdentifier?
     /// The member waiting for "Delete?" to be confirmed.

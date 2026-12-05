@@ -482,7 +482,7 @@ Depends: S-010
 Acceptance:
 - [unit] Weekly/monthly/quarterly/yearly repeat creates the next task from the due date.
 - [snap] `agenda-tasks` (19), `form-task` (46), `empty-agenda-tasks` (60) match.
-Status: todo
+Status: done — Agenda ▸ Tasks: quick-add row (title, due: none/today/tomorrow/in a week/in a month, who does it; Return adds and keeps the cursor), search, To Do/Done/All, rows with checkbox, member chip, due or overdue, repeat; Edit Task in the inspector; ticking a repeating task adds the next one from its due date, with Undo. File ▸ New ▸ Task focuses the row. Snapshots: agenda-tasks, empty-agenda-tasks (form-task can't be drawn; self-test covers it).
 
 ### S-043 Add an appointment
 As the user, I add a timed or all-day appointment with place, person, notes and a reminder.

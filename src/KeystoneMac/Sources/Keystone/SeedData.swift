@@ -79,8 +79,25 @@ enum SeedData {
         insertGoals(into: model, today: today, savings: savings)
         insertMedicines(into: model, today: today, members: [lukas, anna, sofia])
         insertWork(into: model, today: today, members: [lukas, anna])
+        insertTasks(into: model, today: today, members: [lukas, anna, sofia])
         // Entries start 14 months back, too short for last year's rate: the Meiers entered one by hand.
         model.settings.taxRate = 14
+        model.save()
+    }
+
+    /// The plants are a day overdue; Lukas sends the tax return, Sofia's passport needs renewing.
+    static func insertTasks(into model: AppModel, today: Day, members: [Member]) {
+        let (lukas, sofia) = (members[0], members[2])
+        let plants = TaskItem(title: "Water the balcony plants", due: today.adding(days: -1))
+        plants.repeatRule = .weekly
+        let taxReturn = TaskItem(title: "Send tax return", due: today.adding(days: 9))
+        taxReturn.member = lukas
+        taxReturn.notes = "Certificates are under Taxes"
+        let passport = TaskItem(title: "Renew Sofia's passport", due: today.adding(days: 24))
+        passport.member = sofia
+        let done = TaskItem(title: "Book the winter tyre change", due: today.adding(days: -10))
+        done.completedOn = today.adding(days: -12)
+        [plants, taxReturn, passport, done].forEach(model.context.insert)
         model.save()
     }
 

@@ -130,6 +130,7 @@ extension AppModel {
         share(Debt.self, \.member)
         share(Asset.self, \.member)
         share(PensionAccount.self, \.member)
+        share(TaskItem.self, \.member)
         context.delete(member)
         save()
         notice = Notice(text: String(localized: "Deleted “\(name)”. Their entries and documents are shared now."))

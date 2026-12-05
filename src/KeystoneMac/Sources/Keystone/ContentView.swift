@@ -70,6 +70,7 @@ struct ContentView: View {
         case .medicine: MedicineForm()
         case .job: EmploymentForm()
         case .sickLeave: SickLeaveForm()
+        case .task: TaskForm()
         }
     }
 
@@ -109,6 +110,7 @@ struct ContentView: View {
             case .planning: PlanningPage()
             case .taxes: TaxesPage()
             case .household: HouseholdPage()
+            case .agenda: AgendaPage()
             default: PlaceholderPage(place: place, tab: model.tab(of: place))
             }
         }

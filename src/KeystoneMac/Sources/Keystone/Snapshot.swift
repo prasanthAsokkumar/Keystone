@@ -193,6 +193,16 @@ enum Snapshot {
         try await Task.sleep(for: .seconds(0.8))
         capture(to: "\(dir)/form-medicine-\(mode).png")
         model.closeForms()
+        // S-042: Agenda ▸ Tasks and the task form.
+        model.show(.tasks)
+        try await Task.sleep(for: .seconds(0.8))
+        capture(to: "\(dir)/agenda-tasks-\(mode).png")
+        if let task = model.fetch(TaskItem.self).first(where: { $0.repeatRule == .weekly }) {
+            model.edit(task)
+            try await Task.sleep(for: .seconds(0.8))
+            capture(to: "\(dir)/form-task-\(mode).png")
+            model.closeForms()
+        }
         // S-041: a repeating entry's form with the picker of its regular dates.
         if let rent = model.fetch(Entry.self).first(where: { $0.recurrence == .monthly && $0.kind == .expense }) {
             model.sidebar = .transactions

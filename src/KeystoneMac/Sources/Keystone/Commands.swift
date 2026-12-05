@@ -31,6 +31,7 @@ struct KeystoneCommands: Commands {
                     Button("Sick Days…") { model.newSickLeave() }
                 }
                 .disabled(model.members.isEmpty)
+                Button("Task") { model.newTask() }
                 Button("Document…") { model.newDocument() }
                 Button("Insurance…") { model.newPolicy() }
                 Button("Contract…") { model.newContract() }

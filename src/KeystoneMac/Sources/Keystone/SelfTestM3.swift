@@ -33,5 +33,29 @@ extension SelfTest {
         model.context.delete(rent)
         model.save()
         model.selection = []
+
+        // S-042 Tasks
+        model.newTask()
+        check("S-042 New Task opens Agenda ▸ Tasks", model.sidebar == .agenda && model.tab(of: .agenda) == .tasks)
+        model.quickTask = QuickTask(title: "Selftest bins", due: .tomorrow, member: nil)
+        let bins = model.addQuickTask()
+        check("S-042 Return adds the quick-add task and empties the title",
+              bins?.due == Day.today.adding(days: 1) && model.quickTask.title.isEmpty && model.quickTask.due == .tomorrow)
+        if let bins {
+            model.edit(bins)
+            model.taskForm?.repeatRule = .weekly
+            model.saveTaskForm()
+            model.toggle(bins)
+            let nextBins = model.fetch(TaskItem.self).filter { $0.title == "Selftest bins" && !$0.isDone }
+            check("S-042 ticking a weekly task adds the next one a week after its due date",
+                  bins.isDone && nextBins.count == 1 && nextBins.first?.due == Day.today.adding(days: 8))
+            model.undoManager?.undo()
+            check("S-042 Undo opens it again and takes the next one away",
+                  !bins.isDone && model.fetch(TaskItem.self).filter { $0.title == "Selftest bins" }.count == 1)
+            model.undoManager?.removeAllActions()
+            model.delete(bins)
+        }
+        model.quickTask = QuickTask()
+        model.notice = nil
     }
 }

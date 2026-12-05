@@ -645,3 +645,24 @@ final class SickLeave {
     var spell: SickSpell { SickSpell(from: from, to: to, certificateSent: certificateSent) }
     var certificateFromDay: Int { job?.certificateFromDay ?? SickPay.usualCertificateDay }
 }
+
+/// Something to do, optionally by a due date and for a member (S-042).
+@Model
+final class TaskItem {
+    var title: String = ""
+    var notes: String = ""
+    var due: Day?
+    /// Who does it; nil is anyone in the household.
+    var member: Member?
+    var completedOn: Day?
+    var repeatRule: TaskRepeat = TaskRepeat.never
+    var createdAt: Date = Date.now
+
+    init(title: String, due: Day? = nil) {
+        self.title = title
+        self.due = due
+    }
+
+    var state: TaskState { TaskState(due: due, completedOn: completedOn) }
+    var isDone: Bool { completedOn != nil }
+}
