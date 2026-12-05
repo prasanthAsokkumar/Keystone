@@ -134,6 +134,14 @@ enum Snapshot {
         capture(to: "\(dir)/form-bulk-import-\(mode).png", window: NSApp.windows.first { $0.isSheet && $0.isVisible })
         model.bulkImport = nil
         try await Task.sleep(for: .seconds(0.5))
+        // S-048: a bank statement to tick.
+        let statement = folder.appending(path: "Kontoauszug November.csv")
+        try? Data(SeedData.statementCSV.utf8).write(to: statement)
+        model.readStatement(statement)
+        try await Task.sleep(for: .seconds(1))
+        capture(to: "\(dir)/form-import-statement-\(mode).png", window: NSApp.windows.first { $0.isSheet && $0.isVisible })
+        model.statementReview = nil
+        try await Task.sleep(for: .seconds(0.5))
         model.newPolicy()
         model.insuranceForm?.insurer = "Helsana"
         model.insuranceForm?.premiumText = "412.30"

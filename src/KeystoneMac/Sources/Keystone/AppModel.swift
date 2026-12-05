@@ -48,6 +48,9 @@ final class AppModel {
     /// Reading the words of filed documents (S-016).
     var textReading: Task<Void, Never>?
     var accountSheet: AccountDraft?
+    /// Import Bank Statement (S-048): the open panel, then the bookings to tick.
+    var pickingStatement = false
+    var statementReview: StatementReview?
     var showImport = false
     /// The open panel of Add Documents… (⌘O).
     var pickingDocuments = false

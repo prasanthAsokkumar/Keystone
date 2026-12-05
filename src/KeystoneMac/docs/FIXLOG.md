@@ -60,3 +60,11 @@ Symptom: the search page's title said "11 results" but the window capture showed
 Cause: a `List` of plain `Button` rows inside the searchable detail column did not draw in the window capture.
 Fix: a `ScrollView` with a `LazyVStack` of rows and dividers.
 Rule: when a page captures blank but its title is right, try the rows in a ScrollView before changing waits.
+
+## The calendar self-test failed late in the evening (S-044)
+Symptom: "a later change in Keystone wins" failed after 23:00, passed earlier in the day.
+Cause: the test event ran from now to an hour later, so after 23:00 it ended after midnight; the appointment form
+keeps one day and refuses an end before the start, so the edit was never saved. Real appointments that cross
+midnight hit the same limit (open, not fixed here).
+Fix: the test event starts at 10:00.
+Rule: never build test times from the current time of day; fix the hour.

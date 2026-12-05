@@ -27,6 +27,8 @@ struct KeystoneCommands: Commands {
             }
             Button("Add Documents…") { model.pickingDocuments = true }
                 .keyboardShortcut("o")
+            Button("Import Bank Statement…") { model.importStatement() }
+                .keyboardShortcut("i", modifiers: [.command, .shift])
             Button("Sync with Calendar Now") { model.syncCalendar() }
                 .keyboardShortcut("s", modifiers: [.command, .control])
                 .disabled(model.syncCalendarID == nil)

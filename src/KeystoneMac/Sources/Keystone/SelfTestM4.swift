@@ -46,6 +46,35 @@ extension SelfTest {
         model.notice = nil
         await runSearch(model)
         runNew(model)
+        runStatement(model)
+    }
+
+    /// S-048 Import a bank statement: tick, add, and a second import finds nothing new.
+    static func runStatement(_ model: AppModel) {
+        let file = FileManager.default.temporaryDirectory.appending(path: "keystone-selftest-statement.csv")
+        try? Data(SeedData.statementCSV.utf8).write(to: file)
+        let before = model.fetch(Entry.self).count
+        model.readStatement(file)
+        let review = model.statementReview
+        check("S-048 a CSV statement lists its 7 bookings, all ticked", review?.rows.count == 7 && review?.ticked.count == 7)
+        check("S-048 categories are guessed", review?.rows.first?.category == "Groceries"
+              && review?.rows.first { $0.line.amount > 0 }?.category == "Salary")
+        if let i = model.statementReview?.rows.firstIndex(where: { $0.line.text.contains("COOP") }) {
+            model.statementReview?.rows[i].isTicked = false
+        }
+        let added = model.addStatement()
+        check("S-048 Add puts the ticked bookings in as entries with their bank reference",
+              added.count == 6 && model.fetch(Entry.self).count == before + 6 && added.allSatisfy { $0.bankReference != nil }
+              && added.contains { $0.kind == .income && $0.amount == 7850 })
+        model.readStatement(file)
+        check("S-048 importing the same statement again finds only the one left out",
+              model.statementReview?.duplicates == 6 && model.statementReview?.ticked.map(\.line.text) == ["COOP PRONTO BASEL"])
+        model.statementReview = nil
+        model.undoManager?.undo()
+        check("S-048 Undo takes the imported entries out again", model.fetch(Entry.self).count == before)
+        model.undoManager?.removeAllActions()
+        model.notice = nil
+        model.sidebar = .overview
     }
 
     /// S-047 File ▸ New: every item opens its form; ⇧⌘N follows the place.

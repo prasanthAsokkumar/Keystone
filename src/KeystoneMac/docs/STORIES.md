@@ -528,7 +528,7 @@ Depends: S-010
 Acceptance:
 - [self] Every form in 28–47 can be reached from File > New ▸.
 - [unit] ⇧⌘N maps each place to its main thing (Documents → Document…, Agenda → Task, Household → Member…).
-Status: done — File ▸ New ▸ lists every form in six groups (money; accounts, debts, assets, goals; pension account and statement; the household; agenda and notes; paperwork), each disabled when it can't apply (Transfer with one account, Medicine/Job/Sick Days without members, Pension Statement without an account). Above it, ⇧⌘N names the place's main thing (New Document… on Documents, New Appointment on Agenda ▸ Appointments). Bank statements join with S-048; New ▸ Task puts the cursor in the quick-add row (S-042).
+Status: done — File ▸ New ▸ lists every form in six groups (money; accounts, debts, assets, goals; pension account and statement; the household; agenda and notes; paperwork), each disabled when it can't apply (Transfer with one account, Medicine/Job/Sick Days without members, Pension Statement without an account). Above it, ⇧⌘N names the place's main thing (New Document… on Documents, New Appointment on Agenda ▸ Appointments). Bank statements: File ▸ Import Bank Statement… (S-048); New ▸ Task puts the cursor in the quick-add row (S-042).
 
 ### S-048 Import a bank statement
 As the user, I import a camt.053/054/052 file, a CSV or a Revolut PDF and tick the entries to add.
@@ -538,7 +538,7 @@ Acceptance:
 - [unit] The same bank reference is never imported twice; Revolut PDFs keep the CHF part with direction from the balance change.
 - [unit] Categories are guessed from earlier entries.
 - [snap] `form-import-statement` lists found entries with ticks.
-Status: todo
+Status: done — File ▸ Import Bank Statement… (⇧⌘I) reads camt.053/054/052 (collective bookings split, pending left out), CSV (German/French/English columns, one amount or debit/credit, Swiss and European numbers) and Revolut PDFs (CHF part, direction from the balance). A sheet lists every booking ticked, with date, a guessed category (earlier entries of the same payee first, then known Swiss shops and offices) and amount; bookings already imported (same bank reference) show unticked as “Already imported”. Money to or from an own account's IBAN becomes a transfer. The account is found by the statement's IBAN. Add N Entries, with Undo. Snapshot: form-import-statement.
 
 ### S-049 Sort any list by its columns
 As the user, I click a column title (or "Sort by") to sort; the choice is remembered per list.

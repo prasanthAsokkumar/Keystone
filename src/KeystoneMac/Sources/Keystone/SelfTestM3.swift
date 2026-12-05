@@ -144,8 +144,10 @@ extension SelfTest {
                   model.syncCalendarID == "memory" && near.calendarEventKey.map { memory.events[$0] != nil } == true
                   && far.calendarEventKey == nil)
             model.context.delete(far)
-            let phone = try? memory.save(CalendarFields(title: "Selftest from iPhone", start: .now.addingTimeInterval(5 * 86_400),
-                                                        end: .now.addingTimeInterval(5 * 86_400 + 3600)), key: nil, in: "memory")
+            // At 10:00, not at the current time: late in the evening an hour from now ends after midnight (see FIXLOG).
+            let phoneStart = Calendar.current.date(bySettingHour: 10, minute: 0, second: 0, of: .now.addingTimeInterval(5 * 86_400))!
+            let phone = try? memory.save(CalendarFields(title: "Selftest from iPhone", start: phoneStart,
+                                                        end: phoneStart.addingTimeInterval(3600)), key: nil, in: "memory")
             model.syncCalendar()
             let fromPhone = model.fetch(Appointment.self).first { $0.title == "Selftest from iPhone" }
             check("S-044 an event added in Calendar comes in", fromPhone != nil && fromPhone?.calendarEventKey == phone)

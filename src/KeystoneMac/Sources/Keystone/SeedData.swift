@@ -6,6 +6,19 @@ import KeystoneKit
 /// Meier household in Basel. Only what a person can create in the app: members, accounts, entries.
 @MainActor
 enum SeedData {
+    /// A made-up November statement of the Meiers' household account, PostFinance-style CSV (S-048).
+    static let statementCSV = """
+        Konto:;CH12 0900 0000 1234 5678 9
+        Buchungsdatum;Avisierungstext;Betrag;Saldo
+        30.11.2026;MIGROS BASEL M-PARC;-87.40;6'030.75
+        28.11.2026;SBB CFF FFS MOBILE;-24.80;6'118.15
+        25.11.2026;LOHN NOVATEC AG;7'850.00;6'142.95
+        21.11.2026;IWB INDUSTRIELLE WERKE BASEL;-142.60;-1'707.05
+        18.11.2026;APOTHEKE ZUM ROTEN HAUS;-38.20;-1'564.45
+        12.11.2026;COOP PRONTO BASEL;-19.95;-1'526.25
+        05.11.2026;SPENDE UNICEF SCHWEIZ;-50.00;-1'506.30
+        """
+
     static func insertIfRequested(into model: AppModel) {
         guard ProcessInfo.processInfo.environment["APP_SEED"] == "1" else { return }
         guard Store.isOverridden else {

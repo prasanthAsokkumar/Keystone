@@ -33,6 +33,7 @@ struct ContentView: View {
         .sheet(item: model.accountSheet(inSettings: false)) { _ in AccountSheet() }
         .sheet(isPresented: $model.showImport) { ImportSheet() }
         .sheet(item: $model.bulkImport) { _ in BulkImportSheet() }
+        .sheet(item: $model.statementReview) { _ in StatementSheet() }
         .onAppear { model.undoManager = undoManager }
         .onChange(of: undoManager) { model.undoManager = undoManager }
         .noInitialFocus()
@@ -91,6 +92,10 @@ struct ContentView: View {
             }
         }
         .safeAreaInset(edge: .bottom) { PersonPicker() }
+        // A second open panel needs its own view: one view keeps only one fileImporter.
+        .fileImporter(isPresented: $model.pickingStatement, allowedContentTypes: AppModel.statementTypes) { result in
+            if case .success(let url) = result { model.readStatement(url) }
+        }
         .navigationSplitViewColumnWidth(min: Layout.sidebarMin, ideal: Layout.sidebarIdeal)
     }
 
