@@ -36,6 +36,8 @@ enum Layout {
     static let popoverWidth: CGFloat = 320
     /// A chart inside a dashboard card.
     static let chartHeight: CGFloat = 240
+    /// The narrow right column of a two-column dashboard (Taxes: estimate and papers).
+    static let asideWidth: CGFloat = 320
     /// Sheets: one short task (Add Account) and a review list (Import Bank Statement).
     static let sheetWidth: CGFloat = 440
     static let wideSheetWidth: CGFloat = 640

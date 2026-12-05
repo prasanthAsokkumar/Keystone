@@ -112,6 +112,7 @@ struct ContentView: View {
             case .debtsAndAssets: DebtsAndAssetsPage()
             case .retirement: RetirementPage()
             case .planning: PlanningPage()
+            case .taxes: TaxesPage()
             default: PlaceholderPage(place: place, tab: model.tab(of: place))
             }
         }

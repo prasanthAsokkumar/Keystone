@@ -377,7 +377,7 @@ Acceptance:
 - [unit] The checklist ticks a certificate when a matching document is filed.
 - [self] "Copy summary" puts the year as plain text on the clipboard.
 - [snap] `taxes` matches 16.
-Status: todo
+Status: done (no person filter on the page yet: S-037 narrows every page; tax bills and papers below the fold come with S-032)
 
 ### S-032 Estimate this year's tax
 As the user, I enter last year's total tax (or a rate) and see about how much more I'll pay or get back.

@@ -39,6 +39,8 @@ final class AppModel {
     var notice: Notice?
     /// The row just added or saved, highlighted for a moment.
     var highlighted: PersistentIdentifier?
+    /// The year the Taxes page shows (S-031).
+    var taxYear = Day.today.year
     var selection: Set<PersistentIdentifier> = []
     /// The window's undo manager, handed over by the window when it opens.
     var undoManager: UndoManager?

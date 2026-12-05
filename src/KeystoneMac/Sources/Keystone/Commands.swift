@@ -36,6 +36,13 @@ struct KeystoneCommands: Commands {
             Button("Import from Earlier Keystone…") { model.showImport = true }
         }
 
+        CommandGroup(after: .pasteboard) {
+            Divider()
+            Button("Copy Tax Summary") { model.copyTaxSummary() }
+                .keyboardShortcut("c", modifiers: [.command, .shift])
+                .disabled(model.sidebar != .taxes)
+        }
+
         CommandGroup(after: .sidebar) {
             Divider()
             Button("Previous Tab") { model.stepTab(by: -1) }
@@ -44,6 +51,12 @@ struct KeystoneCommands: Commands {
             Button("Next Tab") { model.stepTab(by: 1) }
                 .keyboardShortcut("]")
                 .disabled(!model.hasTabs)
+            Button("Previous Year") { model.taxYear -= 1 }
+                .keyboardShortcut("[", modifiers: [.command, .option])
+                .disabled(model.sidebar != .taxes)
+            Button("Next Year") { model.taxYear += 1 }
+                .keyboardShortcut("]", modifiers: [.command, .option])
+                .disabled(model.sidebar != .taxes || model.taxYear >= Day.today.year + 1)
         }
 
         CommandMenu("Go") {

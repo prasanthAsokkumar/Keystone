@@ -485,5 +485,15 @@ extension SelfTest {
         model.context.delete(holdings)
         model.save()
         model.undoManager?.removeAllActions()
+
+        // S-031 Taxes in one place
+        model.taxYear = Day.today.year
+        let board = NSPasteboard(name: NSPasteboard.Name("ch.keystone.native.selftest"))
+        model.copyTaxSummary(to: board)
+        let summary = board.string(forType: .string) ?? ""
+        check("S-031 Copy Summary puts the year as plain text on the clipboard",
+              summary.hasPrefix(model.taxYearReport(Day.today.year).title) && summary.contains(String(localized: "Income")))
+        board.releaseGlobally()
+        model.notice = nil
     }
 }

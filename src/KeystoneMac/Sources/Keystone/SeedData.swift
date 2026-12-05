@@ -264,6 +264,7 @@ enum SeedData {
         add("Salary November", .payslip, from: "Roche", member: lukas, daysAgo: 8)
         add("Kindergarten place", .letter, from: "Erziehungsdepartement Basel-Stadt", member: sofia, daysAgo: 40)
         add("Household contents policy", .policy, from: "Mobiliar", member: nil, daysAgo: 300)
+        add("VIAC 3a certificate \(today.year)", .statement, from: "VIAC", member: lukas, daysAgo: 2)
         add("Tax assessment 2025", .notice, from: "Steuerverwaltung Basel-Stadt", member: nil, daysAgo: 60)
         add("Leistungsabrechnung Physiotherapie", .bill, from: "Helsana", member: anna, daysAgo: 25, amount: 186.50, dueIn: 5)
         add("Leistungsabrechnung Kinderarzt", .bill, from: "Helsana", member: sofia, daysAgo: 90, amount: 42.80, dueIn: -60, paidDaysAgo: 62)
