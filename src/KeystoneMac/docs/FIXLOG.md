@@ -54,3 +54,9 @@ Cause: a `Text` with `.fixedSize(horizontal: false, vertical: true)` in an HStac
 ScrollView. Measured at a narrow width it asked for a huge height, and the page grew past the window.
 Fix: `.lineLimit(3)` instead. A fixed-size HStack (to make the cards equally tall) did the same, so the cards keep their own heights.
 Rule: Use `fixedSize(vertical:)` only inside a ScrollView; on a page that fills the window, use `lineLimit`.
+
+## Search results drew as an empty page in snapshots (S-046)
+Symptom: the search page's title said "11 results" but the window capture showed nothing under it, at any delay.
+Cause: a `List` of plain `Button` rows inside the searchable detail column did not draw in the window capture.
+Fix: a `ScrollView` with a `LazyVStack` of rows and dividers.
+Rule: when a page captures blank but its title is right, try the rows in a ScrollView before changing waits.

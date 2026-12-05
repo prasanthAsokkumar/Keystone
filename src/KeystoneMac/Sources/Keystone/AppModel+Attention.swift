@@ -10,6 +10,9 @@ enum AttentionTarget: Equatable {
     case policy(PersistentIdentifier), contract(PersistentIdentifier)
     case date(PersistentIdentifier), warranty(PersistentIdentifier)
     case medicine(PersistentIdentifier), sickLeave(PersistentIdentifier)
+    // Only search's results (S-046) open these; `bill` opens any document.
+    case entry(PersistentIdentifier), note(PersistentIdentifier), member(PersistentIdentifier)
+    case debt(PersistentIdentifier), asset(PersistentIdentifier)
 }
 
 typealias AttentionLine = AttentionItem<AttentionTarget>
@@ -187,6 +190,26 @@ extension AppModel {
             householdMember = leave.member?.persistentModelID
             sidebar = .household
             edit(leave)
+        case .entry(let id):
+            guard let entry = entry(id) else { return }
+            sidebar = .transactions
+            transactionsTab = .of(kind: entry.kind, recurrence: entry.recurrence)
+            selection = [id]
+            edit(entry)
+        case .note(let id):
+            noteSearch = ""
+            noteProject = nil
+            sidebar = .notes
+            noteSelection = id
+        case .member(let id):
+            householdMember = id
+            sidebar = .household
+        case .debt(let id):
+            show(.debts)
+            if let debt = context.model(for: id) as? Debt { edit(debt) }
+        case .asset(let id):
+            show(.assets)
+            if let asset = context.model(for: id) as? Asset { edit(asset) }
         }
     }
 }

@@ -44,5 +44,41 @@ extension SelfTest {
         model.save()
         model.noteSelection = nil
         model.notice = nil
+        await runSearch(model)
+    }
+
+    /// S-046 Search everything: one made-up word in every area, found from one field.
+    static func runSearch(_ model: AppModel) async {
+        let word = "Quokkaville"
+        let member = Member(name: "Selftest \(word)")
+        let entry = Entry(summary: "\(word) rent", amount: 100, kind: .expense, date: .today)
+        let document = Document(title: "Selftest letter", kind: .letter, date: .today)
+        document.text = "Dear household, about \(word.lowercased()) …"
+        let policy = InsurancePolicy(insurer: "\(word) Mutual", kind: .privateLiability)
+        let contract = Contract(provider: "\(word) Fibre", kind: .internet)
+        let task = TaskItem(title: "Call \(word)")
+        let note = Note(title: "Trip", body: "Ideas for \(word)")
+        let inserted: [any PersistentModel] = [member, entry, document, policy, contract, task, note]
+        for item in inserted { model.context.insert(item) }
+        model.save()
+        model.focusSearch()
+        model.searchText = word.lowercased()
+        let kinds = Set(model.searchResults().map(\.kind))
+        check("S-046 one search finds entries, documents by their text, policies, contracts, tasks, notes and people",
+              kinds.isSuperset(of: [.entry, .document, .policy, .contract, .task, .note, .member]))
+        model.searchText = "\(word) fibre"
+        check("S-046 every word must match", model.searchResults().map(\.kind) == [.contract])
+        model.clearSearch()
+        check("S-046 Escape clears the search and the page comes back", !model.isSearching && model.searchResults().isEmpty)
+        model.sidebar = .overview
+        model.searchText = "\(word) rent"
+        model.openFirstResult()
+        check("S-046 Return opens the first result in its place", model.sidebar == .transactions && !model.isSearching
+              && model.entryForm != nil && model.selection == [entry.persistentModelID])
+        model.closeForms()
+        for item in inserted { model.context.delete(item) }
+        model.save()
+        model.selection = []
+        model.sidebar = .overview
     }
 }

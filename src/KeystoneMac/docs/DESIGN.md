@@ -48,7 +48,8 @@ toolbar's centre (`.principal`), not sidebar rows, so the sidebar stays as short
 - The **person view** (S-037) is a menu in the sidebar's bottom inset ("Everyone" / a member), mirrored in
   View > Show. A bar under the toolbar says who is shown, with "Show Everyone".
 - **Search** (S-046): `.searchable` in the toolbar's trailing area, global across places; results replace the
-  page while there is text, grouped by kind, with a count. ⌘F focuses it.
+  page while there is text, best match first (people, insurance and contracts before the many entries), each with
+  a kind chip, and a count. ⌘F (Edit ▸ Search Everything) focuses it; Return opens the first, Escape clears.
 - The window title is the place ("Transactions"), the subtitle the tab or the year.
 
 ## 3. Command map

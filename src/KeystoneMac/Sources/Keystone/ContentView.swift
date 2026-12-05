@@ -6,6 +6,7 @@ struct ContentView: View {
     @Environment(AppModel.self) private var model
     @Environment(\.openSettings) private var openSettings
     @Environment(\.undoManager) private var undoManager
+    @FocusState private var searchFocused: Bool
 
     var body: some View {
         @Bindable var model = model
@@ -101,8 +102,12 @@ struct ContentView: View {
 
     @ViewBuilder
     private var page: some View {
+        @Bindable var model = model
         let place = model.sidebar ?? .overview
         Group {
+            if model.isSearching {
+                SearchPage()
+            } else {
             switch place {
             case .overview: OverviewPage()
             case .transactions: TransactionsPage()
@@ -117,12 +122,18 @@ struct ContentView: View {
             case .agenda: AgendaPage()
             case .notes: NotesPage()
             }
+            }
         }
         .safeAreaInset(edge: .top, spacing: 0) {
             if let person = model.personViewMember { PersonViewBar(person: person) }
         }
+        // Search everything (S-046): global across places; Return opens the first result, Escape clears.
+        .searchable(text: $model.searchText, placement: .toolbar, prompt: Text("Search Everything"))
+        .searchFocused($searchFocused)
+        .onSubmit(of: .search) { model.openFirstResult() }
+        .onChange(of: model.searchFocus) { searchFocused = true }
         .toolbar {
-            if place != .transactions {
+            if place != .transactions && !model.isSearching {
                 ToolbarItem(placement: .principal) { PlaceTabsPicker(place: place) }
             }
         }

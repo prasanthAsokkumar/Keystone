@@ -34,6 +34,9 @@ final class AppModel {
     var noteProject: String?
     var noteFocus = 0
     var noteSaveTask: Task<Void, Never>?
+    /// Search everything (S-046): the text in the toolbar's field, and a counter that puts the cursor in it (⌘F).
+    var searchText = ""
+    var searchFocus = 0
     /// The member Household shows (S-034); nil for the first.
     var householdMember: PersistentIdentifier?
     /// The member waiting for "Delete?" to be confirmed.

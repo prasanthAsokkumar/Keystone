@@ -38,6 +38,15 @@ enum Snapshot {
                     capture(to: "\(dir)/\(page.rawValue)-\(mode).png")
                 }
             }
+            // S-046: search everything, as in reference 48 ("search").
+            for mode in ["light", "dark"] where only == nil || only?.contains("search") == true {
+                NSApp.appearance = NSAppearance(named: mode == "light" ? .aqua : .darkAqua)
+                model.sidebar = .overview
+                model.searchText = "insurance"
+                try? await Task.sleep(for: .seconds(1.5))
+                capture(to: "\(dir)/search-\(mode).png")
+                model.clearSearch()
+            }
             // Each Transactions tab, then the entry form and the sheets ("forms").
             for mode in ["light", "dark"] where only == nil || only?.contains("forms") == true {
                 NSApp.appearance = NSAppearance(named: mode == "light" ? .aqua : .darkAqua)
@@ -222,6 +231,7 @@ enum Snapshot {
             capture(to: "\(dir)/notes-open-\(mode).png")
             model.noteSelection = nil
         }
+
         // S-041: a repeating entry's form with the picker of its regular dates.
         if let rent = model.fetch(Entry.self).first(where: { $0.recurrence == .monthly && $0.kind == .expense }) {
             model.sidebar = .transactions

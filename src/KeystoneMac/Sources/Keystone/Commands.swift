@@ -55,6 +55,9 @@ struct KeystoneCommands: Commands {
 
         CommandGroup(after: .pasteboard) {
             Divider()
+            Button("Search Everything") { model.focusSearch() }
+                .keyboardShortcut("f")
+            Divider()
             Button("Copy Tax Summary") { model.copyTaxSummary() }
                 .keyboardShortcut("c", modifiers: [.command, .shift])
                 .disabled(model.sidebar != .taxes)

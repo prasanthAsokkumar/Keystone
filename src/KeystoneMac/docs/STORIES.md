@@ -519,7 +519,7 @@ Depends: S-010
 Acceptance:
 - [snap] `search` matches 48 (title, detail, kind chip).
 - [self] Escape clears; results come from entries, documents (with their text), policies, contracts, tasks, notes, people.
-Status: todo
+Status: done — Search Everything in the toolbar (⌘F, Edit menu): while it has text the page shows results from members, insurance, contracts, documents (with their text), dates, warranties, debts, assets, tasks, appointments, notes and entries; every word must match, title matches first, then by kind and newest; icon, title, detail and kind chip; Return opens the first in its place with its form, Escape clears. Snapshot: search.
 
 ### S-047 Add anything from File > New
 As the user, I press ⌘N for a new entry, ⇧⌘N for the current place's main thing, or pick anything from File > New ▸; its form opens.
