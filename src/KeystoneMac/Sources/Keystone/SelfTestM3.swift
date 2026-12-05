@@ -92,6 +92,11 @@ extension SelfTest {
               !model.needsAttention().contains { $0.kind == .warranty } && model.settings.hiddenAttention == ["warranty"])
         model.setAttention(.warranty, shown: true)
         check("S-039 showing it again brings it back", model.needsAttention().contains { $0.kind == .warranty })
+        // S-040 Coming up: the appointment in three days is there, the task beyond the week is not (it has no list here).
+        let coming = model.comingUp()
+        check("S-040 Coming up lists the next three weeks from tomorrow",
+              coming.contains { $0.title == "Selftest soon" && $0.time != nil }
+              && coming.allSatisfy { $0.day > .today && $0.day <= Day.today.adding(days: ComingUp.days) })
         model.context.delete(warrantyEnding)
         [late, far].forEach(model.context.delete)
         model.context.delete(soon)

@@ -57,3 +57,53 @@ extension AppModel {
         return WeekPlan.build(items, today: today)
     }
 }
+
+extension AppModel {
+    /// The Overview's "Coming up" (S-040): payments, appointments, bills not yet in the expenses, notice deadlines and
+    /// important dates from tomorrow to three weeks ahead.
+    func comingUp(today: Day = .today, now: Date = .now) -> [ComingUpItem] {
+        let last = today.adding(days: ComingUp.days)
+        var items: [ComingUpItem] = []
+        func joined(_ parts: [String]) -> String { parts.filter { !$0.isEmpty }.joined(separator: " · ") }
+
+        let ledger = ledger(today: today)
+        for time in Schedule.expand(ledger.records, from: today.adding(days: 1), to: last) where time.entry.kind != .transfer {
+            let member = time.entry.id < ledger.entries.count && !time.entry.isDebtPayment ? ledger.entries[time.entry.id].member : nil
+            guard inView(member) else { continue }
+            let detail = time.entry.isDebtPayment ? String(localized: "Debt")
+                : joined([Categories.display(time.entry.category), member?.name ?? ""])
+            items.append(ComingUpItem(kind: .payment, day: time.date, title: time.entry.description, detail: detail,
+                                      amount: time.signedAmount))
+        }
+        for appointment in fetch(Appointment.self) where inView(appointment.member) && !appointment.time.hasPassed(now: now) {
+            let time = appointment.isAllDay ? String(localized: "All day")
+                : appointment.start.formatted(date: .omitted, time: .shortened)
+            items.append(ComingUpItem(kind: .appointment, day: Day(appointment.start), title: appointment.title,
+                                      detail: joined([appointment.place, appointment.member?.name ?? ""]), time: time))
+        }
+        // Bills already in the expenses come as payments; the others on their due date.
+        for document in fetch(Document.self) where document.isOpenBill && inView(document.member)
+            && document.expense == nil && !document.instalments.contains(where: { $0.expense != nil }) {
+            guard let due = document.nextDueDate else { continue }
+            items.append(ComingUpItem(kind: .bill, day: due,
+                                      title: document.sender.isEmpty ? document.title : "\(document.sender): \(document.title)",
+                                      detail: String(localized: "Bill to pay"), amount: -document.nextAmount))
+        }
+        for policy in policies where inView(policy.member) && !policy.hasEnded(today: today) {
+            if let next = policy.nextDeadline(today: today) {
+                items.append(ComingUpItem(kind: .deadline, day: next.cancelBy, title: String(localized: "Last day to cancel \(policy.insurer)"),
+                                          detail: String(localized: policy.kind.title)))
+            }
+        }
+        for contract in contracts where inView(contract.member) && !contract.hasEnded(today: today) {
+            if let next = contract.nextDeadline(today: today) {
+                items.append(ComingUpItem(kind: .deadline, day: next.cancelBy, title: String(localized: "Last day to cancel \(contract.provider)"),
+                                          detail: String(localized: contract.kind.title)))
+            }
+        }
+        for date in importantDates where inView(date.member) {
+            items.append(ComingUpItem(kind: .date, day: date.next(today: today), title: date.title, detail: date.member?.name ?? ""))
+        }
+        return ComingUp.arrange(items, today: today)
+    }
+}

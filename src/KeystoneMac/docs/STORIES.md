@@ -464,7 +464,7 @@ Screens: 01-overview.png
 Depends: S-038
 Acceptance:
 - [snap] `overview-coming-up` shows the list and chart (history, projection).
-Status: todo
+Status: done — Coming Up below Money: tomorrow to three weeks ahead, grouped by day, with payments (category, who, signed amount), appointments (time), bills not yet in the expenses, last days to cancel and important dates; the summary says what comes in and goes out. Cash card: month-end cash for the past year (solid) and where it is heading (dashed), with a guide note. Snapshot: `APP_SNAPSHOT_SCROLL=1250 APP_SNAPSHOT_PAGES=overview` → overview-coming-up.
 
 ### S-041 Change or skip one time of a repeating entry
 As the user, I change the amount of one occurrence of a repeating entry, or skip it.

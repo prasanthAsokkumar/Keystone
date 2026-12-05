@@ -35,6 +35,13 @@ struct OverviewPage: View {
                     MonthEndPillar3aCard(member: suggestion.member, amount: suggestion.amount, leftOver: suggestion.leftOver)
                         .gridProbe("pillar3a", area: "overview")
                 }
+                ComingUpCard()
+                    .gridProbe("coming-up", area: "overview")
+                if !accounts.isEmpty {
+                    CashChartCard(summary: Ledger(accounts: accounts, entries: entries, debts: debts,
+                                                  financialYearStartMonth: settings.first?.financialYearStartMonth ?? 1).summary)
+                        .gridProbe("cash-chart", area: "overview")
+                }
             }
             .frame(maxWidth: Layout.contentMaxWidth, alignment: .leading)
             .padding(Space.margin)
