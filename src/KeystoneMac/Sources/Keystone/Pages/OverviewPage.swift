@@ -2,7 +2,7 @@ import SwiftData
 import SwiftUI
 import KeystoneKit
 
-/// Overview: the household's money at a glance (S-007). More cards arrive with M3.
+/// Overview: this week, what needs attention, and the household's money at a glance (S-007, S-038, S-039).
 struct OverviewPage: View {
     @Environment(AppModel.self) private var model
     @Environment(\.openSettings) private var openSettings
@@ -16,6 +16,8 @@ struct OverviewPage: View {
             VStack(alignment: .leading, spacing: Space.xl) {
                 WeekCard()
                     .gridProbe("week", area: "overview")
+                AttentionCard()
+                    .gridProbe("attention", area: "overview")
                 if accounts.isEmpty {
                     DashboardCard("Money") {
                         Text("Keystone shows your money once it knows the account your salary arrives in.")

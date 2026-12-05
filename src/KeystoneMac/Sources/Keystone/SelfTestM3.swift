@@ -72,6 +72,27 @@ extension SelfTest {
         check("S-038 an appointment shows on its day with its time",
               week.days[3].items.contains { $0.title == "Selftest soon" && $0.time != nil })
         check("S-038 the week ends after seven days", !week.days.flatMap(\.items).contains { $0.title == "Selftest far task" })
+        // S-039 Needs your attention (the late task is still there)
+        let lateLine = model.needsAttention().first { $0.kind == .task }
+        check("S-039 an overdue task needs attention, in red", lateLine?.isUrgent == true
+              && lateLine?.title.contains("overdue") == true)
+        let warrantyEnding = Warranty(item: "Selftest kettle", purchased: Day.today.adding(months: -24).adding(days: 10))
+        model.context.insert(warrantyEnding)
+        model.save()
+        let warrantyLine = model.needsAttention().first { $0.title.contains("Selftest kettle") }
+        check("S-039 a warranty ending within a month needs attention", warrantyLine != nil)
+        if let warrantyLine {
+            model.open(warrantyLine.target)
+            check("S-039 Open goes to the warranty's page and opens it",
+                  model.tab(of: .contracts) == .warranties && model.warrantyForm?.editing == warrantyEnding.persistentModelID)
+            model.closeForms()
+        }
+        model.setAttention(.warranty, shown: false)
+        check("S-039 a hidden kind leaves the list and is remembered",
+              !model.needsAttention().contains { $0.kind == .warranty } && model.settings.hiddenAttention == ["warranty"])
+        model.setAttention(.warranty, shown: true)
+        check("S-039 showing it again brings it back", model.needsAttention().contains { $0.kind == .warranty })
+        model.context.delete(warrantyEnding)
         [late, far].forEach(model.context.delete)
         model.context.delete(soon)
         model.save()

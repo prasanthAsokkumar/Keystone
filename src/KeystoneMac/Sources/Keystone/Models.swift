@@ -137,6 +137,8 @@ final class HouseholdSettings {
     var documentsFolder: String = ""
     /// Your Cover rows marked "doesn't apply" (insurance kinds' raw values) (S-019).
     var hiddenCover: [String] = []
+    /// "Needs your attention" kinds switched off with its filter (S-039), by `AttentionKind` raw value.
+    var hiddenAttention: [String] = []
     /// Past years' total tax, from the assessment or final bill (S-032).
     var taxAssessments: [TaxAssessment] = []
     /// A tax rate in percent, entered by hand for when there is no assessment yet.
