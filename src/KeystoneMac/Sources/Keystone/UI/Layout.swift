@@ -3,7 +3,7 @@ import SwiftUI
 /// Fixed sizes that aren't spacing. Spacing is `Space` in Grid.swift.
 enum Layout {
     /// The main window's minimum: sidebar + a page that still shows a table + the inspector.
-    static let windowMinWidth: CGFloat = 1080
+    static let windowMinWidth: CGFloat = 1120
     static let windowMinHeight: CGFloat = 640
     /// Sidebar column.
     static let sidebarMin: CGFloat = 200
@@ -14,8 +14,14 @@ enum Layout {
     static let inspectorMax: CGFloat = 480
     /// A page's content never gets wider than this; wider windows add margin.
     static let contentMaxWidth: CGFloat = 1200
-    /// A dashboard tile's minimum width in an adaptive grid (four across at 1200).
-    static let tileMinWidth: CGFloat = 220
+    /// A dashboard tile's minimum width in an adaptive grid (four across beside the sidebar at the smallest window).
+    static let tileMinWidth: CGFloat = 192
+    /// A money tile's minimum height, so the four tiles line up when their lines differ.
+    static let tileMinHeight: CGFloat = 132
+    /// The search field in a filter row.
+    static let filterSearchWidth: CGFloat = 220
+    /// A popover with one value (Match Bank Balance).
+    static let popoverWidth: CGFloat = 320
     /// Sheets: one short task (Add Account) and a review list (Import Bank Statement).
     static let sheetWidth: CGFloat = 440
     static let wideSheetWidth: CGFloat = 640

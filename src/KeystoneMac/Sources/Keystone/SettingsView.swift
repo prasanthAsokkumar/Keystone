@@ -1,8 +1,7 @@
+import SwiftData
 import SwiftUI
 
-/// The Settings window (Command-Comma). One tab per topic, at most about
-/// six. Each tab is a grouped Form that sizes to its content, so the
-/// window grows to fit and shows no scroll bar it does not need.
+/// The Settings window (Command-Comma). One tab per topic, each a grouped Form sized to its content.
 struct SettingsView: View {
     @Environment(AppModel.self) private var model
 
@@ -15,6 +14,7 @@ struct SettingsView: View {
                     .tag(tab)
             }
         }
+        .sheet(item: model.accountSheet(inSettings: true)) { _ in AccountSheet() }
         .noInitialFocus()
     }
 
@@ -23,6 +23,7 @@ struct SettingsView: View {
         Form {
             switch tab {
             case .general: GeneralSettings()
+            case .accounts: AccountsSettings()
             case .appearance: AppearanceSettings()
             }
         }
@@ -34,13 +35,14 @@ struct SettingsView: View {
 
 /// The Settings tabs. Snapshot mode walks through every case.
 enum SettingsTab: String, CaseIterable, Identifiable {
-    case general, appearance
+    case general, accounts, appearance
 
     var id: String { rawValue }
 
-    var title: String {
+    var title: LocalizedStringResource {
         switch self {
         case .general: "General"
+        case .accounts: "Accounts"
         case .appearance: "Appearance"
         }
     }
@@ -48,17 +50,41 @@ enum SettingsTab: String, CaseIterable, Identifiable {
     var symbol: String {
         switch self {
         case .general: "gearshape"
+        case .accounts: "building.columns"
         case .appearance: "paintpalette"
         }
     }
 }
 
 struct GeneralSettings: View {
-    @AppStorage("confirmDelete") private var confirmDelete = true
+    @Environment(AppModel.self) private var model
+    @Query private var settings: [HouseholdSettings]
 
     var body: some View {
-        Section("Items") {
-            Toggle("Ask before deleting items", isOn: $confirmDelete)
+        Section {
+            Picker("Financial Year Starts In", selection: startMonth) {
+                ForEach(1...12, id: \.self) { month in
+                    Text(Calendar.current.standaloneMonthSymbols[month - 1]).tag(month)
+                }
+            }
+        } footer: {
+            Text("Saving this year and the Year tab count from this month.")
+                .font(.footnote).foregroundStyle(.secondary)
+        }
+        Section {
+            LabeledContent("Earlier Keystone") {
+                Button("Import from Earlier Keystone…") { model.showImport = true }
+            }
+        } footer: {
+            Text("Copies members, accounts and entries from the earlier version. Its data stays as it is.")
+                .font(.footnote).foregroundStyle(.secondary)
+        }
+    }
+
+    private var startMonth: Binding<Int> {
+        Binding { settings.first?.financialYearStartMonth ?? 1 } set: {
+            model.settings.financialYearStartMonth = $0
+            model.save()
         }
     }
 }

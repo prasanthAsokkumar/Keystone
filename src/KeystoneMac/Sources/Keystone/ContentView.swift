@@ -1,91 +1,96 @@
 import SwiftData
 import SwiftUI
 
+/// The main window: sidebar, the current page, the entry form in the inspector, sheets and the undo notice.
 struct ContentView: View {
     @Environment(AppModel.self) private var model
     @Environment(\.openSettings) private var openSettings
+    @Environment(\.undoManager) private var undoManager
 
     var body: some View {
+        @Bindable var model = model
         NavigationSplitView {
             sidebar
-        } content: {
-            ItemList(page: model.sidebar ?? .all)
-                .navigationSplitViewColumnWidth(min: 260, ideal: 320)
         } detail: {
-            ItemDetail()
+            page
+                .inspector(isPresented: inspectorShown) {
+                    EntryForm()
+                        .inspectorColumnWidth(min: Layout.inspectorMin, ideal: Layout.inspectorIdeal, max: Layout.inspectorMax)
+                }
         }
+        .overlay(alignment: .bottom) { NoticeView() }
+        .sheet(item: model.accountSheet(inSettings: false)) { _ in AccountSheet() }
+        .sheet(isPresented: $model.showImport) { ImportSheet() }
+        .onAppear { model.undoManager = undoManager }
+        .onChange(of: undoManager) { model.undoManager = undoManager }
+        .noInitialFocus()
         .task {
             SeedData.insertIfRequested(into: model)
+            if !SelfTest.requested, ProcessInfo.processInfo.environment["APP_SNAPSHOT"] == nil {
+                model.offerImportIfFirstLaunch()
+            }
             SelfTest.runIfRequested(model: model)
             Snapshot.runIfRequested(model: model, openSettings: openSettings)
         }
     }
 
+    private var inspectorShown: Binding<Bool> {
+        Binding { model.entryForm != nil } set: { shown in
+            if !shown { model.entryForm = nil } else if model.entryForm == nil { model.newEntry() }
+        }
+    }
+
     private var sidebar: some View {
         @Bindable var model = model
-        return List(SidebarItem.allCases, selection: $model.sidebar) { page in
-            Label(page.title, systemImage: page.symbol)
-                .tag(page)
-        }
-        .navigationSplitViewColumnWidth(min: 180, ideal: 212)
-    }
-}
-
-struct ItemList: View {
-    @Environment(AppModel.self) private var model
-    @Environment(\.modelContext) private var context
-    @Query(sort: \Item.createdAt, order: .reverse) private var items: [Item]
-    let page: SidebarItem
-
-    private var visible: [Item] {
-        page == .starred ? items.filter(\.isStarred) : items
-    }
-
-    var body: some View {
-        @Bindable var model = model
-        List(visible, selection: $model.selection) { item in
-            Label(item.title, systemImage: item.isStarred ? "star.fill" : "circle")
-                .tag(item.id)
-                .contextMenu {
-                    Button("Delete", role: .destructive) { context.delete(item) }
-                }
-        }
-        .overlay {
-            if visible.isEmpty {
-                ContentUnavailableView(
-                    "No Items",
-                    systemImage: page.symbol,
-                    description: Text("Press Command-N to add one.")
-                )
+        return List(selection: $model.sidebar) {
+            Label(SidebarItem.overview.title, systemImage: SidebarItem.overview.symbol)
+                .tag(SidebarItem.overview)
+            Section("Money") {
+                Label(SidebarItem.transactions.title, systemImage: SidebarItem.transactions.symbol)
+                    .tag(SidebarItem.transactions)
             }
         }
-        .navigationTitle(page.title)
-        .toolbar {
-            ToolbarItem {
-                Button("New Item", systemImage: "plus") { model.addItem() }
-                    .help("Add an item (Command-N)")
-            }
+        .navigationSplitViewColumnWidth(min: Layout.sidebarMin, ideal: Layout.sidebarIdeal)
+    }
+
+    @ViewBuilder
+    private var page: some View {
+        switch model.sidebar ?? .overview {
+        case .overview: OverviewPage()
+        case .transactions: TransactionsPage()
         }
     }
 }
 
-struct ItemDetail: View {
+/// The notice at the bottom of the window: what just happened, with Undo for 12 seconds.
+struct NoticeView: View {
     @Environment(AppModel.self) private var model
-    @Query private var items: [Item]
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     var body: some View {
-        if let item = items.first(where: { $0.id == model.selection }) {
-            @Bindable var item = item
-            Form {
-                TextField("Title", text: $item.title)
-                Toggle("Starred", isOn: $item.isStarred)
-                TextField("Notes", text: $item.notes, axis: .vertical)
-                    .lineLimit(4...)
-            }
-            .formStyle(.grouped)
-            } else {
-            ContentUnavailableView("No Selection", systemImage: "sidebar.right")
-                .frame(maxWidth: .infinity, maxHeight: .infinity)
+        ZStack {
+            if let notice = model.notice {
+                HStack(spacing: Space.md) {
+                    Text(notice.text)
+                        .lineLimit(1)
+                    if let undo = notice.undo {
+                        Button("Undo", action: undo)
+                            .buttonStyle(.borderless)
+                    }
                 }
+                .padding(.horizontal, Space.lg)
+                .padding(.vertical, Space.sm)
+                .glassEffect(.regular, in: Capsule())
+                .padding(.bottom, Space.xl)
+                .transition(.opacity.combined(with: .move(edge: .bottom)))
+                .accessibilityElement(children: .contain)
+                .task(id: notice.id) {
+                    AccessibilityNotification.Announcement(notice.text).post()
+                    try? await Task.sleep(for: .seconds(12))
+                    if model.notice?.id == notice.id { withMotion(Motion.dismiss) { model.notice = nil } }
+                }
+            }
+        }
+        .animation(Motion.animation(Motion.appear, reduceMotion: reduceMotion), value: model.notice?.id)
     }
 }

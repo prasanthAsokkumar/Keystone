@@ -36,7 +36,7 @@ UX:
 - States: empty list "No accounts yet. Add the account your salary arrives in." + "Add Account"; error under Name "Give the account a name."; IBAN that fails the checksum: "This IBAN isn't valid. Check the last digits." (saving still allowed without it); long names truncate with a tooltip
 - Words: title "Add Account" / "Edit Account"; fields Name, Type (Current Account, Savings Account, Credit Card, Cash), IBAN (optional), Balance Today, Overdraft Limit (optional); buttons "Add" / "Save", "Cancel"; IBAN hint "Used to recognise this account in bank statements."
 - Access: Tab order Name > Type > IBAN > Balance Today > Overdraft Limit; Type is a picker read as "Type, Current Account"; negative balances show a minus sign and red, never red alone
-Status: todo
+Status: done
 
 ### S-002 Add a one-time income or expense
 As the user, I add an entry with description, amount, date, category, person and account.
@@ -53,7 +53,8 @@ UX:
 - States: error inline under the field: "Enter an amount above zero.", "Give the entry a description."; category field shows matching categories as you type and offers "Add “<text>”" for a new one; done: the new row is highlighted for 1 s, footer totals update in the same frame
 - Words: panel title "Add Entry" / "Edit Entry"; segments Expense · Income · Transfer; fields Account, Description, Amount, Member (default "Shared"), Category, How Often (One-Time · Monthly · Quarterly · Yearly), Date; button "Add"; hint "The panel stays open, so you can add several in a row."
 - Access: whole form by keyboard, ⌘1–3 switch Expense/Income/Transfer; amount field accepts 1'234.50 and 1234,50; VoiceOver reads the segment as "Entry type, Expense, 1 of 3"
-Status: todo
+Note: ⌘1–3 for Expense/Income/Transfer is not added: ⌘1–⌘9 belong to the Go menu (DESIGN.md).
+Status: done
 
 ### S-003 Add a repeating entry
 As the user, I set an entry to repeat monthly, quarterly or yearly from a start date, with an optional end.
@@ -69,7 +70,7 @@ UX:
 - States: error "The end date is before the start." under Ends On; a summary line under the dates: "12 payments of CHF 110 until 31 Dec 2027" or "Every month from 15 Jan 2027"
 - Words: How Often, Starts On, Ends On (optional); never "repeat" or "schedule" in labels (the filter is "Any Schedule" in the old app — rename to "How Often")
 - Access: the summary line is read after the dates; date fields accept typing and ↑↓ to step days
-Status: todo
+Status: done
 
 ### S-004 Move money between accounts
 As the user, I add a transfer from one account to another, once or repeating.
@@ -84,7 +85,7 @@ UX:
 - States: Transfer segment hidden with one account; error "Choose two different accounts." under To; Transfers tab appears when a second account is added
 - Words: From, To; row detail "Transfer · Monthly · Household Account → Savings"; headline "CHF 800 a month moved between accounts"
 - Access: the arrow is read as "to" by VoiceOver
-Status: todo
+Status: done
 
 ### S-005 See entries on Income, Expenses, Recurring and Transfers tabs
 As the user, I switch between tabs that each list one kind of entry with its own headline total, filters and footer.
@@ -100,7 +101,7 @@ UX:
 - States: empty per tab with its own sentence and button, e.g. Expenses "No one-time expenses yet. Add a purchase, a repair or a bill. Costs that come back go on the Recurring tab." + "New Expense"; filtered to nothing: "No entries match. Clear Filters"; too much: 5,000 rows scroll smoothly, descriptions truncate with a tooltip
 - Words: tabs Income, Expenses, Recurring, Transfers; headlines "CHF 11'300 a month coming in", "CHF 1'730 one-time in 2026", "CHF 3'660 a month going out"; filters Search, Member, Account, Category, How Often, "Clear Filters"; footer "3 of 3 entries · One-time: CHF 1'730"
 - Access: Table rows read "Groceries, Food, Monthly, Household Account, Shared, CHF 1'100 a month"; income amounts carry "+" and green, never green alone; icon buttons in rows have tooltips ("Edit this entry", "Change or skip one time", "Delete this entry")
-Status: todo
+Status: done
 
 ### S-006 Edit or delete an entry, with Undo
 As the user, I edit an entry in the same panel, or delete it and undo within 12 seconds.
@@ -115,7 +116,7 @@ UX:
 - States: done: notice at the bottom of the window; after 12 s it fades; deleting a recurring entry says "Deleted “Rent” and its future times"
 - Words: "Edit Entry", "Save", "Delete", notice "Deleted “<description>”" + "Undo", Edit menu "Undo Delete Entry"
 - Access: Delete key works on the selected row; the notice is announced by VoiceOver and its Undo is reachable with Tab
-Status: todo
+Status: done
 
 ### S-007 See cash today and how long the money lasts
 As the user, I open Keystone and see cash per account, "Money lasts" with its status, this month in/out and saving this year.
@@ -131,7 +132,8 @@ UX:
 - States: no accounts: "Add the account your salary arrives in to see your money." + "Add Account"; no income: Money Lasts shows the date in red with "Critical" and "without income"; healthy: "Indefinitely" + "Healthy"; negative balances red with a minus sign
 - Words: tiles "Cash Today", "Money Lasts", "<Month>" (in/out), "Saving <year>"; status words Healthy, Watch, Critical (always as words beside the colour); "Without income 16.4 months"
 - Access: each tile is one VoiceOver element: "Money lasts, indefinitely, healthy"; status never by colour alone
-Status: todo
+Note: clicking Money Lasts (cash chart) and Saving (Year tab) waits for those screens; Cash Today opens Settings > Accounts, the month opens Transactions.
+Status: done
 
 ### S-008 Bring in everything from the current Keystone
 As the user, on first start I import my data from the old app's database so I can switch apps without retyping.
@@ -148,7 +150,8 @@ UX:
 - States: not found: no sheet, empty Overview; loading: bar with words, Cancel safe (nothing is kept until the end); error: "Unable to read the Earlier Keystone database. Quit the earlier app and try again." with "Try Again"; documents folder missing: imported anyway, rows show "File not found"
 - Words: "Bring In Your Data?", body "Keystone found your data from the earlier version. It's copied, never changed.", buttons "Import" / "Start Empty"; Settings "Import from Earlier Keystone…"
 - Access: Return = Import, Escape = Start Empty; progress announced every 25%
-Status: todo
+Note: M1 imports members, accounts, entries with their changes, bank references and the financial year start. Each later story imports its own tables (documents, insurance, debts…) from the same copy. A second import replaces what is in Keystone, so it never doubles.
+Status: done
 
 ### S-009 Match my bank balance
 As the user, I type what the bank shows today for an account and Keystone adjusts the opening balance.
@@ -163,7 +166,7 @@ UX:
 - States: error "Enter an amount." under the field; done: balance updates in the same frame, notice "Balance of Savings matched to CHF 30'800" + "Undo"
 - Words: button "Match Bank Balance", field "Balance at the Bank Today", confirm "Match"; tooltip on the icon button "Set this account to what your bank shows today"
 - Access: icon button has the tooltip and VoiceOver label "Match bank balance for Savings"
-Status: todo
+Status: done
 
 ## M2 Organize: places, paperwork and the rest of the money
 

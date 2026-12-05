@@ -6,13 +6,13 @@ let package = Package(
     platforms: [.macOS(.v26)],
     targets: [
         // Rules and data logic with no SwiftUI, so tests run without the app.
-        .target(name: "KeystoneKit"),
+        .target(name: "KeystoneKit", linkerSettings: [.linkedLibrary("sqlite3")]),
         .executableTarget(
             name: "Keystone",
             dependencies: ["KeystoneKit"],
             // App code runs on the main thread unless you say otherwise.
             swiftSettings: [.defaultIsolation(MainActor.self)]
         ),
-        .testTarget(name: "KeystoneKitTests", dependencies: ["KeystoneKit"]),
+        .testTarget(name: "KeystoneKitTests", dependencies: ["KeystoneKit"], resources: [.copy("Fixtures")]),
     ]
 )

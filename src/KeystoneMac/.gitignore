@@ -8,3 +8,6 @@ xcuserdata/
 /shots/
 # The repo root ignores "Icon" (a Visual Studio template line); this app's icon source belongs in git.
 !/Icon/
+
+# The made-up Earlier Keystone database the tests read (Meier family, no real data)
+!/Tests/KeystoneKitTests/Fixtures/*.db

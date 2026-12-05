@@ -1,0 +1,254 @@
+import Foundation
+import SwiftData
+import KeystoneKit
+import SwiftUI
+
+/// App-wide state that menus, toolbars and views share, and every change to the data.
+@Observable
+final class AppModel {
+    let container: ModelContainer
+    var sidebar: SidebarItem? = .overview
+    var transactionsTab: TransactionsTab = .income
+    /// The entry form in the inspector; nil when the inspector is closed.
+    var entryForm: EntryDraft?
+    var accountSheet: AccountDraft?
+    var showImport = false
+    var notice: Notice?
+    /// The row just added or saved, highlighted for a moment.
+    var highlighted: PersistentIdentifier?
+    var selection: Set<PersistentIdentifier> = []
+    /// The window's undo manager, handed over by the window when it opens.
+    var undoManager: UndoManager?
+    /// Settings reopens on the last tab. Test and snapshot runs leave it alone.
+    var settingsTab: SettingsTab = SettingsTab(rawValue: UserDefaults.standard.string(forKey: "settings.tab") ?? "") ?? .general {
+        didSet { if !Store.isOverridden { UserDefaults.standard.set(settingsTab.rawValue, forKey: "settings.tab") } }
+    }
+
+    init(container: ModelContainer) {
+        self.container = container
+    }
+
+    var context: ModelContext { container.mainContext }
+
+    // MARK: Reading
+
+    func fetch<T: PersistentModel>(_ type: T.Type) -> [T] {
+        (try? context.fetch(FetchDescriptor<T>())) ?? []
+    }
+
+    var accounts: [Account] { fetch(Account.self).sorted { ($0.order, $0.createdAt) < ($1.order, $1.createdAt) } }
+
+    var settings: HouseholdSettings {
+        if let existing = fetch(HouseholdSettings.self).first { return existing }
+        let created = HouseholdSettings()
+        context.insert(created)
+        return created
+    }
+
+    func ledger(today: Day = .today) -> Ledger {
+        Ledger(accounts: accounts, entries: fetch(Entry.self), today: today,
+               financialYearStartMonth: settings.financialYearStartMonth)
+    }
+
+    func entry(_ id: PersistentIdentifier) -> Entry? { context.model(for: id) as? Entry }
+    func account(_ id: PersistentIdentifier?) -> Account? { id.flatMap { context.model(for: $0) as? Account } }
+    func member(_ id: PersistentIdentifier?) -> Member? { id.flatMap { context.model(for: $0) as? Member } }
+
+    // MARK: Entries
+
+    /// Opens an empty form, its type from the current tab (Income on Income…).
+    func newEntry(kind: EntryKind? = nil) {
+        var draft = EntryDraft()
+        let tab = sidebar == .transactions ? transactionsTab : nil
+        draft.kind = kind ?? (tab == .income ? .income : tab == .transfers ? .transfer : .expense)
+        if kind == nil, tab == .recurring { draft.recurrence = .monthly }
+        draft.account = accounts.first?.persistentModelID
+        if draft.kind == .transfer { draft.toAccount = accounts.dropFirst().first?.persistentModelID }
+        entryForm = draft
+    }
+
+    func edit(_ entry: Entry) {
+        entryForm = EntryDraft(entry: entry)
+    }
+
+    /// Adds or saves the form's entry. A new entry leaves the form open and empty for the next one.
+    @discardableResult
+    func saveEntryForm() -> Entry? {
+        guard var draft = entryForm else { return nil }
+        guard draft.isValid, let amount = draft.amount else {
+            draft.showErrors = true
+            entryForm = draft
+            return nil
+        }
+        let entry = draft.editing.flatMap(entry) ?? Entry(summary: "", amount: 0, kind: draft.kind, date: draft.day)
+        if draft.editing == nil { context.insert(entry) }
+        entry.kind = draft.kind
+        entry.summary = draft.summary.trimmingCharacters(in: .whitespaces)
+        entry.amount = amount
+        entry.category = draft.kind == .transfer ? "" : Categories.normalize(draft.category)
+        entry.recurrence = draft.recurrence
+        entry.date = draft.day
+        entry.endDate = draft.endDay
+        entry.account = account(draft.account)
+        entry.toAccount = draft.kind == .transfer ? account(draft.toAccount) : nil
+        entry.member = draft.kind == .transfer ? nil : member(draft.member)
+        if draft.kind == .transfer, entry.summary.isEmpty {
+            entry.summary = String(localized: "Transfer")
+        }
+        save()
+        // A saved entry opens the tab it belongs to.
+        sidebar = .transactions
+        transactionsTab = TransactionsTab.of(kind: entry.kind, recurrence: entry.recurrence)
+        highlighted = entry.persistentModelID
+        selection = [entry.persistentModelID]
+        if draft.editing == nil {
+            var next = EntryDraft()
+            next.kind = draft.kind
+            next.account = draft.account
+            next.toAccount = draft.toAccount
+            next.recurrence = draft.recurrence
+            next.date = draft.date
+            entryForm = next
+        } else {
+            entryForm = nil
+        }
+        return entry
+    }
+
+    /// Deletes entries at once; Undo (the notice or ⌘Z) brings them back unchanged.
+    func delete(_ entries: [Entry]) {
+        guard !entries.isEmpty else { return }
+        let copies = entries.map(EntryCopy.init)
+        let text: String
+        if entries.count == 1, let entry = entries.first {
+            text = entry.recurrence.isRecurring
+                ? String(localized: "Deleted “\(entry.summary)” and its future times")
+                : String(localized: "Deleted “\(entry.summary)”")
+        } else {
+            text = String(localized: "Deleted \(entries.count) entries")
+        }
+        if let form = entryForm?.editing, entries.contains(where: { $0.persistentModelID == form }) { entryForm = nil }
+        entries.forEach(context.delete)
+        selection = []
+        save()
+        registerUndo(String(localized: "Delete Entry"), notice: text) { model in
+            let restored = copies.map { $0.restore(into: model.context) }
+            model.save()
+            model.selection = Set(restored.map(\.persistentModelID))
+            model.notice = nil
+        }
+    }
+
+    // MARK: Accounts
+
+    func newAccount(inSettings: Bool = false) {
+        var draft = AccountDraft()
+        draft.inSettings = inSettings
+        accountSheet = draft
+    }
+
+    /// The account sheet as one window shows it: the main window's or the Settings window's.
+    func accountSheet(inSettings: Bool) -> Binding<AccountDraft?> {
+        Binding { [self] in accountSheet?.inSettings == inSettings ? accountSheet : nil } set: { [self] in
+            if $0 == nil, accountSheet?.inSettings == inSettings { accountSheet = nil } else if let new = $0 { accountSheet = new }
+        }
+    }
+
+    func editAccount(_ account: Account) {
+        var draft = AccountDraft()
+        draft.inSettings = true
+        draft.editing = account.persistentModelID
+        draft.name = account.name
+        draft.kind = account.kind
+        draft.iban = account.iban
+        draft.balanceText = Money.number(ledger().balance(of: account))
+        draft.overdraftText = account.overdraftLimit == 0 ? "" : Money.number(account.overdraftLimit)
+        accountSheet = draft
+    }
+
+    /// Adds or saves the sheet's account. "Balance Today" becomes the opening balance that leads to it.
+    @discardableResult
+    func saveAccountSheet() -> Account? {
+        guard var draft = accountSheet else { return nil }
+        guard draft.isValid, let balance = draft.balance, let overdraft = draft.overdraft else {
+            draft.showErrors = true
+            accountSheet = draft
+            return nil
+        }
+        let account = self.account(draft.editing) ?? {
+            let created = Account(name: "", kind: draft.kind, order: (accounts.map(\.order).max() ?? -1) + 1)
+            context.insert(created)
+            return created
+        }()
+        account.name = draft.name.trimmingCharacters(in: .whitespaces)
+        account.kind = draft.kind
+        account.iban = draft.iban.isEmpty ? "" : Iban.formatted(draft.iban)
+        account.overdraftLimit = max(0, overdraft)
+        save()
+        account.openingBalance = ledger().openingBalance(matching: balance, for: account)
+        save()
+        accountSheet = nil
+        return account
+    }
+
+    /// Sets the account's Balance Today to what the bank shows. Entries stay as they are.
+    func matchBalance(of account: Account, to bankBalance: Decimal) {
+        let before = account.openingBalance
+        account.openingBalance = ledger().openingBalance(matching: bankBalance, for: account)
+        save()
+        let id = account.persistentModelID
+        registerUndo(String(localized: "Match Bank Balance"),
+                     notice: String(localized: "Balance of \(account.name) matched to \(Money.text(bankBalance))")) { model in
+            model.account(id)?.openingBalance = before
+            model.save()
+            model.notice = nil
+        }
+    }
+
+    // MARK: Saving and undo
+
+    func save() {
+        do { try context.save() } catch { print("Keystone could not save: \(error)") }
+    }
+
+    private func registerUndo(_ name: String, notice text: String, _ undo: @escaping (AppModel) -> Void) {
+        undoManager?.registerUndo(withTarget: self) { undo($0) }
+        undoManager?.setActionName(name)
+        let manager = undoManager
+        notice = Notice(text: text) { [weak self] in
+            if let manager, manager.canUndo { manager.undo() } else if let self { undo(self) }
+        }
+    }
+}
+
+/// Everything about an entry, so Undo can bring a deleted one back unchanged.
+private struct EntryCopy {
+    let summary, category: String
+    let amount: Decimal
+    let kind: EntryKind
+    let recurrence: Recurrence
+    let date: Day
+    let endDate: Day?
+    let account, toAccount: Account?
+    let member: Member?
+    let changes: [TimeChange]
+    let bankReference: String?
+    let createdAt: Date
+
+    init(_ entry: Entry) {
+        summary = entry.summary; category = entry.category; amount = entry.amount; kind = entry.kind
+        recurrence = entry.recurrence; date = entry.date; endDate = entry.endDate; account = entry.account
+        toAccount = entry.toAccount; member = entry.member; changes = entry.changes
+        bankReference = entry.bankReference; createdAt = entry.createdAt
+    }
+
+    func restore(into context: ModelContext) -> Entry {
+        let entry = Entry(summary: summary, category: category, amount: amount, kind: kind, recurrence: recurrence,
+                          date: date, endDate: endDate, account: account, toAccount: toAccount, member: member)
+        entry.changes = changes
+        entry.bankReference = bankReference
+        entry.createdAt = createdAt
+        context.insert(entry)
+        return entry
+    }
+}

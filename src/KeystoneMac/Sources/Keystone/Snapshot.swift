@@ -38,6 +38,37 @@ enum Snapshot {
                     capture(to: "\(dir)/\(page.rawValue)-\(mode).png")
                 }
             }
+            // Each Transactions tab, then the entry form and the sheets ("forms").
+            for mode in ["light", "dark"] where only == nil || only?.contains("forms") == true {
+                NSApp.appearance = NSAppearance(named: mode == "light" ? .aqua : .darkAqua)
+                model.sidebar = .transactions
+                for tab in TransactionsTab.allCases {
+                    model.transactionsTab = tab
+                    try? await Task.sleep(for: .seconds(0.8))
+                    capture(to: "\(dir)/transactions-\(tab.rawValue)-\(mode).png")
+                }
+                model.transactionsTab = .expenses
+                model.newEntry()
+                try? await Task.sleep(for: .seconds(0.8))
+                capture(to: "\(dir)/form-entry-\(mode).png")
+                model.entryForm?.recurrence = .monthly
+                model.entryForm?.hasEnd = true
+                model.entryForm?.amountText = "110"
+                model.entryForm?.endDate = Date.now.addingTimeInterval(86_400 * 365)
+                try? await Task.sleep(for: .seconds(0.8))
+                capture(to: "\(dir)/form-entry-recurring-\(mode).png")
+                if let entry = model.fetch(Entry.self).first(where: { $0.summary == "Groceries" }) {
+                    model.edit(entry)
+                    try? await Task.sleep(for: .seconds(0.8))
+                    capture(to: "\(dir)/form-entry-edit-\(mode).png")
+                }
+                model.entryForm = nil
+                model.newAccount()
+                try? await Task.sleep(for: .seconds(0.8))
+                capture(to: "\(dir)/form-account-\(mode).png", window: NSApp.windows.first { $0.isSheet && $0.isVisible })
+                model.accountSheet = nil
+                model.sidebar = .overview
+            }
             if only == nil || only?.contains("settings") == true {
                 let main = NSApp.windows.first { $0.canBecomeMain && !$0.isSheet }
                 openSettings()

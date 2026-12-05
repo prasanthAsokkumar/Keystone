@@ -2,60 +2,138 @@ import Foundation
 import SwiftData
 import KeystoneKit
 
+/// One person in the household. Shared things have no member.
 @Model
-final class Item {
-    var title: String
-    var notes: String = ""
-    var isStarred: Bool = false
+final class Member {
+    var name: String = ""
+    var birthDate: Day?
     var createdAt: Date = Date.now
-    /// A stable id for links, sync, and the agent CLI.
     var uuid: UUID = UUID()
 
-    init(title: String) {
-        self.title = title
+    init(name: String, birthDate: Day? = nil) {
+        self.name = name
+        self.birthDate = birthDate
     }
 }
 
-/// The sidebar pages. Snapshot mode walks through every case.
+/// A bank account, savings account, credit card or cash.
+@Model
+final class Account {
+    var name: String = ""
+    var kind: AccountKind = AccountKind.current
+    var iban: String = ""
+    /// The balance before the first entry. People never see it: they enter "Balance Today" (S-001, S-009).
+    var openingBalance: Decimal = 0
+    var overdraftLimit: Decimal = 0
+    /// The first account (lowest order) is where entries without an account belong.
+    var order: Int = 0
+    var createdAt: Date = Date.now
+    var uuid: UUID = UUID()
+
+    init(name: String, kind: AccountKind, iban: String = "", openingBalance: Decimal = 0, overdraftLimit: Decimal = 0, order: Int = 0) {
+        self.name = name
+        self.kind = kind
+        self.iban = iban
+        self.openingBalance = openingBalance
+        self.overdraftLimit = overdraftLimit
+        self.order = order
+    }
+}
+
+/// One time of a recurring entry that differs: another amount, or skipped (amount nil).
+struct TimeChange: Codable, Hashable {
+    var date: Day
+    var amount: Decimal?
+    var note: String = ""
+}
+
+/// One income, expense or transfer, once or recurring.
+@Model
+final class Entry {
+    var summary: String = ""
+    var category: String = ""
+    var amount: Decimal = 0
+    var kind: EntryKind = EntryKind.expense
+    var recurrence: Recurrence = Recurrence.oneTime
+    var date: Day = Day(2026, 1, 1)
+    var endDate: Day?
+    @Relationship(deleteRule: .nullify) var account: Account?
+    @Relationship(deleteRule: .nullify) var toAccount: Account?
+    @Relationship(deleteRule: .nullify) var member: Member?
+    var changes: [TimeChange] = []
+    /// The bank's reference, so a statement can't be imported twice (S-048).
+    var bankReference: String?
+    var createdAt: Date = Date.now
+    var uuid: UUID = UUID()
+
+    init(summary: String, category: String = "", amount: Decimal, kind: EntryKind, recurrence: Recurrence = .oneTime,
+         date: Day, endDate: Day? = nil, account: Account? = nil, toAccount: Account? = nil, member: Member? = nil) {
+        self.summary = summary
+        self.category = category
+        self.amount = amount
+        self.kind = kind
+        self.recurrence = recurrence
+        self.date = date
+        self.endDate = endDate
+        self.account = account
+        self.toAccount = toAccount
+        self.member = member
+    }
+}
+
+/// The sidebar places. Snapshot mode walks through every case. More places arrive with M2 (S-010).
 enum SidebarItem: String, CaseIterable, Identifiable {
-    case all, starred
+    case overview, transactions
 
     var id: String { rawValue }
 
-    var title: String {
+    var title: LocalizedStringResource {
         switch self {
-        case .all: "All Items"
-        case .starred: "Starred"
+        case .overview: "Overview"
+        case .transactions: "Transactions"
         }
     }
 
     var symbol: String {
         switch self {
-        case .all: "tray"
-        case .starred: "star"
+        case .overview: "square.grid.2x2"
+        case .transactions: "list.bullet.rectangle"
         }
     }
 }
 
-/// App-wide state that menus, toolbars, and views share.
-@Observable
-final class AppModel {
-    let container: ModelContainer
-    var sidebar: SidebarItem? = .all
-    var selection: PersistentIdentifier?
-    /// Settings reopens on the last tab. Test and snapshot runs leave it alone.
-    var settingsTab: SettingsTab = SettingsTab(rawValue: UserDefaults.standard.string(forKey: "settings.tab") ?? "") ?? .general {
-        didSet { if !Store.isOverridden { UserDefaults.standard.set(settingsTab.rawValue, forKey: "settings.tab") } }
+/// The tabs of Transactions, in the order they show.
+enum TransactionsTab: String, CaseIterable, Identifiable {
+    case income, expenses, recurring, transfers
+
+    var id: String { rawValue }
+
+    var title: LocalizedStringResource {
+        switch self {
+        case .income: "Income"
+        case .expenses: "Expenses"
+        case .recurring: "Recurring"
+        case .transfers: "Transfers"
+        }
     }
 
-    init(container: ModelContainer) {
-        self.container = container
+    /// The tab an entry is listed on.
+    static func of(kind: EntryKind, recurrence: Recurrence) -> TransactionsTab {
+        switch kind {
+        case .income: .income
+        case .transfer: .transfers
+        case .expense: recurrence.isRecurring ? .recurring : .expenses
+        }
     }
+}
 
-    func addItem(title: String = "") {
-        let item = Item(title: ItemTitle.clean(title))
-        if sidebar == .starred { item.isStarred = true }
-        container.mainContext.insert(item)
-        selection = item.id
-    }
+/// Household-wide choices kept with the data (not in UserDefaults, so test stores never touch the real ones).
+@Model
+final class HouseholdSettings {
+    /// The month the financial year starts in, 1 = January.
+    var financialYearStartMonth: Int = 1
+    /// True once the Earlier Keystone import was offered (imported or "Start Empty").
+    var importOffered: Bool = false
+
+    init() {}
 }

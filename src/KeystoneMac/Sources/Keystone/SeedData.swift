@@ -1,10 +1,9 @@
 import Foundation
 import SwiftData
+import KeystoneKit
 
-/// Sample data for snapshots: APP_SEED=1 with APP_STORE in /tmp fills an empty
-/// store with realistic items (short and long titles, starred and not).
-/// Replace these with your app's own types. Seed only what a person can
-/// create in the app, or the snapshots show features no one can use.
+/// Sample data for snapshots: APP_SEED=1 with APP_STORE in /tmp fills an empty store with the made-up
+/// Meier household in Basel. Only what a person can create in the app: members, accounts, entries.
 @MainActor
 enum SeedData {
     static func insertIfRequested(into model: AppModel) {
@@ -13,24 +12,49 @@ enum SeedData {
             print("APP_SEED ignored: APP_STORE must be a file in /tmp")
             return
         }
-        let context = model.container.mainContext
-        guard ((try? context.fetchCount(FetchDescriptor<Item>())) ?? 0) == 0 else { return }
-        let samples: [(String, Bool)] = [
-            ("Book the dentist", false),
-            ("Read the article about local-first software and write down three ideas worth trying", true),
-            ("Renew passport", false),
-            ("Plan the weekend trip", true),
-            ("Call Anna", false),
-            ("Back up the photo library to the external drive before the trip", false),
-            ("Groceries", false),
-            ("Draft the quarterly review", true),
-        ]
-        for (index, sample) in samples.enumerated() {
-            let item = Item(title: sample.0)
-            item.isStarred = sample.1
-            item.createdAt = Date.now.addingTimeInterval(Double(-index) * 3_600)
-            context.insert(item)
+        guard model.isEmpty else { return }
+        insert(into: model, today: .today)
+    }
+
+    static func insert(into model: AppModel, today: Day) {
+        let context = model.context
+        let lukas = Member(name: "Lukas Meier"), anna = Member(name: "Anna Meier"), sofia = Member(name: "Sofia Meier")
+        [lukas, anna, sofia].forEach(context.insert)
+
+        let household = Account(name: "Household Account", kind: .current, iban: "CH93 0076 2011 6238 5295 7", order: 0)
+        let savings = Account(name: "Savings", kind: .savings, order: 1)
+        let card = Account(name: "Credit Card", kind: .creditCard, overdraftLimit: 5000, order: 2)
+        [household, savings, card].forEach(context.insert)
+
+        let start = today.adding(months: -14).monthStart
+        func add(_ summary: String, _ category: String, _ amount: Decimal, _ kind: EntryKind, _ recurrence: Recurrence,
+                 day: Int, monthsAgo: Int? = nil, account: Account? = nil, to: Account? = nil, member: Member? = nil) {
+            let date = monthsAgo.map { Day(today.adding(months: -$0).year, today.adding(months: -$0).month, day) }
+                ?? Day(start.year, start.month, day)
+            context.insert(Entry(summary: summary, category: category, amount: amount, kind: kind, recurrence: recurrence,
+                                 date: date, account: account, toAccount: to, member: member))
         }
-        try? context.save()
+        add("Salary Lukas", "Salary", 7200, .income, .monthly, day: 25, member: lukas)
+        add("Salary Anna", "Salary", 4100, .income, .monthly, day: 25, member: anna)
+        add("Rent", "Rent", 2450, .expense, .monthly, day: 1)
+        add("Health insurance", "Health insurance", 1260, .expense, .monthly, day: 1)
+        add("Groceries", "Groceries", 1100, .expense, .monthly, day: 5)
+        add("Swisscom Mobile", "Subscriptions", 65, .expense, .monthly, day: 12, account: card)
+        add("Half-fare travelcards", "Transport", 570, .expense, .yearly, day: 20, member: lukas)
+        add("Contents and liability insurance", "Other insurance", 410, .expense, .yearly, day: 15)
+        add("Childcare", "Childcare", 1450, .expense, .monthly, day: 28, member: sofia)
+        add("Pillar 3a", "Pillar 3a", 600, .expense, .monthly, day: 27, member: lukas)
+        add("To savings", "", 800, .transfer, .monthly, day: 26, account: household, to: savings)
+        add("Dentist", "Medical costs", 340, .expense, .oneTime, day: 9, monthsAgo: 1, member: anna)
+        add("Bike for Sofia", "Other", 890, .expense, .oneTime, day: 14, monthsAgo: 0, account: card, member: sofia)
+        add("Washing machine repair", "Other", 500, .expense, .oneTime, day: 3, monthsAgo: 4)
+        add("Tax refund", "Other", 1180, .income, .oneTime, day: 18, monthsAgo: 5)
+        model.save()
+
+        let ledger = model.ledger(today: today)
+        for (account, balance) in [(household, Decimal(12_400)), (savings, 32_080), (card, -890)] {
+            account.openingBalance = ledger.openingBalance(matching: balance, for: account)
+        }
+        model.save()
     }
 }

@@ -6,7 +6,8 @@ import SwiftUI
 //   Keystone                      the app
 //   APP_STORE=<file> Keystone     use another database (tests, experiments)
 //   APP_SNAPSHOT=<dir> Keystone   save a PNG of every sidebar page and Settings tab in light and dark mode, then quit
-//   APP_SEED=1 Keystone           fill an empty /tmp store with sample items (tools/snap.sh)
+//   APP_SEED=1 Keystone           fill an empty /tmp store with the made-up Meier household (tools/snap.sh)
+//   APP_EARLIER_DB=<file>         read this Earlier Keystone database instead of the real one (tests)
 //   Keystone --selftest           run the self-test on a /tmp store and quit with 0 or 1 (tools/selftest.sh)
 //   APP_ACCENT=<id> Keystone      run with another accent from Theme.all (UI/Theme.swift)
 //   APP_GRID=1 Keystone           draw the 8 pt grid and the layout probes over the window
@@ -22,25 +23,19 @@ struct KeystoneApp: App {
                 .environment(model)
                 .themed()
                 .overlay { if GridOverlay.enabled { GridOverlay() } }
-                .frame(minWidth: 760, minHeight: 480)
+                .frame(minWidth: Layout.windowMinWidth, minHeight: Layout.windowMinHeight)
         }
         .modelContainer(model.container)
-        .defaultSize(width: 1100, height: 720)
+        .defaultSize(width: 1240, height: 780)
         .windowToolbarStyle(.unified)
-        .commands {
-            SidebarCommands()
-            ToolbarCommands()
-            CommandGroup(replacing: .newItem) {
-                Button("New Item") { model.addItem() }
-                    .keyboardShortcut("n")
-            }
-        }
+        .commands { KeystoneCommands(model: model) }
 
         Settings {
             SettingsView()
                 .environment(model)
                 .themed()
         }
+        .modelContainer(model.container)
         .windowResizability(.contentSize)
     }
 }
@@ -78,7 +73,7 @@ enum Store {
 
     static func makeContainer() -> ModelContainer {
         do {
-            return try ModelContainer(for: Item.self, configurations: ModelConfiguration(url: url))
+            return try ModelContainer(for: Member.self, Account.self, Entry.self, HouseholdSettings.self, configurations: ModelConfiguration(url: url))
         } catch {
             fatalError("Could not open the database at \(url.path): \(error)")
         }

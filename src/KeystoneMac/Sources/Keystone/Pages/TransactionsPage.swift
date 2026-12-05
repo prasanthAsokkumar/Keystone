@@ -1,0 +1,156 @@
+import SwiftData
+import SwiftUI
+import KeystoneKit
+
+/// Transactions: Income · Expenses · Recurring · Transfers, each with a headline, filters, a table and totals (S-005).
+struct TransactionsPage: View {
+    @Environment(AppModel.self) private var model
+    @Query private var accounts: [Account]
+    @Query private var entries: [Entry]
+    @State private var filter = EntryFilter()
+    @State private var sortOrder: [KeyPathComparator<EntryRow>] = EntryRow.defaultSort
+
+    private var orderedAccounts: [Account] { accounts.sorted { ($0.order, $0.createdAt) < ($1.order, $1.createdAt) } }
+    private var tab: TransactionsTab { model.transactionsTab }
+    private var allRows: [EntryRow] {
+        let main = orderedAccounts.first
+        return entries.filter(tab.lists).map { EntryRow($0, mainAccount: main) }
+    }
+
+    var body: some View {
+        @Bindable var model = model
+        let all = allRows
+        let rows = all.filter(filter.matches).sorted(using: sortOrder)
+        VStack(alignment: .leading, spacing: 0) {
+            if all.isEmpty {
+                ContentUnavailableView {
+                    Label(tab.emptyTitle, systemImage: tab.symbol)
+                } description: {
+                    Text(tab.emptyText)
+                } actions: {
+                    Button(tab.newTitle) { model.newEntry() }
+                        .buttonStyle(.borderedProminent)
+                }
+            } else {
+                header(all: all)
+                if rows.isEmpty {
+                    ContentUnavailableView {
+                        Label("No Entries Match", systemImage: "line.3.horizontal.decrease.circle")
+                    } actions: {
+                        Button("Clear Filters") { filter = EntryFilter() }
+                    }
+                } else {
+                    table(rows)
+                }
+                footer(shown: rows, total: all.count)
+            }
+        }
+        .navigationTitle("Transactions")
+        .navigationSubtitle(String(localized: tab.title))
+        .toolbar {
+            ToolbarItem(placement: .principal) {
+                Picker("Tab", selection: $model.transactionsTab) {
+                    ForEach(TransactionsTab.visible(accounts: accounts.count)) { Text($0.title).tag($0) }
+                }
+                .pickerStyle(.segmented)
+                .labelsHidden()
+                .help("Previous and next tab: Command-[ and Command-]")
+            }
+            ToolbarItem {
+                Button(tab.newTitle, systemImage: "plus") { model.newEntry() }
+                    .help("\(tab.newTitle) (Command-N)")
+            }
+        }
+        .onChange(of: model.transactionsTab) { filter = EntryFilter() }
+        .onChange(of: accounts.count) {
+            if !TransactionsTab.visible(accounts: accounts.count).contains(tab) { model.transactionsTab = .income }
+        }
+    }
+
+    private func header(all: [EntryRow]) -> some View {
+        VStack(alignment: .leading, spacing: Space.md) {
+            Text(tab.headline(entries, today: .today))
+                .font(.title2.weight(.semibold).monospacedDigit())
+                .gridProbe("headline", area: "transactions")
+            FilterBar(filter: $filter, rows: all, showsMember: tab != .transfers)
+                .gridProbe("filters", area: "transactions")
+        }
+        .padding(.horizontal, Space.margin)
+        .padding(.vertical, Space.md)
+        .gridArea("transactions")
+    }
+
+    private func table(_ rows: [EntryRow]) -> some View {
+        @Bindable var model = model
+        return Table(rows, selection: $model.selection, sortOrder: $sortOrder) {
+            TableColumn("Description", value: \.summary) { row in
+                Text(row.summary).help(row.summary).accessibilityLabel(row.spoken)
+            }
+            .width(min: 120, ideal: 220)
+            TableColumn(tab == .transfers ? "From → To" : "Category", value: \.category) { row in
+                if row.kind == .transfer {
+                    Text("\(row.account) → \(row.toAccount)")
+                        .accessibilityLabel(String(localized: "\(row.account) to \(row.toAccount)"))
+                } else {
+                    Text(Categories.display(row.category))
+                }
+            }
+            .width(min: 88, ideal: 150)
+            TableColumn(tab.isRecurringList ? "Starts On" : "Date", value: \.date) { row in
+                Text(Formats.date(row.date)).monospacedDigit()
+            }
+            .width(min: 84, ideal: 104)
+            TableColumn("Account", value: \.account) { row in
+                Text(row.kind == .transfer ? "" : row.account)
+            }
+            .width(min: 72, ideal: 128)
+            TableColumn("Member", value: \.member) { row in
+                Text(row.kind == .transfer ? "" : row.member)
+            }
+            .width(min: 56, ideal: 100)
+            TableColumn("Amount", value: \.amount) { row in
+                Text(row.amountText)
+                    .monospacedDigit()
+                    .foregroundStyle(row.kind == .income ? Tone.income : .primary)
+                    .frame(maxWidth: .infinity, alignment: .trailing)
+            }
+            .width(min: 96, ideal: 128)
+        }
+        .contextMenu(forSelectionType: PersistentIdentifier.self) { ids in
+            if ids.count == 1, let id = ids.first, let entry = model.entry(id) {
+                Button("Edit") { model.edit(entry) }
+            }
+            Button("Delete", role: .destructive) { model.delete(ids.compactMap(model.entry)) }
+        } primaryAction: { ids in
+            if let id = ids.first, let entry = model.entry(id) { model.edit(entry) }
+        }
+        .onDeleteCommand { model.delete(model.selection.compactMap(model.entry)) }
+    }
+
+    private func footer(shown: [EntryRow], total: Int) -> some View {
+        let oneTime = shown.filter { !$0.recurrence.isRecurring }.reduce(Decimal(0)) { $0 + $1.amount }
+        let monthly = shown.filter(\.recurrence.isRecurring)
+            .reduce(Decimal(0)) { $0 + $1.amount / Decimal($1.recurrence.intervalMonths) }
+        var parts = [String(localized: "\(shown.count) of \(total) entries")]
+        if oneTime != 0 { parts.append(String(localized: "One-time: \(Money.text(oneTime))")) }
+        if monthly != 0 { parts.append(String(localized: "A month: \(Money.text(monthly))")) }
+        return Text(parts.joined(separator: " · "))
+            .font(.callout.monospacedDigit())
+            .foregroundStyle(.secondary)
+            .padding(.horizontal, Space.margin)
+            .padding(.vertical, Space.sm)
+            .frame(maxWidth: .infinity, alignment: .leading)
+    }
+}
+
+extension TransactionsTab {
+    /// Tabs whose entries mostly recur, so the date column is when they start.
+    var isRecurringList: Bool { self == .recurring }
+}
+
+extension Categories {
+    /// A category as shown. Built-in ones are stored in English and translated here (S-055 adds German).
+    static func display(_ category: String) -> String {
+        category.isEmpty ? "" : String(localized: String.LocalizationValue(category))
+    }
+}
