@@ -23,3 +23,10 @@ Symptom: opening Add Warranty killed the app: "keypath date not found in entity 
 Cause: `@Query(sort: \Document.date)` — `Day` is a Codable struct, stored as a composite, and SwiftData can't sort a fetch by it.
 Fix: fetch without a sort and sort the array in Swift.
 Rule: never sort or filter a `@Query`/`FetchDescriptor` by a `Day` field; sort in Swift (or by a plain stored type like `createdAt`).
+
+## Undo read a deleted debt (S-024)
+
+Symptom: none seen yet; found while adding debt payments. Deleting a debt built its Undo closure from the debt object itself.
+Cause: the closure read `d.name`, `d.payments`… when Undo ran, after the object had been deleted and saved.
+Fix: read every value into locals before deleting; the closure only uses those.
+Rule: an Undo closure never touches a model object that the action deleted; copy its values first.

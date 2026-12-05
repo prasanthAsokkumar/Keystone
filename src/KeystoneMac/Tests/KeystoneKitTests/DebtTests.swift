@@ -42,4 +42,26 @@ struct DebtTests {
         let tight = Runway.calculate(startingBalance: 1_000, entries: records, today: Day(2027, 1, 15))
         #expect(tight.zeroCashDate == Day(2027, 4, 1) && tight.zeroCashCause == "Car loan payment")
     }
+
+    @Test func anExtraPaymentShortensThePlan() {
+        var terms = DebtTerms(name: "Car loan", balance: 1_200, start: Day(2027, 1, 1), monthlyPayment: 400, firstPayment: Day(2027, 2, 1))
+        #expect(DebtPlan.build(terms).payoffDate == Day(2027, 4, 1))
+        terms.extras = [(Day(2027, 2, 10), 400)]
+        let plan = DebtPlan.build(terms)
+        #expect(plan.payoffDate == Day(2027, 3, 1) && plan.steps.filter(\.isExtra).count == 1)
+        #expect(plan.owed(on: Day(2027, 2, 10)) == 400)
+    }
+
+    @Test func borrowingMoreGrowsTheDebtAndComesInAsIncomeThatIsNotEarnings() {
+        let terms = DebtTerms(name: "Family", balance: 1_000, start: Day(2027, 1, 1), monthlyPayment: 500,
+                              firstPayment: Day(2027, 2, 1), extras: [(Day(2027, 2, 15), -1_000)])
+        let plan = DebtPlan.build(terms)
+        #expect(terms.totalBorrowed == 2_000)
+        #expect(plan.owed(on: Day(2027, 2, 15)) == 1_500 && plan.payoffDate == Day(2027, 5, 1))
+        let borrowed = plan.records(firstID: 0, accountID: nil).filter(\.isBorrowing)
+        #expect(borrowed.count == 1 && borrowed[0].amount == 1_000 && borrowed[0].kind == .income)
+        // Money lasts counts the cash, but the year's income leaves borrowing out.
+        let summary = Runway.calculate(startingBalance: 0, entries: plan.records(firstID: 0, accountID: nil), today: Day(2027, 1, 15))
+        #expect(summary.yearAheadIncome == 0)
+    }
 }

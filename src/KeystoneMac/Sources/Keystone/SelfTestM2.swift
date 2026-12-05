@@ -357,5 +357,26 @@ extension SelfTest {
             model.delete(model.debts.filter { $0.name == "Selftest loan" })
             model.notice = nil
         }
+    
+        // S-024 Pay extra or borrow more on a debt
+        let start = Day.today.adding(days: -1)
+        let family = Debt(name: "Selftest family", balance: 1_000, start: start)
+        family.monthlyPayment = 500
+        family.firstPayment = start.adding(months: 1)
+        model.context.insert(family)
+        model.save()
+        let plannedEnd = family.plan.payoffDate
+        model.addPayment(to: family, amount: 500, on: .today, borrowed: false)
+        check("S-024 an extra payment ends the debt sooner", family.plan.payoffDate.map { $0 < plannedEnd! } == true,
+              "\(String(describing: plannedEnd)) → \(String(describing: family.plan.payoffDate))")
+        model.undoManager?.removeAllActions()
+        model.addPayment(to: family, amount: 2_000, on: .today, borrowed: true)
+        check("S-024 borrowing more grows the debt", family.plan.owed(on: .today) == 2_500 && family.terms.totalBorrowed == 3_000)
+        check("S-024 borrowed money comes in as income that isn't earnings",
+              model.ledger().records.contains { $0.isBorrowing && $0.amount == 2_000 })
+        model.notice?.undo?()
+        check("S-024 Undo takes the borrowing back", family.payments.count == 1)
+        model.delete([family])
+        model.notice = nil
     }
 }

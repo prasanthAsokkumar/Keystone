@@ -310,7 +310,7 @@ Screens: 07-debts.png
 Depends: S-023
 Acceptance:
 - [unit] Borrowing more grows the debt and comes in as income that isn't earnings; an extra payment shortens the plan.
-Status: todo
+Status: done (Extra Payment… / Borrowed More… on each debt card, listed under it with ×; Undo)
 
 ### S-025 Add an asset and record its value
 As the user, I add shares, crypto, property, a vehicle or money lent and record its value over time.

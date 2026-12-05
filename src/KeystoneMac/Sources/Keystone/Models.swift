@@ -337,6 +337,8 @@ final class Debt {
     var order: Int = 0
     var createdAt: Date = Date.now
     var uuid: UUID = UUID()
+    /// Paid on top of the plan, or borrowed more (S-024).
+    @Relationship(deleteRule: .cascade, inverse: \DebtPayment.debt) var payments: [DebtPayment] = []
 
     init(name: String, balance: Decimal, start: Day) {
         self.name = name
@@ -347,8 +349,25 @@ final class Debt {
     var terms: DebtTerms {
         DebtTerms(name: name, balance: balance, start: start, yearlyRate: yearlyRate,
                   monthlyPayment: repayment == .allAtOnce ? 0 : monthlyPayment,
-                  firstPayment: firstPayment, interestOnly: repayment == .interestOnly)
+                  firstPayment: firstPayment, interestOnly: repayment == .interestOnly,
+                  extras: payments.sorted { $0.createdAt < $1.createdAt }.map { ($0.date, $0.amount) })
     }
 
     var plan: DebtPlan { DebtPlan.build(terms) }
+}
+
+/// A payment on top of a debt's plan; negative when more was borrowed (S-024).
+@Model
+final class DebtPayment {
+    var date: Day = Day(2026, 1, 1)
+    var amount: Decimal = 0
+    var debt: Debt?
+    var createdAt: Date = Date.now
+
+    init(date: Day, amount: Decimal) {
+        self.date = date
+        self.amount = amount
+    }
+
+    var isBorrowing: Bool { amount < 0 }
 }

@@ -114,6 +114,9 @@ enum SeedData {
         family.order = 1
         model.context.insert(car)
         model.context.insert(family)
+        let extra = DebtPayment(date: today.monthStart.adding(months: -4).adding(days: 9), amount: 1_000)
+        model.context.insert(extra)
+        extra.debt = car
         model.save()
     }
 

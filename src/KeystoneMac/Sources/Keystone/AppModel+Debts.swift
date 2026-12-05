@@ -115,13 +115,24 @@ extension AppModel {
 
     func delete(_ debts: [Debt]) {
         guard !debts.isEmpty else { return }
+        // Values are read now: a deleted model can't be read when Undo runs.
         let copies = debts.map { d in
-            { (context: ModelContext) in
-                let copy = Debt(name: d.name, balance: d.balance, start: d.start)
-                copy.yearlyRate = d.yearlyRate; copy.repayment = d.repayment; copy.monthlyPayment = d.monthlyPayment
-                copy.firstPayment = d.firstPayment; copy.account = d.account; copy.member = d.member; copy.notes = d.notes
-                copy.order = d.order; copy.createdAt = d.createdAt
+            let name = d.name, balance = d.balance, start = d.start, rate = d.yearlyRate, repayment = d.repayment
+            let monthly = d.monthlyPayment, first = d.firstPayment, account = d.account, member = d.member
+            let notes = d.notes, order = d.order, createdAt = d.createdAt
+            let payments = d.payments.map { ($0.date, $0.amount, $0.createdAt) }
+            return { (context: ModelContext) in
+                let copy = Debt(name: name, balance: balance, start: start)
+                copy.yearlyRate = rate; copy.repayment = repayment; copy.monthlyPayment = monthly
+                copy.firstPayment = first; copy.account = account; copy.member = member; copy.notes = notes
+                copy.order = order; copy.createdAt = createdAt
                 context.insert(copy)
+                for p in payments {
+                    let payment = DebtPayment(date: p.0, amount: p.1)
+                    payment.createdAt = p.2
+                    context.insert(payment)
+                    payment.debt = copy
+                }
             }
         }
         if let editing = debtForm?.editing, debts.contains(where: { $0.persistentModelID == editing }) { debtForm = nil }
@@ -130,6 +141,39 @@ extension AppModel {
         let text = debts.count == 1 ? String(localized: "Deleted “\(debts[0].name)”") : String(localized: "Deleted \(debts.count) debts")
         registerUndo(String(localized: "Delete Debt"), notice: text) { model in
             copies.forEach { $0(model.context) }
+            model.save()
+            model.notice = nil
+        }
+    }
+}
+
+extension AppModel {
+    /// Records an extra repayment, or money borrowed on top (S-024), with Undo.
+    @discardableResult
+    func addPayment(to debt: Debt, amount: Decimal, on date: Day, borrowed: Bool) -> DebtPayment? {
+        guard amount > 0 else { return nil }
+        let payment = DebtPayment(date: date, amount: borrowed ? -amount : amount)
+        context.insert(payment)
+        payment.debt = debt
+        save()
+        let text = borrowed ? String(localized: "Borrowed \(Money.exact(amount)) more on “\(debt.name)”")
+            : String(localized: "Paid \(Money.exact(amount)) extra on “\(debt.name)”")
+        registerUndo(borrowed ? String(localized: "Borrow More") : String(localized: "Extra Payment"), notice: text) { model in
+            model.context.delete(payment)
+            model.save()
+            model.notice = nil
+        }
+        return payment
+    }
+
+    func delete(_ payment: DebtPayment) {
+        let debt = payment.debt, date = payment.date, amount = payment.amount
+        context.delete(payment)
+        save()
+        registerUndo(String(localized: "Delete Payment"), notice: String(localized: "Deleted the payment of \(Formats.date(date))")) { model in
+            let back = DebtPayment(date: date, amount: amount)
+            model.context.insert(back)
+            back.debt = debt
             model.save()
             model.notice = nil
         }

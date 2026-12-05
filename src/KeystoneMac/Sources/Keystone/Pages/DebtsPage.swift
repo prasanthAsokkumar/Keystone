@@ -91,6 +91,8 @@ private struct DebtCard: View {
     let debt: Debt
     let plan: DebtPlan
     let today: Day
+    /// Which popover is open: an extra payment (false) or borrowing more (true).
+    @State private var recording: Bool?
 
     var body: some View {
         let owed = plan.owed(on: today)
@@ -116,6 +118,38 @@ private struct DebtCard: View {
             .font(.callout)
             .foregroundStyle(.secondary)
             .monospacedDigit()
+            let extras = debt.payments.sorted { $0.date < $1.date }
+            if !extras.isEmpty {
+                VStack(alignment: .leading, spacing: Space.xs) {
+                    ForEach(extras) { payment in
+                        HStack(spacing: Space.sm) {
+                            Image(systemName: payment.isBorrowing ? "arrow.down.circle" : "arrow.up.circle")
+                                .foregroundStyle(.secondary)
+                            Text(payment.isBorrowing ? "Borrowed \(Money.exact(-payment.amount)) on \(Formats.date(payment.date))"
+                                 : "Paid \(Money.exact(payment.amount)) extra on \(Formats.date(payment.date))")
+                            Spacer()
+                            Button("Delete", systemImage: "xmark") { model.delete(payment) }
+                                .labelStyle(.iconOnly)
+                                .buttonStyle(.borderless)
+                                .help("Delete this payment")
+                        }
+                        .font(.callout)
+                        .monospacedDigit()
+                    }
+                }
+            }
+            HStack(spacing: Space.sm) {
+                Button("Extra Payment…") { recording = false }
+                    .popover(isPresented: Binding { recording == false } set: { if !$0 { recording = nil } }) {
+                        DebtPaymentPopover(debt: debt, borrowed: false) { recording = nil }
+                    }
+                Button("Borrowed More…") { recording = true }
+                    .popover(isPresented: Binding { recording == true } set: { if !$0 { recording = nil } }) {
+                        DebtPaymentPopover(debt: debt, borrowed: true) { recording = nil }
+                    }
+                Spacer()
+            }
+            .controlSize(.small)
         }
         .card()
         .contentShape(.rect)
@@ -146,5 +180,47 @@ private struct DebtCard: View {
         let base = left == 1 ? String(localized: "Paid off \(Formats.date(payoff)) · 1 payment left")
             : String(localized: "Paid off \(Formats.date(payoff)) · \(left) payments left")
         return interest > 0 ? base + " · " + String(localized: "\(Money.text(interest)) interest") : base
+    }
+}
+
+/// Amount and date of an extra payment or of money borrowed on top (S-024).
+private struct DebtPaymentPopover: View {
+    @Environment(AppModel.self) private var model
+    let debt: Debt
+    let borrowed: Bool
+    let done: () -> Void
+    @State private var amountText = ""
+    @State private var date = Date.now
+    @FocusState private var focused: Bool
+
+    var body: some View {
+        let amount = Money.parse(amountText)
+        Form {
+            TextField(borrowed ? "Borrowed" : "Paid", text: $amountText, prompt: Text("0.00"))
+                .multilineTextAlignment(.trailing)
+                .monospacedDigit()
+                .focused($focused)
+            DatePicker("On", selection: $date, displayedComponents: .date)
+            Text(borrowed ? "The debt grows, and the money comes in as income that isn’t earnings."
+                 : "Paid on top of the plan: the debt ends sooner.")
+                .font(.callout)
+                .foregroundStyle(.secondary)
+                .fixedSize(horizontal: false, vertical: true)
+            HStack {
+                Spacer()
+                Button("Cancel", action: done)
+                    .keyboardShortcut(.cancelAction)
+                Button(borrowed ? "Add Borrowing" : "Add Payment") {
+                    if let amount { model.addPayment(to: debt, amount: amount, on: Day(date), borrowed: borrowed) }
+                    done()
+                }
+                .keyboardShortcut(.defaultAction)
+                .buttonStyle(.borderedProminent)
+                .disabled((amount ?? 0) <= 0)
+            }
+        }
+        .padding(Space.lg)
+        .frame(width: Layout.popoverWidth)
+        .onAppear { focused = true }
     }
 }
