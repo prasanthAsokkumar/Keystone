@@ -174,8 +174,8 @@ assets, retirement, taxes and the household are all in.
 As the user, I pick a place in the sidebar (grouped Money / Paperwork / Home) and switch its tabs under the title.
 Screens: 01-overview.png, 06-transactions-year.png, 09-net-worth.png, 11-retirement-plan.png, 20-agenda-appointments.png
 Acceptance:
-- [snap] Sidebar matches the reference: Overview; Money (Transactions, Debts & assets, Retirement, Planning); Paperwork (Documents, Insurance, Taxes, Contracts & dates); Home (Household, Agenda, Notes); Settings; + New.
-- [self] A place reopens the tab used last; ⌘1…⌘9 go to places in order.
+- [snap] Sidebar lists the places of DESIGN.md §2: Overview; Money (Transactions, Debts & Assets, Retirement, Planning); Paperwork (Documents, Insurance, Taxes, Contracts & Dates); Home (Household, Agenda, Notes). Settings is the Settings window (⌘,); adding is File > New (S-047).
+- [self] A place reopens the tab used last; Go menu ⌘1…⌘9 and ⌃⌘1…⌃⌘3 reach every place; ⌘[ / ⌘] step through tabs.
 - [snap] Page header: title, subtitle, actions on the right, tabs below.
 Status: todo
 
@@ -518,13 +518,13 @@ Acceptance:
 - [self] Escape clears; results come from entries, documents (with their text), policies, contracts, tasks, notes, people.
 Status: todo
 
-### S-047 Add anything from + New
-As the user, I press ⌘N and pick what to add, the current place's things first, and its form opens.
+### S-047 Add anything from File > New
+As the user, I press ⌘N for a new entry, ⇧⌘N for the current place's main thing, or pick anything from File > New ▸; its form opens.
 Screens: 28-form-entry.png, 36-form-document.png, 46-form-task.png
 Depends: S-010
 Acceptance:
-- [self] Every form in 28–47 can be reached from + New.
-- [snap] `new-menu` shows the grouped list.
+- [self] Every form in 28–47 can be reached from File > New ▸.
+- [unit] ⇧⌘N maps each place to its main thing (Documents → Document…, Agenda → Task, Household → Member…).
 Status: todo
 
 ### S-048 Import a bank statement

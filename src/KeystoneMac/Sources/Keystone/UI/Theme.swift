@@ -42,7 +42,12 @@ struct Theme: Identifiable, Hashable {
         Theme(id: "mint", name: "Mint", shades: .init(light: 0x8EEBC4, base: 0x2BC48A, deep: 0x0F7A55), darkText: true),
         Theme(id: "teal", name: "Teal", shades: .init(light: 0x8BE9F5, base: 0x06B6D4, deep: 0x0E7490), darkText: true),
         Theme(id: "graphite", name: "Graphite", shades: .init(light: 0xC7C7CC, base: 0x7C7C84, deep: 0x55555C)),
+        Theme.emerald,
     ]
+
+    /// Keystone's green, from the earlier app's brand (#059669), one step deeper so white text on a fill
+    /// reaches 5.5:1 and accent text 7.6:1 in light mode (8.7:1 for the light shade in dark mode).
+    static let emerald = Theme(id: "emerald", name: "Emerald", shades: .init(light: 0x34D399, base: 0x047857, deep: 0x036046))
 }
 
 /// The chosen accent, saved in UserDefaults. Views that read `theme` redraw
@@ -59,7 +64,7 @@ final class ThemeStore {
     /// only while the Mac's accent is Multicolor (System Settings >
     /// Appearance). Any other Mac accent wins. Example:
     /// Theme(id: "brand", name: "Brand", shades: .init(light: 0x8EEBC4, base: 0x2BC48A, deep: 0x0F7A55), darkText: true)
-    static let brand: Theme? = nil
+    static let brand: Theme? = Theme.emerald
 
     var themeID: String {
         didSet { UserDefaults.standard.set(themeID, forKey: "appearance.accent") }
