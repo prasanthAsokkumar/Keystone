@@ -81,30 +81,9 @@ final class Entry {
     }
 }
 
-/// The sidebar places. Snapshot mode walks through every case. More places arrive with M2 (S-010).
-enum SidebarItem: String, CaseIterable, Identifiable {
-    case overview, transactions
-
-    var id: String { rawValue }
-
-    var title: LocalizedStringResource {
-        switch self {
-        case .overview: "Overview"
-        case .transactions: "Transactions"
-        }
-    }
-
-    var symbol: String {
-        switch self {
-        case .overview: "square.grid.2x2"
-        case .transactions: "list.bullet.rectangle"
-        }
-    }
-}
-
 /// The tabs of Transactions, in the order they show.
 enum TransactionsTab: String, CaseIterable, Identifiable {
-    case income, expenses, recurring, transfers
+    case income, expenses, recurring, transfers, year
 
     var id: String { rawValue }
 
@@ -114,6 +93,7 @@ enum TransactionsTab: String, CaseIterable, Identifiable {
         case .expenses: "Expenses"
         case .recurring: "Recurring"
         case .transfers: "Transfers"
+        case .year: "Year"
         }
     }
 

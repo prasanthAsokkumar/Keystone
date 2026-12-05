@@ -90,6 +90,8 @@ extension TransactionsTab {
         case .transfers:
             let total = listed.reduce(Decimal(0)) { $0 + monthly($1) }
             return String(localized: "\(Money.text(total)) a month moved between accounts")
+        case .year:
+            return ""
         }
     }
 
@@ -99,6 +101,7 @@ extension TransactionsTab {
         case .expenses: String(localized: "New Expense")
         case .recurring: String(localized: "New Recurring Expense")
         case .transfers: String(localized: "New Transfer")
+        case .year: String(localized: "New Entry")
         }
     }
 
@@ -108,6 +111,7 @@ extension TransactionsTab {
         case .expenses: String(localized: "No Expenses")
         case .recurring: String(localized: "No Recurring Expenses")
         case .transfers: String(localized: "No Transfers")
+        case .year: String(localized: "No Entries")
         }
     }
 
@@ -117,6 +121,7 @@ extension TransactionsTab {
         case .expenses: String(localized: "Add a purchase, a repair or a bill. Costs that come back go on the Recurring tab.")
         case .recurring: String(localized: "Rent, insurance and subscriptions: costs that come back every month, quarter or year.")
         case .transfers: String(localized: "Money moved between your own accounts. It counts as neither income nor expense.")
+        case .year: String(localized: "Income and spending month by month appear here.")
         }
     }
 
@@ -126,6 +131,7 @@ extension TransactionsTab {
         case .expenses: "cart"
         case .recurring: "arrow.triangle.2.circlepath"
         case .transfers: "arrow.left.arrow.right"
+        case .year: "calendar"
         }
     }
 }

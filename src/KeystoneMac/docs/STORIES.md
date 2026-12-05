@@ -180,7 +180,7 @@ Acceptance:
 - [snap] Sidebar lists the places of DESIGN.md §2: Overview; Money (Transactions, Debts & Assets, Retirement, Planning); Paperwork (Documents, Insurance, Taxes, Contracts & Dates); Home (Household, Agenda, Notes). Settings is the Settings window (⌘,); adding is File > New (S-047).
 - [self] A place reopens the tab used last; Go menu ⌘1…⌘9 and ⌃⌘1…⌃⌘3 reach every place; ⌘[ / ⌘] step through tabs.
 - [snap] Page header: title, subtitle, actions on the right, tabs below.
-Status: todo
+Status: done (places without their story yet show their empty state; Household tabs per member come with S-034)
 
 ### S-011 File a document
 As the user, I add a bill, letter, payslip or other paper; Keystone copies it into the documents folder as `Person/Year/Type/yyyy-MM-dd Title.ext`.

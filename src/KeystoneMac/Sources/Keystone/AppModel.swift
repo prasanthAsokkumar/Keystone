@@ -8,7 +8,9 @@ import SwiftUI
 final class AppModel {
     let container: ModelContainer
     var sidebar: SidebarItem? = .overview
-    var transactionsTab: TransactionsTab = .income
+    var transactionsTab: TransactionsTab = TransactionsTab.saved() { didSet { saveTabs() } }
+    /// The tab each place shows, so a place reopens the tab used last (S-010).
+    var placeTabs: [SidebarItem: PlaceTab] = AppModel.savedTabs() { didSet { saveTabs() } }
     /// The entry form in the inspector; nil when the inspector is closed.
     var entryForm: EntryDraft?
     var accountSheet: AccountDraft?

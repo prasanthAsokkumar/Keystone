@@ -22,7 +22,13 @@ struct TransactionsPage: View {
         let all = allRows
         let rows = all.filter(filter.matches).sorted(using: sortOrder)
         VStack(alignment: .leading, spacing: 0) {
-            if all.isEmpty {
+            if tab == .year {
+                ContentUnavailableView {
+                    Label("No Entries in \(String(Day.today.year))", systemImage: tab.symbol)
+                } description: {
+                    Text(tab.emptyText)
+                }
+            } else if all.isEmpty {
                 ContentUnavailableView {
                     Label(tab.emptyTitle, systemImage: tab.symbol)
                 } description: {

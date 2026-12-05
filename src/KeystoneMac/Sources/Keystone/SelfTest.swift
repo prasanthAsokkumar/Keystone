@@ -153,9 +153,10 @@ enum SelfTest {
         } else {
             print("SKIP S-008: set APP_EARLIER_DB (tools/selftest.sh does)")
         }
+        await runM2(model)
     }
 
-    private static func check(_ name: String, _ ok: Bool, _ detail: String = "") {
+    static func check(_ name: String, _ ok: Bool, _ detail: String = "") {
         count += 1
         if !ok { failures += 1 }
         print(ok ? "PASS \(name)" : "FAIL \(name)\(detail.isEmpty ? "" : ": \(detail)")")

@@ -43,21 +43,37 @@ struct ContentView: View {
     private var sidebar: some View {
         @Bindable var model = model
         return List(selection: $model.sidebar) {
-            Label(SidebarItem.overview.title, systemImage: SidebarItem.overview.symbol)
-                .tag(SidebarItem.overview)
-            Section("Money") {
-                Label(SidebarItem.transactions.title, systemImage: SidebarItem.transactions.symbol)
-                    .tag(SidebarItem.transactions)
+            ForEach(SidebarSection.allCases, id: \.self) { section in
+                if let title = section.title {
+                    Section(String(localized: title)) { rows(section) }
+                } else {
+                    rows(section)
+                }
             }
         }
         .navigationSplitViewColumnWidth(min: Layout.sidebarMin, ideal: Layout.sidebarIdeal)
     }
 
+    private func rows(_ section: SidebarSection) -> some View {
+        ForEach(section.places) { place in
+            Label(place.title, systemImage: place.symbol).tag(place)
+        }
+    }
+
     @ViewBuilder
     private var page: some View {
-        switch model.sidebar ?? .overview {
-        case .overview: OverviewPage()
-        case .transactions: TransactionsPage()
+        let place = model.sidebar ?? .overview
+        Group {
+            switch place {
+            case .overview: OverviewPage()
+            case .transactions: TransactionsPage()
+            default: PlaceholderPage(place: place, tab: model.tab(of: place))
+            }
+        }
+        .toolbar {
+            if place != .transactions {
+                ToolbarItem(placement: .principal) { PlaceTabsPicker(place: place) }
+            }
         }
     }
 }

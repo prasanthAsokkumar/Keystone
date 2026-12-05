@@ -27,18 +27,21 @@ struct KeystoneCommands: Commands {
 
         CommandGroup(after: .sidebar) {
             Divider()
-            Button("Previous Tab") { step(-1) }
+            Button("Previous Tab") { model.stepTab(by: -1) }
                 .keyboardShortcut("[")
-                .disabled(model.sidebar != .transactions)
-            Button("Next Tab") { step(1) }
+                .disabled(!model.hasTabs)
+            Button("Next Tab") { model.stepTab(by: 1) }
                 .keyboardShortcut("]")
-                .disabled(model.sidebar != .transactions)
+                .disabled(!model.hasTabs)
         }
 
         CommandMenu("Go") {
-            ForEach(Array(SidebarItem.allCases.enumerated()), id: \.element) { index, page in
-                Button(String(localized: page.title)) { model.sidebar = page }
-                    .keyboardShortcut(KeyEquivalent(Character(String(index + 1))))
+            ForEach(SidebarSection.allCases, id: \.self) { section in
+                ForEach(section.places) { place in
+                    Button(String(localized: place.title)) { model.sidebar = place }
+                        .keyboardShortcut(place.shortcut)
+                }
+                if section != .home { Divider() }
             }
         }
 
@@ -54,18 +57,5 @@ struct KeystoneCommands: Commands {
             .keyboardShortcut(.delete)
             .disabled(model.sidebar != .transactions || model.selection.isEmpty)
         }
-    }
-
-    private func step(_ by: Int) {
-        let tabs = TransactionsTab.visible(accounts: model.accounts.count)
-        guard let index = tabs.firstIndex(of: model.transactionsTab) else { return }
-        model.transactionsTab = tabs[(index + by + tabs.count) % tabs.count]
-    }
-}
-
-extension TransactionsTab {
-    /// Transfers only once there are two accounts to move money between.
-    static func visible(accounts: Int) -> [TransactionsTab] {
-        allCases.filter { $0 != .transfers || accounts > 1 }
     }
 }
