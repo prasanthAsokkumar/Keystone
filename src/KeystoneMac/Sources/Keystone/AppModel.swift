@@ -55,6 +55,11 @@ final class AppModel {
     var lastCalendarSync: Date?
     var calendarSyncError: String?
     var calendarSyncTask: Task<Void, Never>?
+    /// macOS notifications (S-045); test and snapshot stores keep them in memory.
+    var notifications: any NotificationScheduler = Store.isOverridden ? MemoryNotifications() : MacNotifications()
+    /// What is scheduled now, soonest first, for Settings.
+    var plannedReminders: [PlannedNotification] = []
+    var reminderTask: Task<Void, Never>?
     /// The window's undo manager, handed over by the window when it opens.
     var undoManager: UndoManager?
     /// Settings reopens on the last tab. Test and snapshot runs leave it alone.
@@ -265,6 +270,8 @@ final class AppModel {
 
     func save() {
         do { try context.save() } catch { print("Keystone could not save: \(error)") }
+        // Anything saved may move a reminder; planning waits for a quiet moment.
+        scheduleReminders()
     }
 
     func registerUndo(_ name: String, notice text: String, _ undo: @escaping (AppModel) -> Void) {

@@ -177,3 +177,37 @@ extension SelfTest {
         }
     }
 }
+
+extension SelfTest {
+    /// S-045 Reminders, on the in-memory notifications of test stores.
+    static func runReminders(_ model: AppModel) async {
+        guard let memory = model.notifications as? MemoryNotifications else { return }
+        let bill = Document(title: "Selftest power bill", kind: .bill, date: .today)
+        bill.amount = 120
+        bill.dueDate = Day.today.adding(days: 3)
+        model.context.insert(bill)
+        model.save()
+        await model.setReminders(on: true)
+        let plan = memory.pending
+        let prefixes = ["bill-", "task-", "insurance-", "contract-", "date-", "warranty-", "appointment-", "pillar3a-", "medicine-", "sick-"]
+        check("S-045 turning reminders on schedules the bill the day before and on the day",
+              plan.contains { $0.id == "bill-\(bill.uuid.uuidString)-before" } && plan.contains { $0.id == "bill-\(bill.uuid.uuidString)-due" })
+        check("S-045 every id has a known prefix, none twice, all ahead, at most 60",
+              plan.allSatisfy { id in prefixes.contains { id.id.hasPrefix($0) } } && Set(plan.map(\.id)).count == plan.count
+              && plan.allSatisfy { $0.at > .now } && plan.count <= Reminders.maxPending)
+        let again = model.reminderPlan().map(\.id)
+        check("S-045 planning again gives the same ids", again == plan.map(\.id))
+        model.settings.reminderHour = 9
+        let nine = model.reminderPlan().first { $0.id.hasPrefix("bill-\(bill.uuid.uuidString)") }
+        check("S-045 reminders come at the chosen hour", nine.map { Calendar.current.component(.hour, from: $0.at) } == 9)
+        model.settings.reminderHour = 8
+        bill.paidOn = .today
+        model.save()
+        await model.updateReminders()
+        check("S-045 a paid bill is no longer reminded", !memory.pending.contains { $0.id.hasPrefix("bill-\(bill.uuid.uuidString)") })
+        await model.setReminders(on: false)
+        check("S-045 turning reminders off clears them", memory.pending.isEmpty)
+        model.context.delete(bill)
+        model.save()
+    }
+}

@@ -508,7 +508,7 @@ Depends: S-039
 Acceptance:
 - [unit] Ids are stable and prefixed (bill-, task-, insurance-, contract-, date-, warranty-, pillar3a-, medicine-, sick-); at most 60 scheduled.
 - [snap] `settings-reminders` shows the switch, time and the coming list (on the Reminders & calendar tab — the old app shows it under Household by mistake).
-Status: todo
+Status: done — Settings ▸ Reminders & Calendar: Remind Me (asks macOS first), the hour, and the next reminders with "and N more". Bills the day before and on the day, tasks on their day, insurance and contract notice deadlines 30 and 7 days ahead, important dates in their lead time and on the day, warranties a month before, appointments at their own reminder, medicines 5 days before running out and 14 before a prescription ends, doctor's certificates, pillar 3a at month ends and in December. Planned again a moment after any save; at most 60, soonest first. Test and snapshot stores keep notifications in memory. Snapshot: settings-reminders.
 
 ## M4 Speed
 

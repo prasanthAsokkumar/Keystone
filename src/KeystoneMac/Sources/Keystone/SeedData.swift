@@ -83,6 +83,8 @@ enum SeedData {
         insertAppointments(into: model, today: today, members: [lukas, anna, sofia])
         // Entries start 14 months back, too short for last year's rate: the Meiers entered one by hand.
         model.settings.taxRate = 14
+        // Seed stores live in /tmp and get the in-memory notifications, so reminders can be on for the snapshots.
+        model.settings.remindersOn = true
         model.save()
     }
 

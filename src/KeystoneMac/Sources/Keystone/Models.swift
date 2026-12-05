@@ -143,6 +143,9 @@ final class HouseholdSettings {
     var syncCalendarID: String = ""
     /// Events of appointments deleted in Keystone, to delete in Calendar at the next sync.
     var deletedEventKeys: [String] = []
+    /// macOS notifications for what's due (S-045), at this hour of the day.
+    var remindersOn: Bool = false
+    var reminderHour: Int = 8
     /// Past years' total tax, from the assessment or final bill (S-032).
     var taxAssessments: [TaxAssessment] = []
     /// A tax rate in percent, entered by hand for when there is no assessment yet.

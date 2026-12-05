@@ -42,6 +42,7 @@ struct ContentView: View {
             }
             model.readTexts()
             if !SelfTest.requested { model.watchCalendar() }
+            model.scheduleReminders(after: .zero)
             SelfTest.runIfRequested(model: model)
             Snapshot.runIfRequested(model: model, openSettings: openSettings)
         }

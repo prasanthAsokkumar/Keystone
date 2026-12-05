@@ -21,6 +21,8 @@ Keystone (app, SwiftUI, @MainActor)  ──depends on──▶  KeystoneKit (pur
 - **Clipboard**: copy actions take an `NSPasteboard` (default `.general`); the self-test passes a private one.
 - **Calendar** (`CalendarStore` in `MacCalendar.swift`): `MacCalendar` is EventKit; stores in /tmp get `MemoryCalendar`,
   so tests and snapshots never touch real calendars. The sync rules are pure (`KeystoneKit/CalendarSync.swift`).
+- **Notifications** (`NotificationScheduler` in `MacNotifications.swift`): UserNotifications, or `MemoryNotifications`
+  for stores in /tmp. When things are reminded is pure (`KeystoneKit/Reminders.swift`); `AppModel+Reminders` words it.
 - **Snapshot mode** (`APP_SNAPSHOT`) and **self-test** (`APP_SELFTEST`) run inside the real app on a seeded /tmp store.
 
 ## The inspector
