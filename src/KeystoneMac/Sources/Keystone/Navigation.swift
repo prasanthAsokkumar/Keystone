@@ -121,6 +121,7 @@ extension AppModel {
     }
 
     func show(_ tab: PlaceTab) {
+        if self.tab(of: tab.place) != tab && GridProbes.enabled { GridProbes.shared.removeAll() }
         placeTabs[tab.place] = tab
         sidebar = tab.place
     }

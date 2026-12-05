@@ -68,6 +68,13 @@ final class GridProbes {
         owners[key] = nil
     }
 
+    /// Forgets every probe. Snapshot mode calls it before showing another page: a page that left without its
+    /// `onDisappear` running would otherwise leave its frames in the next page's layout file.
+    func removeAll() {
+        probes = [:]
+        owners = [:]
+    }
+
     /// Writes the probes next to a snapshot, for tools/check-layout.swift.
     func write(to path: String, window: CGSize) {
         struct File: Codable { var window: [String: Double]; var probes: [Probe] }

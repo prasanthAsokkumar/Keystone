@@ -33,6 +33,7 @@ enum Snapshot {
             for mode in ["light", "dark"] {
                 NSApp.appearance = NSAppearance(named: mode == "light" ? .aqua : .darkAqua)
                 for page in SidebarItem.allCases where only?.contains(page.rawValue) ?? true {
+                    GridProbes.shared.removeAll()
                     model.sidebar = page
                     try? await Task.sleep(for: .seconds(0.8))
                     capture(to: "\(dir)/\(page.rawValue)-\(mode).png")
@@ -41,6 +42,7 @@ enum Snapshot {
             // Each Transactions tab, then the entry form and the sheets ("forms").
             for mode in ["light", "dark"] where only == nil || only?.contains("forms") == true {
                 NSApp.appearance = NSAppearance(named: mode == "light" ? .aqua : .darkAqua)
+                GridProbes.shared.removeAll()
                 model.sidebar = .transactions
                 for tab in TransactionsTab.allCases {
                     model.transactionsTab = tab
@@ -71,6 +73,7 @@ enum Snapshot {
                 model.accountSheet = nil
                 try? await forms(model, dir: dir, mode: mode)
                 model.closeForms()
+                GridProbes.shared.removeAll()
                 model.sidebar = .overview
             }
             if only == nil || only?.contains("settings") == true {
@@ -159,10 +162,12 @@ enum Snapshot {
         capture(to: "\(dir)/form-asset-\(mode).png")
         model.closeForms()
         for tab in SidebarItem.debtsAndAssets.tabs {
+            GridProbes.shared.removeAll()
             model.show(tab)
             try await Task.sleep(for: .seconds(0.8))
             capture(to: "\(dir)/debtsAndAssets-\(tab.rawValue)-\(mode).png")
         }
+        GridProbes.shared.removeAll()
         model.show(.debts)
         if let fund = model.pensionAccounts.first(where: { $0.pillar == .pensionFund }) {
             model.edit(fund)
@@ -178,6 +183,7 @@ enum Snapshot {
         capture(to: "\(dir)/form-goal-\(mode).png")
         model.closeForms()
         for tab in SidebarItem.retirement.tabs {
+            GridProbes.shared.removeAll()
             model.show(tab)
             try await Task.sleep(for: .seconds(0.8))
             capture(to: "\(dir)/retirement-\(tab.rawValue)-\(mode).png")
@@ -187,12 +193,15 @@ enum Snapshot {
         try await Task.sleep(for: .seconds(0.8))
         capture(to: "\(dir)/form-member-\(mode).png")
         model.closeForms()
+        GridProbes.shared.removeAll()
         model.sidebar = .contracts
         for tab in SidebarItem.contracts.tabs {
+            GridProbes.shared.removeAll()
             model.show(tab)
             try await Task.sleep(for: .seconds(0.8))
             capture(to: "\(dir)/contracts-\(tab.rawValue)-\(mode).png")
         }
+        GridProbes.shared.removeAll()
         model.show(.contracts)
     }
 

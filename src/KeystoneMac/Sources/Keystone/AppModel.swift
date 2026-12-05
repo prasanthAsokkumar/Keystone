@@ -7,7 +7,10 @@ import SwiftUI
 @Observable
 final class AppModel {
     let container: ModelContainer
-    var sidebar: SidebarItem? = .overview
+    var sidebar: SidebarItem? = .overview {
+        // Snapshot mode: the page that left may not run onDisappear, so its layout probes would leak into the next.
+        didSet { if oldValue != sidebar && GridProbes.enabled { GridProbes.shared.removeAll() } }
+    }
     var transactionsTab: TransactionsTab = TransactionsTab.saved() { didSet { saveTabs() } }
     /// The tab each place shows, so a place reopens the tab used last (S-010).
     var placeTabs: [SidebarItem: PlaceTab] = AppModel.savedTabs() { didSet { saveTabs() } }
