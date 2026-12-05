@@ -34,6 +34,8 @@ enum Layout {
     static let amountFieldWidth: CGFloat = 96
     /// A popover with one value (Match Bank Balance).
     static let popoverWidth: CGFloat = 320
+    /// A chart inside a dashboard card.
+    static let chartHeight: CGFloat = 240
     /// Sheets: one short task (Add Account) and a review list (Import Bank Statement).
     static let sheetWidth: CGFloat = 440
     static let wideSheetWidth: CGFloat = 640

@@ -39,3 +39,35 @@ public enum AssetUnits {
         lines.filter { $0.date <= day }.reduce(0) { $0 + $1.units }
     }
 }
+
+/// What the household is worth on a day and what it is made of (S-026).
+public struct NetWorthPoint: Sendable, Equatable {
+    public var date: Day
+    public var cash: Decimal
+    public var retirement: Decimal
+    public var assets: Decimal
+    public var debts: Decimal
+
+    public init(date: Day, cash: Decimal, retirement: Decimal, assets: Decimal, debts: Decimal) {
+        self.date = date
+        self.cash = cash
+        self.retirement = retirement
+        self.assets = assets
+        self.debts = debts
+    }
+
+    /// Cash + retirement savings + assets − debts.
+    public var total: Decimal { cash + retirement + assets - debts }
+}
+
+public enum NetWorth {
+    /// Month ends over the last `months` months, ending with today itself.
+    public static func days(months: Int = 24, today: Day) -> [Day] {
+        (1..<months).reversed().map { today.monthStart.adding(months: -$0 + 1).adding(days: -1) } + [today]
+    }
+
+    public static func series(_ days: [Day], cash: (Day) -> Decimal, retirement: (Day) -> Decimal,
+                              assets: (Day) -> Decimal, debts: (Day) -> Decimal) -> [NetWorthPoint] {
+        days.map { NetWorthPoint(date: $0, cash: cash($0), retirement: retirement($0), assets: assets($0), debts: debts($0)) }
+    }
+}

@@ -32,3 +32,25 @@ struct AssetTests {
         #expect(AssetUnits.units(on: Day(2027, 3, 1), lines: lines) == 55)
     }
 }
+
+@Suite("Net worth")
+struct NetWorthTests {
+    @Test func cashPlusRetirementPlusAssetsMinusDebts() {
+        let point = NetWorthPoint(date: Day(2026, 12, 5), cash: 12_400, retirement: 260_550, assets: 57_220, debts: 15_013)
+        #expect(point.total == 315_157)
+    }
+
+    @Test func twentyFourMonthEndsEndingToday() {
+        let days = NetWorth.days(today: Day(2026, 12, 5))
+        #expect(days.count == 24)
+        #expect(days.first == Day(2025, 1, 31) && days[days.count - 2] == Day(2026, 11, 30) && days.last == Day(2026, 12, 5))
+    }
+
+    @Test func eachPartIsTakenOnItsDay() {
+        let debt = DebtPlan.build(DebtTerms(name: "Loan", balance: 1_000, start: Day(2026, 1, 1), monthlyPayment: 500, firstPayment: Day(2026, 2, 1)))
+        let series = NetWorth.series([Day(2026, 1, 31), Day(2026, 2, 28), Day(2026, 3, 31)], cash: { _ in 5_000 },
+                                     retirement: { RetirementSavings.total([(.pillar3a, [StatementFigure(date: Day(2026, 3, 1), balance: 2_000)])], on: $0) },
+                                     assets: { _ in 0 }, debts: { debt.owed(on: $0) })
+        #expect(series.map(\.total) == [4_000, 4_500, 7_000])
+    }
+}

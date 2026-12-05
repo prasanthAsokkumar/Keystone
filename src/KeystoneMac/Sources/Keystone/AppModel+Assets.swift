@@ -198,3 +198,19 @@ extension AssetKind {
         }
     }
 }
+
+extension AppModel {
+    /// Net worth at each month end of the last two years and today (S-026).
+    func netWorthSeries(today: Day = .today) -> [NetWorthPoint] {
+        let ledger = ledger(today: today)
+        let debts = debts.map { ($0.start, $0.plan) }
+        let pensions = pensionAccounts.map { ($0.pillar, $0.figures) }
+        let assets = assets
+        return NetWorth.series(NetWorth.days(today: today),
+                               cash: { day in ledger.accounts.reduce(0) { $0 + ledger.balance(of: $1, on: day) } },
+                               retirement: { RetirementSavings.total(pensions, on: $0) },
+                               assets: { day in assets.reduce(0) { $0 + $1.value(on: day) } },
+                               // A debt counts from the day it was owed.
+                               debts: { day in debts.reduce(0) { $0 + (day < $1.0 ? 0 : $1.1.owed(on: day)) } })
+    }
+}

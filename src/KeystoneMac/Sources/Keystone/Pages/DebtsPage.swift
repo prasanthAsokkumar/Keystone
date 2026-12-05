@@ -12,6 +12,7 @@ struct DebtsAndAssetsPage: View {
             switch tab {
             case .debts: DebtsTab()
             case .assets: AssetsTab()
+            case .netWorth: NetWorthTab()
             default: PlaceholderPage(place: .debtsAndAssets, tab: tab)
             }
         }

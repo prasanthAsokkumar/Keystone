@@ -329,7 +329,7 @@ Depends: S-023, S-025, S-027
 Acceptance:
 - [unit] Net worth on a date = cash + retirement savings + assets − debts on that date.
 - [snap] `net-worth` matches 09.
-Status: todo
+Status: done (Net Worth tab: today with the change in 12 months, its four parts, and a chart of 24 month ends)
 
 ### S-027 Add a pension account and a yearly statement
 As the user, I add AHV, pension fund, vested benefits or 3a/3b accounts per person and enter each year's statement.

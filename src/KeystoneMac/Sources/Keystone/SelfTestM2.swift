@@ -427,5 +427,14 @@ extension SelfTest {
             model.delete(model.pensionAccounts.filter { $0.name == "Selftest 3a" })
             model.notice = nil
         }
+    
+        // S-026 See net worth over two years
+        let worth = model.netWorthSeries()
+        let ledgerNow = model.ledger()
+        let expected = ledgerNow.cashToday + model.retirementSavings() + model.assetsWorth(on: .today)
+            - model.debts.reduce(Decimal(0)) { $0 + (Day.today < $1.start ? 0 : $1.plan.owed(on: .today)) }
+        check("S-026 net worth = cash + retirement savings + assets − debts", worth.last?.total == expected,
+              "\(String(describing: worth.last?.total)) vs \(expected)")
+        check("S-026 24 points over two years", worth.count == 24 && worth.last?.date == .today)
     }
 }
