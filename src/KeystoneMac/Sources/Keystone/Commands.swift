@@ -52,6 +52,9 @@ struct KeystoneCommands: Commands {
             Button("Edit") { model.editSelection() }
                 .keyboardShortcut("e")
                 .disabled(model.currentSelection.count != 1)
+            Button("Mark Paid") { model.markPaid(model.documentSelection.compactMap(model.document)) }
+                .keyboardShortcut("k")
+                .disabled(model.sidebar != .documents || !model.documentSelection.compactMap(model.document).contains(where: \.isOpenBill))
             Button("Delete") { model.deleteSelection() }
                 .keyboardShortcut(.delete)
                 .disabled(model.currentSelection.isEmpty)

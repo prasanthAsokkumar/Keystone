@@ -19,6 +19,9 @@ struct DocumentDraft: Equatable {
     var paid = false
     var paidDate = Date.now
     var notes = ""
+    /// The bill becomes a one-time expense on its due date (S-012).
+    var addToExpenses = false
+    var category = "Bills"
     var showErrors = false
 
     var amount: Decimal? { Money.parse(amountText) }
@@ -52,6 +55,8 @@ struct DocumentDraft: Equatable {
         paid = document.paidOn != nil
         paidDate = (document.paidOn ?? .today).date()
         notes = document.notes
+        addToExpenses = document.expense != nil
+        category = document.expense?.category ?? "Bills"
     }
 }
 
@@ -96,6 +101,7 @@ extension AppModel {
         document.dueDate = draft.kind.isPayable && draft.hasDue ? Day(draft.dueDate) : nil
         document.paidOn = draft.kind.isPayable && draft.paid ? Day(draft.paidDate) : nil
         document.notes = draft.notes
+        syncExpense(of: document, add: draft.addToExpenses, category: draft.category)
         do {
             if draft.editing == nil {
                 if let file = draft.file {
@@ -140,6 +146,46 @@ extension AppModel {
                 let document = copy.restore(into: model.context)
                 if let deleted, let back = try? model.filer.restore(deleted, to: copy.path) { document.path = back }
             }
+            model.save()
+            model.notice = nil
+        }
+    }
+
+    /// Keeps the bill's one-time expense in step: on its due date (or its date), its amount, title and member.
+    /// Turning "Add to Expenses" off removes the expense again.
+    func syncExpense(of document: Document, add: Bool, category: String) {
+        guard add, document.kind.isPayable, let amount = document.amount, amount > 0 else {
+            if let expense = document.expense {
+                document.expense = nil
+                context.delete(expense)
+            }
+            return
+        }
+        let expense = document.expense ?? {
+            let created = Entry(summary: "", amount: amount, kind: .expense, date: document.date)
+            context.insert(created)
+            document.expense = created
+            return created
+        }()
+        expense.summary = document.sender.isEmpty ? document.title : "\(document.sender): \(document.title)"
+        expense.amount = amount
+        expense.kind = .expense
+        expense.recurrence = .oneTime
+        expense.date = document.dueDate ?? document.date
+        expense.member = document.member
+        expense.category = Categories.normalize(category.isEmpty ? "Bills" : category)
+    }
+
+    /// Ticks bills off as paid today. Their expenses stay as they are. Undo unticks them.
+    func markPaid(_ documents: [Document], on day: Day = .today) {
+        let open = documents.filter { $0.kind.isPayable && !$0.isPaid }
+        guard !open.isEmpty else { return }
+        open.forEach { $0.paidOn = day }
+        save()
+        let ids = open.map(\.persistentModelID)
+        let text = open.count == 1 ? String(localized: "Marked “\(open[0].title)” paid") : String(localized: "Marked \(open.count) bills paid")
+        registerUndo(String(localized: "Mark Paid"), notice: text) { model in
+            ids.compactMap(model.document).forEach { $0.paidOn = nil }
             model.save()
             model.notice = nil
         }

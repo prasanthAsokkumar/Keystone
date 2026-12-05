@@ -127,6 +127,9 @@ struct DocumentsPage: View {
                 Button("Show in Finder") { model.revealInFinder(document) }
                     .disabled(!model.filer.exists(document.path))
                 Divider()
+                if document.isOpenBill {
+                    Button("Mark Paid") { model.markPaid([document]) }
+                }
                 Button("Edit") { model.edit(document) }
             }
             Button("Delete", role: .destructive) { model.delete(ids.compactMap(model.document)) }

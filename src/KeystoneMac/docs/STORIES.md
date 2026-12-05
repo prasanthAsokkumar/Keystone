@@ -200,7 +200,7 @@ Depends: S-011, S-002
 Acceptance:
 - [unit] "Add to expenses" creates one expense on the due date in the bill's category; paying the bill keeps it.
 - [snap] `documents` "To pay" column shows amount and due date, or "Paid <date>" in green.
-Status: todo
+Status: done (checked in the self-test, as it needs the database)
 
 ### S-013 Pay a bill in instalments
 As the user, I split a large bill into equal parts every N months and tick each part off.

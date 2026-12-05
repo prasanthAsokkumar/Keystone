@@ -56,5 +56,33 @@ extension SelfTest {
         if let again { model.delete([again]) }
         model.notice = nil
         try? FileManager.default.removeItem(at: scan)
+
+        // S-012 Mark a bill paid and add it to expenses
+        model.newDocument()
+        model.documentForm?.title = "Plumber"
+        model.documentForm?.kind = .invoice
+        model.documentForm?.amountText = "480.50"
+        model.documentForm?.hasDue = true
+        model.documentForm?.dueDate = Day(2027, 1, 15).date()
+        model.documentForm?.addToExpenses = true
+        model.documentForm?.category = "other"
+        let bill = model.saveDocumentForm()
+        let expense = bill?.expense
+        check("S-012 Add to Expenses makes one expense on the due date",
+              expense?.date == Day(2027, 1, 15) && expense?.amount == Decimal(string: "480.50") && expense?.recurrence == .oneTime && expense?.kind == .expense)
+        check("S-012 the expense is in the bill's category", expense?.category == "Other", expense?.category ?? "nil")
+        if let bill {
+            model.markPaid([bill], on: Day(2027, 1, 10))
+            check("S-012 Mark Paid ticks the bill off", bill.paidOn == Day(2027, 1, 10) && !bill.isOpenBill)
+            check("S-012 paying the bill keeps its expense", bill.expense != nil && model.fetch(Entry.self).contains { $0.summary == "Plumber" })
+            model.notice?.undo?()
+            check("S-012 Undo unticks it", bill.paidOn == nil)
+            model.edit(bill)
+            model.documentForm?.addToExpenses = false
+            model.saveDocumentForm()
+            check("S-012 turning Add to Expenses off removes the expense", bill.expense == nil && !model.fetch(Entry.self).contains { $0.summary == "Plumber" })
+            model.delete([bill])
+            model.notice = nil
+        }
     }
 }

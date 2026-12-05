@@ -52,6 +52,14 @@ struct DocumentForm: View {
                     if draft.paid {
                         DatePicker("Paid On", selection: binding.paidDate, displayedComponents: .date)
                     }
+                    Toggle(draft.hasDue ? "Add to Expenses on the Due Date" : "Add to Expenses", isOn: binding.addToExpenses)
+                        .help("The bill’s amount becomes a one-time expense, so it counts in how long the money lasts.")
+                    if draft.addToExpenses {
+                        TextField("Category", text: binding.category)
+                            .textInputSuggestions {
+                                ForEach(Categories.expense, id: \.self) { Text(Categories.display($0)).textInputCompletion($0) }
+                            }
+                    }
                 }
             }
             Section("Notes") {
