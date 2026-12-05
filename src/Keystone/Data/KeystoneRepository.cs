@@ -333,11 +333,11 @@ public sealed class KeystoneRepository(string databasePath)
 
     // ── Simple records: contracts, important dates, warranties, savings goals ──
 
-    /// <summary>Assets with their values over time.</summary>
+    /// <summary>Assets with their values over time and their units (shares, coins).</summary>
     public async Task<List<Asset>> GetAssetsAsync()
     {
         await using var db = CreateContext();
-        return await db.Set<Asset>().AsNoTracking().Include(a => a.Values).ToListAsync();
+        return await db.Set<Asset>().AsNoTracking().Include(a => a.Values).Include(a => a.Units).ToListAsync();
     }
 
     public async Task<List<T>> GetAllAsync<T>() where T : class
@@ -420,6 +420,8 @@ public sealed class KeystoneRepository(string databasePath)
     public Task SetHiddenCoverAsync(string kinds) => UpdateSettingsAsync(s => s.HiddenCover = kinds);
 
     public Task SetHiddenAttentionAsync(string kinds) => UpdateSettingsAsync(s => s.HiddenAttention = kinds);
+
+    public Task SetLivePricesAsync(bool on) => UpdateSettingsAsync(s => s.LivePrices = on);
 
     public Task SetCheckedPapersAsync(string ids) => UpdateSettingsAsync(s => s.CheckedPapers = ids);
 

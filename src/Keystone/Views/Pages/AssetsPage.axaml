@@ -28,6 +28,27 @@
             </Border>
         </Grid>
 
+        <!-- Live prices for shares and crypto: off until turned on, as Keystone then reaches the internet -->
+        <Border Classes="card">
+            <Grid ColumnDefinitions="*,Auto,Auto" ColumnSpacing="12">
+                <StackPanel Spacing="2" VerticalAlignment="Center">
+                    <TextBlock FontWeight="SemiBold" Text="{l:T 'Live prices'}" />
+                    <TextBlock Classes="muted" FontSize="13" TextWrapping="Wrap" IsVisible="{Binding !Assets.LivePricesOn}"
+                               Text="{l:T 'Shares, funds and crypto can follow their market price. Keystone then asks Yahoo Finance and CoinGecko for prices; only the symbols are sent, never what you hold.'}" />
+                    <TextBlock Classes="muted" FontSize="13" TextWrapping="Wrap" Text="{Binding Assets.PriceStatusText}"
+                               IsVisible="{Binding Assets.LivePricesOn}" Classes.warning="{Binding Assets.HasPriceProblem}" />
+                </StackPanel>
+                <Button Grid.Column="1" Classes="secondary" Command="{Binding Assets.RefreshPricesNowCommand}" VerticalAlignment="Center"
+                        IsVisible="{Binding Assets.LivePricesOn}" IsEnabled="{Binding !Assets.IsFetchingPrices}">
+                    <StackPanel Orientation="Horizontal" Spacing="6">
+                        <PathIcon Data="{StaticResource IconSync}" />
+                        <TextBlock Text="{l:T 'Update now'}" />
+                    </StackPanel>
+                </Button>
+                <ToggleSwitch Grid.Column="2" IsChecked="{Binding Assets.LivePricesOn}" OnContent="" OffContent="" VerticalAlignment="Center" />
+            </Grid>
+        </Border>
+
         <Border Classes="card" Padding="8">
             <StackPanel Spacing="4">
                 <TextBlock Classes="sectionTitle" Text="{l:T 'Your assets'}" Margin="16,12,12,4" />
@@ -48,6 +69,8 @@
                                     <StackPanel VerticalAlignment="Center">
                                         <TextBlock Text="{Binding Name}" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" />
                                         <TextBlock Classes="muted" FontSize="12" Text="{Binding DetailText}" TextTrimming="CharacterEllipsis" />
+                                        <TextBlock Classes="secondary" FontSize="12" Text="{Binding UnitsText}" IsVisible="{Binding HasUnitsText}" TextTrimming="CharacterEllipsis" />
+                                        <TextBlock Foreground="{DynamicResource Brand}" FontSize="12" Text="{Binding VestingText}" IsVisible="{Binding HasVestingText}" TextWrapping="Wrap" />
                                     </StackPanel>
                                     <Border Grid.Column="1" Classes="pill" Classes.brand="{Binding !IsShared}" VerticalAlignment="Center">
                                         <TextBlock Text="{Binding PersonName}" TextTrimming="CharacterEllipsis" />
@@ -79,7 +102,7 @@
             </StackPanel>
         </Border>
         <TextBlock Classes="muted" FontSize="12" TextWrapping="Wrap" Margin="4,0"
-                   Text="{l:T 'Values are what you enter, e.g. from a depot statement. They count in net worth and in the Taxes page’s assets on 31 December. A guide, not advice.'}" />
+                   Text="{l:T 'Values are what you enter, e.g. from a depot statement, or for shares and crypto with a symbol the number held × the live price. They count in net worth and in the Taxes page’s assets on 31 December. RSUs are taxed as income when they vest; your payslip and salary certificate show it. A guide, not advice.'}" />
     </StackPanel>
     </ScrollViewer>
 </UserControl>

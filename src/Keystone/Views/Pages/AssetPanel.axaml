@@ -38,8 +38,57 @@
                     <TextBox Text="{Binding Assets.AssetInstitution}" PlaceholderText="{l:T 'e.g. Swissquote, PostFinance'}" />
                 </StackPanel>
 
+                <!-- Shares and crypto: a symbol for the live price, and the units held (RSUs with their vesting dates) -->
+                <StackPanel Spacing="4" IsVisible="{Binding Assets.AssetIsPriced}">
+                    <TextBlock Classes="fieldLabel" Text="{l:T 'Symbol for the live price (optional)'}" />
+                    <TextBox Text="{Binding Assets.AssetSymbol}" PlaceholderText="{l:T 'e.g. BEKN.SW or BTC'}" />
+                    <TextBlock Classes="muted" FontSize="12" TextWrapping="Wrap" Text="{Binding Assets.AssetSymbolHint}" />
+                </StackPanel>
+                <Border Background="{DynamicResource SurfaceSunken}" CornerRadius="10" Padding="14" IsVisible="{Binding Assets.AssetFollowsPrice}">
+                    <StackPanel Spacing="10">
+                        <Grid ColumnDefinitions="*,Auto">
+                            <TextBlock Classes="fieldLabel" Text="{l:T 'How many'}" />
+                            <TextBlock Grid.Column="1" Classes="muted" FontSize="12" Text="{Binding Assets.AssetUnitsTotalText}" />
+                        </Grid>
+                        <Grid ColumnDefinitions="*,*" ColumnSpacing="12">
+                            <NumericUpDown Value="{Binding Assets.NewUnits}" FormatString="0.########" PlaceholderText="{l:T 'e.g. 40'}" ShowButtonSpinner="False" />
+                            <CalendarDatePicker Grid.Column="1" SelectedDate="{Binding Assets.NewUnitsDate}" HorizontalAlignment="Stretch" />
+                        </Grid>
+                        <Grid ColumnDefinitions="*,Auto" ColumnSpacing="10">
+                            <TextBox Text="{Binding Assets.NewUnitsNote}" PlaceholderText="{l:T 'Note, e.g. Bought, RSU vesting, Sold (optional)'}" />
+                            <Button Grid.Column="1" Classes="secondary" Command="{Binding Assets.AddUnitsCommand}">
+                                <StackPanel Orientation="Horizontal" Spacing="6">
+                                    <PathIcon Data="{StaticResource IconPlus}" />
+                                    <TextBlock Text="{l:T 'Add'}" />
+                                </StackPanel>
+                            </Button>
+                        </Grid>
+                        <TextBlock Classes="muted" FontSize="12" TextWrapping="Wrap"
+                                   Text="{l:T 'One line per purchase, grant or sale (negative). For RSUs add each vesting with its date: later ones count from that day.'}" />
+                        <ItemsControl ItemsSource="{Binding Assets.AssetUnitsRows}" IsVisible="{Binding Assets.HasAssetUnitsRows}">
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate x:DataType="vm:AssetUnitsRow">
+                                    <Grid ColumnDefinitions="*,Auto,34" ColumnSpacing="10" Margin="0,2">
+                                        <StackPanel VerticalAlignment="Center">
+                                            <TextBlock Classes="secondary" FontSize="13" Text="{Binding DateText}" />
+                                            <TextBlock Classes="muted" FontSize="12" Text="{Binding Note}" IsVisible="{Binding HasNote}" TextTrimming="CharacterEllipsis" />
+                                        </StackPanel>
+                                        <TextBlock Grid.Column="1" FontWeight="SemiBold" FontSize="13" Text="{Binding UnitsText}" VerticalAlignment="Center" />
+                                        <Button Grid.Column="2" Classes="icon danger" ToolTip.Tip="{l:T 'Remove'}"
+                                                Command="{Binding $parent[UserControl].((vm:MainViewModel)DataContext).Assets.RemoveUnitsCommand}"
+                                                CommandParameter="{Binding}">
+                                            <PathIcon Data="{StaticResource IconDelete}" />
+                                        </Button>
+                                    </Grid>
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                        <TextBlock Classes="muted" FontSize="12" TextWrapping="Wrap" Text="{Binding Assets.PricedValueHint}" />
+                    </StackPanel>
+                </Border>
+
                 <!-- The value: today's, or from a statement on its date -->
-                <Border Background="{DynamicResource SurfaceSunken}" CornerRadius="10" Padding="14">
+                <Border Background="{DynamicResource SurfaceSunken}" CornerRadius="10" Padding="14" IsVisible="{Binding Assets.ShowsAssetValueBox}">
                     <StackPanel Spacing="10">
                         <TextBlock Classes="fieldLabel" Text="{l:T 'What it is worth'}" />
                         <Grid ColumnDefinitions="*,*" ColumnSpacing="12">

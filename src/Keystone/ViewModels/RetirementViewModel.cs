@@ -190,6 +190,13 @@ public sealed partial class RetirementViewModel(MainViewModel main) : ViewModelB
         main.NewPerson = main.PersonOptions.FirstOrDefault(o => o.Id == row.PersonId) ?? PersonOption.Shared;
     }
 
+    /// <summary>Opens a new 3a payment of <paramref name="amount"/>, e.g. what is left at the end of the month.</summary>
+    internal void StartPillar3aPayment(Pillar3aRow row, decimal amount)
+    {
+        AddPillar3aPayment(row);
+        main.NewAmount = amount;
+    }
+
     // ── Statement panel ─────────────────────────────────────────────────────
 
     [ObservableProperty]

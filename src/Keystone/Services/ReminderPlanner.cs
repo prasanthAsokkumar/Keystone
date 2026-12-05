@@ -38,6 +38,9 @@ public static class ReminderPlanner
     /// <summary>Days in December to remind about pillar 3a room on.</summary>
     public static readonly int[] Pillar3aDecemberDays = [1, 20];
 
+    /// <summary>The month-end 3a reminder comes this many days before the month's last day.</summary>
+    public const int Pillar3aMonthEndDaysBefore = 2;
+
     /// <summary>Days before a medicine runs out to remind, leaving time to fetch a pack or a prescription.</summary>
     public const int MedicineRefillDays = 5;
 
@@ -135,6 +138,20 @@ public static class ReminderPlanner
                 certificate.Employer == ""
                     ? Loc.F("{0}: day {1} off sick.", certificate.Person, certificate.Day)
                     : Loc.F("{0}: day {1} off sick. Send it to {2}.", certificate.Person, certificate.Day, certificate.Employer)));
+
+        // Near each month's end (December has its own reminders): money left over can go into 3a. The member
+        // with the most room is named; months of a later year are left out, as their room isn't known yet.
+        if (pillar3a.Where(r => r.Left > 0).OrderByDescending(r => r.Left).FirstOrDefault() is { } most)
+        {
+            var today = DateOnly.FromDateTime(now);
+            for (var month = new DateOnly(today.Year, today.Month, 1); month.Year == most.Year && month.Month < 12 && month <= new DateOnly(today.Year, today.Month, 1).AddMonths(1); month = month.AddMonths(1))
+            {
+                var day = month.AddMonths(1).AddDays(-1 - Pillar3aMonthEndDaysBefore);
+                reminders.Add(new Reminder($"pillar3a-month-{month:yyyy-MM}", At(day),
+                    Loc.T("Anything left this month?"),
+                    Loc.F("Pay it into pillar 3a: {0} can still pay in {1} this year.", most.PersonName, FormatMoney(most.Left))));
+            }
+        }
 
         foreach (var room in pillar3a.Where(r => r.Left > 0))
         {

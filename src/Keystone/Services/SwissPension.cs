@@ -34,6 +34,13 @@ public static class SwissPension
     /// The most that can be paid into pillar 3a in <paramref name="year"/>. Without a pension fund
     /// (e.g. self-employed) it is 20% of net earned income up to the returned maximum.
     /// </summary>
+    /// <summary>
+    /// What to pay into pillar 3a from money left over at the end of a month: the amount left, in whole 50 francs,
+    /// but no more than the room still open this year; 0 when less than 50 is left.
+    /// </summary>
+    public static decimal MonthEndPillar3a(decimal leftThisMonth, decimal roomLeft) =>
+        leftThisMonth < 50 || roomLeft <= 0 ? 0 : Math.Min(Math.Floor(leftThisMonth / 50) * 50, roomLeft);
+
     public static decimal Pillar3aLimit(int year, bool hasPensionFund)
     {
         var known = Pillar3aLimits.Keys.Where(y => y <= year).DefaultIfEmpty(Pillar3aLimits.Keys.First()).Max();

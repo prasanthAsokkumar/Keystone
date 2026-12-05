@@ -246,6 +246,16 @@ public class KeystoneDbContext(string databasePath) : DbContext
             entity.Ignore(a => a.Latest);
             entity.HasOne<Person>().WithMany().HasForeignKey(a => a.PersonId).OnDelete(DeleteBehavior.SetNull);
             entity.HasMany(a => a.Values).WithOne().HasForeignKey(v => v.AssetId).OnDelete(DeleteBehavior.Cascade);
+            entity.HasMany(a => a.Units).WithOne().HasForeignKey(u => u.AssetId).OnDelete(DeleteBehavior.Cascade);
+            entity.Property(a => a.Symbol).HasMaxLength(40);
+            entity.Property(a => a.PriceCurrency).HasMaxLength(8);
+            entity.Ignore(a => a.HasLivePrice);
+        });
+
+        modelBuilder.Entity<AssetUnits>(entity =>
+        {
+            entity.ToTable("AssetUnits");
+            entity.Property(u => u.Note).HasMaxLength(200);
         });
 
         modelBuilder.Entity<AssetValue>(entity =>

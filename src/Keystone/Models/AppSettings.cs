@@ -22,6 +22,12 @@ public class AppSettings
     /// <summary>Kinds of insurance marked "doesn't apply" in the Insurance page's cover overview, e.g. "Car,Building".</summary>
     public string HiddenCover { get; set; } = "";
 
+    /// <summary>
+    /// Fetch share and crypto prices (Yahoo Finance, CoinGecko). Off until turned on: it is the one thing Keystone
+    /// sends to the internet by itself, and only the symbols go out.
+    /// </summary>
+    public bool LivePrices { get; set; }
+
     /// <summary>Kinds left out of the Overview's "Needs your attention", e.g. "inbox,health".</summary>
     public string HiddenAttention { get; set; } = "";
 

@@ -13,7 +13,8 @@
 Keystone runs on your Mac and keeps everything on your Mac. Your finances are stored in a local database, your
 documents in a folder you choose (put it in OneDrive or iCloud Drive to see your papers on other devices), and the
 optional AI that reads letters runs locally through [Ollama](https://ollama.com). Nothing is sent to a cloud
-service, and there is no account, no tracking and no telemetry.
+service, and there is no account, no tracking and no telemetry. The one exception is optional: live prices for
+shares and crypto, which ask Yahoo Finance and CoinGecko for the symbols you track (never what you hold).
 
 Keystone is free and open source under the [MIT License](LICENSE).
 
@@ -152,12 +153,18 @@ The screenshots show a made-up family with sample data.
 
 **Assets**
 - Securities accounts, crypto, property, vehicles and other things of value, with their value over time
+- Live prices (optional) for shares, funds, ETFs and crypto: the number held × the market price, in CHF, updated
+  every 30 minutes; foreign shares are converted
+- RSUs and other shares that vest over time: each vesting with its date, counted once vested, with what is still
+  to come
 - Counted in your net worth, and listed with the assets for the tax return on 31 December
 
 **Retirement provision (Swiss three pillars)**
 - AHV, pension fund (BVG), vested benefits, pillar 3a and 3b accounts per person
 - A history of the yearly letters: savings, growth, projected capital and pension at 65, possible buy-in
 - Pillar 3a payments this year against the legal maximum, with a short guide to the Swiss rules
+- At the end of each month, what is left over is suggested as a 3a payment (up to what can still be paid in this
+  year), with a reminder two days before the month ends
 
 > The retirement figures and rules are a guide, not tax or financial advice. Your own letters and your canton's
 > rules are what count.

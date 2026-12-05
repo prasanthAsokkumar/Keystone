@@ -114,6 +114,7 @@
                                                 <PathIcon Data="{StaticResource IconInbox}" IsVisible="{Binding IsInbox}" />
                                                 <PathIcon Data="{StaticResource IconPill}" IsVisible="{Binding IsMedicine}" />
                                                 <PathIcon Data="{StaticResource IconBriefcase}" IsVisible="{Binding IsSickLeave}" />
+                                                <PathIcon Data="{StaticResource IconPiggy}" IsVisible="{Binding IsPillar3a}" />
                                             </Panel>
                                         </Border>
                                         <StackPanel Grid.Column="1" VerticalAlignment="Center" Spacing="1">

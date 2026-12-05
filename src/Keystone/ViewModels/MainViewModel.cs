@@ -1128,6 +1128,7 @@ public partial class MainViewModel : ViewModelBase
             _checkedPapers = settings.CheckedPapers.Split(',', StringSplitOptions.RemoveEmptyEntries)
                 .Select(id => int.TryParse(id, out var n) ? n : 0).Where(n => n > 0).ToHashSet();
             Lock.Apply(settings.LockEnabled, settings.LockAfterMinutes);
+            Assets.ApplyLivePrices(settings.LivePrices);
             ApplyReminderSettings(settings.RemindersEnabled, settings.ReminderHour);
             Planning.LoadScenario(settings.ScenarioJson);
             Planning.RetirementNeedPercent = settings.RetirementNeedPercent;
@@ -1187,6 +1188,7 @@ public partial class MainViewModel : ViewModelBase
         Planning.RefreshPlanning();
         ScheduleReminders();
         _ = Appointments.StartCalendarSyncAsync();
+        Assets.StartPriceUpdates();
     }
 
     [RelayCommand]

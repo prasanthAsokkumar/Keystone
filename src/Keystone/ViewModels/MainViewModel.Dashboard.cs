@@ -11,7 +11,7 @@ using Keystone.Services;
 namespace Keystone.ViewModels;
 
 /// <summary>What kind of thing an Overview line is about; decides its icon and where "Open" goes.</summary>
-public enum AttentionKind { Bill, Task, Deadline, Date, Appointment, Inbox, Warranty, Payment, Medicine, SickLeave }
+public enum AttentionKind { Bill, Task, Deadline, Date, Appointment, Inbox, Warranty, Payment, Medicine, SickLeave, Pillar3a }
 
 /// <summary>One line of "Needs your attention": what, how urgent, and where to deal with it.</summary>
 public sealed record AttentionRow(AttentionKind Kind, string Text, string Detail, bool IsUrgent, Action Open)
@@ -25,6 +25,7 @@ public sealed record AttentionRow(AttentionKind Kind, string Text, string Detail
     public bool IsInbox => Kind == AttentionKind.Inbox;
     public bool IsMedicine => Kind == AttentionKind.Medicine;
     public bool IsSickLeave => Kind == AttentionKind.SickLeave;
+    public bool IsPillar3a => Kind == AttentionKind.Pillar3a;
 }
 
 /// <summary>One line of "Coming up": a payment, appointment, bill or deadline on a day in the next weeks.</summary>
@@ -134,6 +135,8 @@ public partial class MainViewModel
         NavigationChanged();
         if (value == AppPage.Overview)
             RefreshDashboard();
+        else if (value == AppPage.Assets)
+            _ = Assets.RefreshPricesAsync(force: false); // fresh prices when looking at them (at most every 10 minutes)
     }
 
     partial void OnInboxFilesChanged(IReadOnlyList<string> value) => RefreshDashboard();
@@ -219,6 +222,13 @@ public partial class MainViewModel
                 todo.Count > 0, () => ShowMember(leave.PersonId))));
         }
 
+        // Pillar 3a: in the month's last week, money left over can go into 3a while this year still has room.
+        if (Pillar3aMonthEnd(today) is { } tip)
+            rows.Add((6, new AttentionRow(AttentionKind.Pillar3a,
+                Loc.F("{0} left this month: pay {1} into pillar 3a?", Format.Money(tip.Left), Format.Money(tip.Amount)),
+                Loc.F("{0} can still pay in {1} this year, which lowers this year’s taxes.", tip.Row.PersonName, Format.Money(tip.Row.Left)),
+                false, () => Retirement.StartPillar3aPayment(tip.Row, tip.Amount))));
+
         // Medicines running out or prescriptions ending.
         foreach (var m in Medicines.All.Where(m => m.PersonId is not null))
             if (Medicines.MedicineAlert(m) is { } alert)
@@ -276,6 +286,34 @@ public partial class MainViewModel
                 list.Add(new ComingUpRow(next, AttentionKind.Date, date.Title, Person(date.PersonId), "", false));
 
         ComingUpRows = list.OrderBy(r => r.Date).ThenBy(r => r.TimeText).ToList();
+    }
+
+    /// <summary>Days before a month's end from which leftover money is suggested for pillar 3a.</summary>
+    internal const int Pillar3aMonthEndDays = 7;
+
+    /// <summary>
+    /// Money left this calendar month (income minus spending, not counting borrowing, transfers and what already went
+    /// into pillar 3a this month) and the 3a it could go to: the member with the most room left this year. Only in
+    /// the month's last week, and only when at least 50 francs are left.
+    /// </summary>
+    internal (decimal Amount, decimal Left, Pillar3aRow Row)? Pillar3aMonthEnd(DateOnly today)
+    {
+        if (DateTime.DaysInMonth(today.Year, today.Month) - today.Day >= Pillar3aMonthEndDays)
+            return null;
+        if (Retirement.Pillar3aRowsFor(PersonOption.Everyone, today.Year).Where(r => r.Left > 0).OrderByDescending(r => r.Left)
+                .FirstOrDefault() is not { } row)
+            return null;
+        var left = MonthLeftOver(today);
+        var amount = SwissPension.MonthEndPillar3a(left, row.Left);
+        return amount > 0 ? (amount, left, row) : null;
+    }
+
+    /// <summary>This month's income minus spending, after what was already paid into pillar 3a this month.</summary>
+    internal decimal MonthLeftOver(DateOnly today)
+    {
+        var start = new DateOnly(today.Year, today.Month, 1);
+        var occurrences = Schedule.Expand(_entries.Where(t => !t.IsTransfer && !t.IsBorrowing), start, start.AddMonths(1).AddDays(-1)).ToList();
+        return occurrences.Where(o => o.Source.IsIncome).Sum(o => o.Amount) - occurrences.Where(o => !o.Source.IsIncome).Sum(o => o.Amount);
     }
 
     /// <summary>This calendar month's money in and out: what has come and gone, plus what is still expected.</summary>

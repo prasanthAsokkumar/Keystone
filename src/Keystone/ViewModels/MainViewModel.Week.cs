@@ -135,6 +135,7 @@ public partial class MainViewModel
         AttentionKind.Appointment => "appointments",
         AttentionKind.Deadline or AttentionKind.Date or AttentionKind.Warranty => "deadlines",
         AttentionKind.Medicine or AttentionKind.SickLeave => "health",
+        AttentionKind.Pillar3a => "pillar3a",
         _ => "inbox",
     };
 
@@ -155,6 +156,7 @@ public partial class MainViewModel
         ("deadlines", Loc.T("Notice deadlines, dates and warranties")),
         ("health", Loc.T("Medicines and sick days")),
         ("inbox", Loc.T("Scans in the inbox")),
+        ("pillar3a", Loc.T("Pillar 3a at the end of the month")),
     }.Select(f => new AttentionFilter(f.Key, f.Title, !_hiddenAttention.Contains(f.Key), AttentionFilterChanged)).ToList();
 
     private async void AttentionFilterChanged(AttentionFilter filter)

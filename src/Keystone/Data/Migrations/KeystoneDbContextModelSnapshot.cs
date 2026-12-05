@@ -76,6 +76,9 @@ namespace Keystone.Data.Migrations
                         .IsRequired()
                         .HasColumnType("TEXT");
 
+                    b.Property<bool>("LivePrices")
+                        .HasColumnType("INTEGER");
+
                     b.Property<int>("LockAfterMinutes")
                         .ValueGeneratedOnAdd()
                         .HasColumnType("INTEGER")
@@ -200,6 +203,12 @@ namespace Keystone.Data.Migrations
                         .HasMaxLength(16)
                         .HasColumnType("TEXT");
 
+                    b.Property<decimal?>("LastPrice")
+                        .HasColumnType("TEXT");
+
+                    b.Property<decimal?>("LastPriceChf")
+                        .HasColumnType("TEXT");
+
                     b.Property<string>("Name")
                         .IsRequired()
                         .HasMaxLength(200)
@@ -213,17 +222,57 @@ namespace Keystone.Data.Migrations
                     b.Property<int?>("PersonId")
                         .HasColumnType("INTEGER");
 
+                    b.Property<string>("PriceCurrency")
+                        .IsRequired()
+                        .HasMaxLength(8)
+                        .HasColumnType("TEXT");
+
+                    b.Property<DateTime?>("PriceUpdatedAt")
+                        .HasColumnType("TEXT");
+
                     b.Property<DateOnly?>("SoldOn")
                         .HasColumnType("TEXT");
 
                     b.Property<int>("SortOrder")
                         .HasColumnType("INTEGER");
 
+                    b.Property<string>("Symbol")
+                        .IsRequired()
+                        .HasMaxLength(40)
+                        .HasColumnType("TEXT");
+
                     b.HasKey("Id");
 
                     b.HasIndex("PersonId");
 
                     b.ToTable("Assets", (string)null);
+                });
+
+            modelBuilder.Entity("Keystone.Models.AssetUnits", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("INTEGER");
+
+                    b.Property<int>("AssetId")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<DateOnly>("Date")
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("Note")
+                        .IsRequired()
+                        .HasMaxLength(200)
+                        .HasColumnType("TEXT");
+
+                    b.Property<decimal>("Units")
+                        .HasColumnType("TEXT");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("AssetId");
+
+                    b.ToTable("AssetUnits", (string)null);
                 });
 
             modelBuilder.Entity("Keystone.Models.AssetValue", b =>
@@ -1296,6 +1345,15 @@ namespace Keystone.Data.Migrations
                         .OnDelete(DeleteBehavior.SetNull);
                 });
 
+            modelBuilder.Entity("Keystone.Models.AssetUnits", b =>
+                {
+                    b.HasOne("Keystone.Models.Asset", null)
+                        .WithMany("Units")
+                        .HasForeignKey("AssetId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+                });
+
             modelBuilder.Entity("Keystone.Models.AssetValue", b =>
                 {
                     b.HasOne("Keystone.Models.Asset", null)
@@ -1493,6 +1551,8 @@ namespace Keystone.Data.Migrations
 
             modelBuilder.Entity("Keystone.Models.Asset", b =>
                 {
+                    b.Navigation("Units");
+
                     b.Navigation("Values");
                 });
 
