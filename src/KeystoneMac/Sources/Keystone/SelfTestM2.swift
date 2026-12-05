@@ -41,6 +41,7 @@ extension SelfTest {
         check("S-011 the file is copied into the documents folder", filed.map { model.filer.exists($0.path) } == true)
         check("S-011 the original file stays where it was", FileManager.default.fileExists(atPath: scan.path))
         model.receive(files: [scan])
+        model.documentForm?.kind = .bill
         model.documentForm?.member = anna.persistentModelID
         model.documentForm?.date = Day(2026, 3, 4).date()
         let again = model.saveDocumentForm()
@@ -125,5 +126,37 @@ extension SelfTest {
             model.save()
             model.notice = nil
         }
+
+        // S-014 Add many documents at once and skip duplicates
+        let folder = FileManager.default.temporaryDirectory.appending(path: "keystone-bulk-\(UUID().uuidString)")
+        try? FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
+        func write(_ name: String, _ text: String) -> URL {
+            let url = folder.appending(path: name)
+            try? Data(text.utf8).write(to: url)
+            return url
+        }
+        let first = write("2026-04-01 Rechnung Garage.pdf", "garage \(UUID())")
+        model.receive(files: [first])
+        let garage = model.saveDocumentForm()
+        check("S-014 one file guesses type, date and title from its name",
+              garage?.kind == .bill && garage?.date == Day(2026, 4, 1) && garage?.title == "Rechnung Garage", garage?.title ?? "nil")
+        let copy = folder.appending(path: "scan copy.pdf")
+        try? FileManager.default.copyItem(at: first, to: copy)
+        let fresh = write("Lohnabrechnung März.pdf", "salary \(UUID())")
+        let freshAgain = folder.appending(path: "Lohnabrechnung März (1).pdf")
+        try? FileManager.default.copyItem(at: fresh, to: freshAgain)
+        model.receive(files: [copy, fresh, freshAgain])
+        let rows = model.bulkImport?.rows ?? []
+        check("S-014 several files open the list", rows.count == 3 && model.isFormOpen == false)
+        check("S-014 a file already filed arrives unticked as the same file",
+              rows.first?.duplicate?.match == .sameFile && rows.first?.include == false)
+        check("S-014 a new file arrives ticked with its guessed type", rows.dropFirst().first?.include == true && rows.dropFirst().first?.draft.kind == .payslip)
+        check("S-014 the same file twice in one drop is ticked once", rows.last?.include == false && rows.last?.repeatOf != nil)
+        let before = model.fetch(Document.self).count
+        let filedCount = model.saveBulkImport()
+        check("S-014 only the ticked files are filed", filedCount == 1 && model.fetch(Document.self).count == before + 1 && model.bulkImport == nil)
+        model.delete(model.fetch(Document.self).filter { $0.title.hasPrefix("Lohnabrechnung") || $0.title == "Rechnung Garage" })
+        model.notice = nil
+        try? FileManager.default.removeItem(at: folder)
     }
 }

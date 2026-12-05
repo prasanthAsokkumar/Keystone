@@ -210,3 +210,99 @@ public enum InstalmentPlan {
                         nextAmount: next.map { ordered[$0].amount } ?? 0, amountLeft: left)
     }
 }
+
+/// What Keystone knows about a paper when comparing it with those already filed.
+public struct PaperFacts: Sendable, Equatable {
+    public var hash: String
+    public var reference: String
+    public var sender: String
+    public var amount: Decimal?
+    public var date: Day?
+
+    public init(hash: String = "", reference: String = "", sender: String = "", amount: Decimal? = nil, date: Day? = nil) {
+        self.hash = hash
+        self.reference = reference
+        self.sender = sender
+        self.amount = amount
+        self.date = date
+    }
+}
+
+/// Notices a document being filed a second time, so bills aren't counted or reminded twice (S-014).
+public enum DuplicateFinder {
+    public enum Match: Sendable, Equatable {
+        /// Byte for byte the same file.
+        case sameFile
+        /// The same QR-bill reference: the same bill, perhaps scanned again.
+        case sameBill
+        /// Same sender, amount and date: very likely the same paper.
+        case similar
+    }
+
+    /// The index of the filed paper this one repeats, the surest match first; nil when it is new.
+    public static func find(_ paper: PaperFacts, in filed: [PaperFacts]) -> (index: Int, match: Match)? {
+        if !paper.hash.isEmpty, let index = filed.firstIndex(where: { $0.hash == paper.hash }) {
+            return (index, .sameFile)
+        }
+        let reference = clean(paper.reference)
+        if reference.count >= 6, let index = filed.firstIndex(where: { clean($0.reference) == reference }) {
+            return (index, .sameBill)
+        }
+        if let amount = paper.amount, amount > 0, let date = paper.date,
+           let index = filed.firstIndex(where: { $0.amount == amount && $0.date == date && sameSender($0.sender, paper.sender) }) {
+            return (index, .similar)
+        }
+        return nil
+    }
+
+    /// "Helsana" and "Helsana Versicherungen AG" are the same sender.
+    public static func sameSender(_ a: String, _ b: String) -> Bool {
+        let a = a.trimmingCharacters(in: .whitespaces), b = b.trimmingCharacters(in: .whitespaces)
+        guard !a.isEmpty, !b.isEmpty else { return false }
+        return a.localizedCaseInsensitiveContains(b) || b.localizedCaseInsensitiveContains(a)
+    }
+
+    static func clean(_ reference: String) -> String { String(reference.filter { $0.isLetter || $0.isNumber }) }
+}
+
+/// First guesses for a file added without the AI: its type from words in the name, its date from a date in the name.
+public enum PaperGuess {
+    public static func kind(fromName name: String) -> DocumentKind {
+        let words = name.lowercased()
+        let rules: [(DocumentKind, [String])] = [
+            (.payslip, ["lohn", "payslip", "salär", "salaire", "gehalt"]),
+            (.policy, ["police", "policy", "versicherungsausweis"]),
+            (.invoice, ["invoice", "faktura"]),
+            (.bill, ["rechnung", "bill", "facture", "qr"]),
+            (.statement, ["auszug", "statement", "kontoauszug", "relevé"]),
+            (.contract, ["vertrag", "contract", "contrat"]),
+            (.notice, ["verfügung", "veranlagung", "notice", "mahnung", "bescheid"]),
+            (.letter, ["brief", "letter", "schreiben"]),
+        ]
+        return rules.first { _, keys in keys.contains { words.contains($0) } }?.0 ?? .other
+    }
+
+    /// "2026-03-04 Dentist.pdf", "20260304_scan.pdf" or "04.03.2026 Rechnung.pdf" give 4 March 2026.
+    public static func date(fromName name: String) -> Day? {
+        let patterns = [#"(20\d\d)-(\d\d)-(\d\d)"#, #"(20\d\d)(\d\d)(\d\d)"#, #"(\d\d)\.(\d\d)\.(20\d\d)"#]
+        for (index, pattern) in patterns.enumerated() {
+            guard let match = name.range(of: pattern, options: .regularExpression) else { continue }
+            let digits = name[match].split { !$0.isNumber }.map(String.init)
+            let parts = digits.count == 3 ? digits : [String(digits[0].prefix(4)), String(digits[0].dropFirst(4).prefix(2)), String(digits[0].suffix(2))]
+            let (y, m, d) = index == 2 ? (Int(parts[2]), Int(parts[1]), Int(parts[0])) : (Int(parts[0]), Int(parts[1]), Int(parts[2]))
+            if let y, let m, let d, (1...12).contains(m), (1...31).contains(d) { return Day(y, m, d) }
+        }
+        return nil
+    }
+
+    /// The name without its date and without filler words like "scan".
+    public static func title(fromName name: String) -> String {
+        var title = name
+        for pattern in [#"20\d\d-\d\d-\d\d"#, #"20\d\d\d\d\d\d"#, #"\d\d\.\d\d\.20\d\d"#] {
+            title = title.replacingOccurrences(of: pattern, with: " ", options: .regularExpression)
+        }
+        title = title.replacingOccurrences(of: "_", with: " ")
+        title = title.split(separator: " ").filter { !["scan", "img", "image"].contains($0.lowercased()) }.joined(separator: " ")
+        return title.trimmingCharacters(in: CharacterSet(charactersIn: " -.")).isEmpty ? "" : title.trimmingCharacters(in: CharacterSet(charactersIn: " -."))
+    }
+}

@@ -219,7 +219,7 @@ Depends: S-011
 Acceptance:
 - [unit] Duplicates: same SHA-256, same QR reference, or same sender + amount + date; they arrive unticked.
 - [snap] `form-bulk-import` matches 37 empty and shows a filled list with "Show it / Skip / File anyway".
-Status: todo
+Status: done (same QR reference matching needs S-015 to read references; type, date and title are guessed from the file name until the AI story)
 
 ### S-015 Read a Swiss QR-bill
 As the user, I add a QR-bill PDF or photo and amount, payee, IBAN, reference and due date fill in.

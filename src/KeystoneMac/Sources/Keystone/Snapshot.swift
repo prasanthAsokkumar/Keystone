@@ -106,6 +106,23 @@ enum Snapshot {
             try await Task.sleep(for: .seconds(0.8))
             capture(to: "\(dir)/form-document-instalments-\(mode).png")
         }
+        model.closeForms()
+        // Add Documents with three files, one of them filed already.
+        let folder = FileManager.default.temporaryDirectory.appending(path: "keystone-snap-bulk")
+        try? FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
+        var files = [("2026-11-02 Rechnung Velo.pdf", "bike"), ("Lohnabrechnung November.pdf", "salary")].map { name, text in
+            let url = folder.appending(path: name)
+            try? Data("snapshot \(text)".utf8).write(to: url)
+            return url
+        }
+        if let filed = model.fetch(Document.self).first(where: { $0.title == "Dentist check-up" }) {
+            files.append(model.filer.url(filed.path))
+        }
+        model.receive(files: files)
+        try await Task.sleep(for: .seconds(1))
+        capture(to: "\(dir)/form-bulk-import-\(mode).png", window: NSApp.windows.first { $0.isSheet && $0.isVisible })
+        model.bulkImport = nil
+        try await Task.sleep(for: .seconds(0.5))
     }
 
     /// Captures the real window with screencapture, so glass, sidebars, and

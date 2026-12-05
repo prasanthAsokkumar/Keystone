@@ -31,6 +31,7 @@ struct ContentView: View {
         }
         .sheet(item: model.accountSheet(inSettings: false)) { _ in AccountSheet() }
         .sheet(isPresented: $model.showImport) { ImportSheet() }
+        .sheet(item: $model.bulkImport) { _ in BulkImportSheet() }
         .onAppear { model.undoManager = undoManager }
         .onChange(of: undoManager) { model.undoManager = undoManager }
         .noInitialFocus()

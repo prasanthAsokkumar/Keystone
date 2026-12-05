@@ -103,3 +103,43 @@ struct InstalmentTests {
         #expect(allPaid.isPaid && allPaid.amountLeft == 0 && allPaid.nextDueDate == nil)
     }
 }
+
+@Suite("Duplicates and guesses")
+struct DuplicateTests {
+    let filed = [
+        PaperFacts(hash: "aaa", reference: "21 00000 00003 13947 14300 09017", sender: "Helsana Versicherungen AG", amount: 412.30, date: Day(2026, 3, 1)),
+        PaperFacts(hash: "bbb", sender: "IWB Basel", amount: 286.40, date: Day(2026, 11, 15)),
+    ]
+
+    @Test func sameFileWinsFirst() {
+        #expect(DuplicateFinder.find(PaperFacts(hash: "bbb"), in: filed)?.match == .sameFile)
+        #expect(DuplicateFinder.find(PaperFacts(hash: "bbb"), in: filed)?.index == 1)
+    }
+
+    @Test func sameQrReferenceIgnoringSpaces() {
+        let paper = PaperFacts(hash: "new", reference: "210000000003139471430009017")
+        #expect(DuplicateFinder.find(paper, in: filed)?.match == .sameBill)
+        #expect(DuplicateFinder.find(PaperFacts(hash: "new", reference: "123"), in: filed) == nil)
+    }
+
+    @Test func sameSenderAmountAndDate() {
+        let paper = PaperFacts(hash: "new", sender: "Helsana", amount: 412.30, date: Day(2026, 3, 1))
+        #expect(DuplicateFinder.find(paper, in: filed)?.match == .similar)
+        var otherDay = paper
+        otherDay.date = Day(2026, 3, 2)
+        #expect(DuplicateFinder.find(otherDay, in: filed) == nil)
+        #expect(DuplicateFinder.find(PaperFacts(hash: "new", sender: "", amount: 412.30, date: Day(2026, 3, 1)), in: filed) == nil)
+    }
+
+    @Test func guessesFromTheFileName() {
+        #expect(PaperGuess.kind(fromName: "Rechnung Zahnarzt") == .bill)
+        #expect(PaperGuess.kind(fromName: "Lohnabrechnung November") == .payslip)
+        #expect(PaperGuess.kind(fromName: "holiday photo") == .other)
+        #expect(PaperGuess.date(fromName: "2026-03-04 Dentist") == Day(2026, 3, 4))
+        #expect(PaperGuess.date(fromName: "scan_20260304") == Day(2026, 3, 4))
+        #expect(PaperGuess.date(fromName: "04.03.2026 Rechnung") == Day(2026, 3, 4))
+        #expect(PaperGuess.date(fromName: "Rechnung") == nil)
+        #expect(PaperGuess.title(fromName: "2026-03-04 Rechnung_Zahnarzt") == "Rechnung Zahnarzt")
+        #expect(PaperGuess.title(fromName: "scan_20260304") == "")
+    }
+}

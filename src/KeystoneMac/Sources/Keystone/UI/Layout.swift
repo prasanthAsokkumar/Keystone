@@ -27,4 +27,7 @@ enum Layout {
     /// Sheets: one short task (Add Account) and a review list (Import Bank Statement).
     static let sheetWidth: CGFloat = 440
     static let wideSheetWidth: CGFloat = 640
+    /// A review list in a sheet scrolls inside this height (Add Documents with many files).
+    static let reviewSheetHeight: CGFloat = 520
+    static let reviewSheetWidth: CGFloat = 880
 }

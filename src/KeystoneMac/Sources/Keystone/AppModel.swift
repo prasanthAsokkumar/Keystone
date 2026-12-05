@@ -16,6 +16,8 @@ final class AppModel {
     /// The document form in the inspector (S-011).
     var documentForm: DocumentDraft?
     var documentSelection: Set<PersistentIdentifier> = []
+    /// The list of many files to file at once (S-014).
+    var bulkImport: BulkImport?
     var accountSheet: AccountDraft?
     var showImport = false
     /// The open panel of Add Documents… (⌘O).

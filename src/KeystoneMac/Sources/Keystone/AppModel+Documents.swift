@@ -70,7 +70,11 @@ struct DocumentDraft: Equatable {
     init(file: URL? = nil) {
         self.file = file
         if let file {
-            title = file.deletingPathExtension().lastPathComponent
+            let name = file.deletingPathExtension().lastPathComponent
+            let guessed = PaperGuess.title(fromName: name)
+            title = guessed.isEmpty ? name : guessed
+            kind = PaperGuess.kind(fromName: name)
+            if let day = PaperGuess.date(fromName: name) { date = day.date() }
         }
     }
 
@@ -112,7 +116,7 @@ extension AppModel {
     func newDocument(file: URL? = nil) {
         closeForms()
         var draft = DocumentDraft(file: file)
-        draft.kind = .bill
+        if file == nil { draft.kind = .bill }
         documentForm = draft
         sidebar = .documents
     }
@@ -307,11 +311,44 @@ extension AppModel {
         NSWorkspace.shared.open(documentsRoot)
     }
 
-    /// Files dropped on the window or picked with Add Documents… One opens the form; several come with S-014.
+    /// Files dropped on the window or picked with Add Documents… One opens the form; several open the list (S-014).
     func receive(files: [URL]) {
         let files = files.filter { !$0.hasDirectoryPath }
         guard let first = files.first else { return }
-        newDocument(file: first)
+        if files.count == 1 {
+            newDocument(file: first)
+        } else {
+            closeForms()
+            sidebar = .documents
+            bulkImport = BulkImport(files: files, filed: fetch(Document.self))
+        }
+    }
+
+    /// Files every ticked row of the list. Returns how many were filed.
+    @discardableResult
+    func saveBulkImport() -> Int {
+        guard let bulk = bulkImport else { return 0 }
+        var filed: [PersistentIdentifier] = []
+        var failed: [String] = []
+        for row in bulk.rows where row.include {
+            documentForm = row.draft
+            if let document = saveDocumentForm() { filed.append(document.persistentModelID) } else { failed.append(row.file.lastPathComponent) }
+        }
+        documentForm = nil
+        bulkImport = nil
+        documentSelection = Set(filed)
+        notice = Notice(text: failed.isEmpty
+            ? String(localized: "Filed \(filed.count) documents")
+            : String(localized: "Filed \(filed.count) documents. Keystone could not file \(failed.joined(separator: ", ")).")
+        )
+        return filed.count
+    }
+
+    /// "Show It": leaves the list and selects the paper already filed.
+    func showFiled(_ id: PersistentIdentifier) {
+        bulkImport = nil
+        sidebar = .documents
+        documentSelection = [id]
     }
 }
 
@@ -415,4 +452,48 @@ extension AppModel {
         settings.documentsFolder = url?.path(percentEncoded: false) ?? ""
         save()
     }
+}
+
+/// The list of many files dropped at once, each with guessed details, before anything is filed (S-014).
+struct BulkImport: Identifiable, Equatable {
+    let id = UUID()
+    var rows: [Row]
+
+    struct Row: Identifiable, Equatable {
+        let id = UUID()
+        let file: URL
+        var draft: DocumentDraft
+        var include: Bool
+        /// The paper already filed that this repeats, and how sure Keystone is.
+        var duplicate: (id: PersistentIdentifier, title: String, match: DuplicateFinder.Match)?
+        /// The same file came earlier in this list.
+        var repeatOf: String?
+
+        static func == (a: Row, b: Row) -> Bool {
+            a.id == b.id && a.draft == b.draft && a.include == b.include && a.duplicate?.id == b.duplicate?.id && a.repeatOf == b.repeatOf
+        }
+    }
+
+    /// Duplicates of filed papers, and repeats within the same drop, arrive unticked.
+    init(files: [URL], filed: [Document]) {
+        let facts = filed.map { PaperFacts(hash: $0.fileHash, reference: $0.paymentReference, sender: $0.sender, amount: $0.amount, date: $0.date) }
+        var seen: [String: String] = [:]
+        rows = files.map { file in
+            let draft = DocumentDraft(file: file)
+            let hash = DocumentFiler.hash(of: file) ?? ""
+            var row = Row(file: file, draft: draft, include: true, duplicate: nil, repeatOf: nil)
+            if let found = DuplicateFinder.find(PaperFacts(hash: hash, date: Day(draft.date)), in: facts) {
+                let document = filed[found.index]
+                row.duplicate = (document.persistentModelID, document.title, found.match)
+                row.include = false
+            } else if !hash.isEmpty, let earlier = seen[hash] {
+                row.include = false
+                row.repeatOf = earlier
+            }
+            if !hash.isEmpty, seen[hash] == nil { seen[hash] = file.lastPathComponent }
+            return row
+        }
+    }
+
+    var count: Int { rows.filter(\.include).count }
 }
