@@ -13,32 +13,17 @@ struct KeystoneCommands: Commands {
         CommandGroup(replacing: .newItem) {
             Button("New Entry") { model.newEntry() }
                 .keyboardShortcut("n")
+            Button(model.mainNewThing.newTitle) { model.create(model.mainNewThing) }
+                .keyboardShortcut("n", modifiers: [.command, .shift])
+                .disabled(!model.canCreate(model.mainNewThing))
             Menu("New") {
-                Button("Expense") { model.newEntry(kind: .expense) }
-                Button("Income") { model.newEntry(kind: .income) }
-                Button("Transfer") { model.newEntry(kind: .transfer) }
-                    .disabled(model.accounts.count < 2)
-                Divider()
-                Button("Account…") { model.newAccount() }
-                Button("Debt…") { model.newDebt() }
-                Button("Asset…") { model.newAsset() }
-                Button("Pension Account…") { model.newPensionAccount() }
-                Button("Savings Goal…") { model.newGoal() }
-                Button("Household Member…") { model.newMember() }
-                Group {
-                    Button("Medicine…") { model.newMedicine() }
-                    Button("Job…") { model.newJob() }
-                    Button("Sick Days…") { model.newSickLeave() }
+                ForEach(Array(NewThing.menuGroups.enumerated()), id: \.offset) { index, group in
+                    if index > 0 { Divider() }
+                    ForEach(group, id: \.self) { thing in
+                        Button(thing.menuTitle) { model.create(thing) }
+                            .disabled(!model.canCreate(thing))
+                    }
                 }
-                .disabled(model.members.isEmpty)
-                Button("Task") { model.newTask() }
-                Button("Appointment") { model.newAppointment() }
-                Button("Note") { model.newNote() }
-                Button("Document…") { model.newDocument() }
-                Button("Insurance…") { model.newPolicy() }
-                Button("Contract…") { model.newContract() }
-                Button("Important Date…") { model.newDate() }
-                Button("Warranty…") { model.newWarranty() }
             }
             Button("Add Documents…") { model.pickingDocuments = true }
                 .keyboardShortcut("o")

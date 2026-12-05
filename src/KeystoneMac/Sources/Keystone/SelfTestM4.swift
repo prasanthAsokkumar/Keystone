@@ -45,6 +45,45 @@ extension SelfTest {
         model.noteSelection = nil
         model.notice = nil
         await runSearch(model)
+        runNew(model)
+    }
+
+    /// S-047 File ▸ New: every item opens its form; ⇧⌘N follows the place.
+    static func runNew(_ model: AppModel) {
+        let member = Member(name: "Selftest New")
+        let account = PensionAccount(name: "Selftest 3a", pillar: .pillar3a)
+        account.member = member
+        model.context.insert(member)
+        model.context.insert(account)
+        model.save()
+        var missing: [String] = []
+        for thing in NewThing.allCases where thing != .transfer || model.canCreate(.transfer) {
+            model.closeForms()
+            model.accountSheet = nil
+            let focus = model.quickTaskFocus
+            let notes = model.fetch(Note.self).count
+            model.create(thing)
+            let opened = switch thing {
+            case .account: model.accountSheet != nil
+            case .task: model.quickTaskFocus == focus + 1 && model.sidebar == .agenda
+            case .note: model.fetch(Note.self).count == notes + 1 && model.sidebar == .notes
+            default: model.isFormOpen
+            }
+            if !opened { missing.append(thing.rawValue) }
+        }
+        check("S-047 every item of File ▸ New opens its form (\(missing.isEmpty ? "all" : "not: " + missing.joined(separator: ", ")))",
+              missing.isEmpty)
+        model.closeForms()
+        model.accountSheet = nil
+        for note in model.fetch(Note.self) where note.title.isEmpty && note.body.isEmpty { model.context.delete(note) }
+        model.sidebar = .documents
+        check("S-047 ⇧⌘N on Documents is New Document…", model.mainNewThing == .document)
+        model.show(.appointments)
+        check("S-047 ⇧⌘N on Agenda ▸ Appointments is New Appointment", model.mainNewThing == .appointment)
+        model.context.delete(account)
+        model.context.delete(member)
+        model.save()
+        model.sidebar = .overview
     }
 
     /// S-046 Search everything: one made-up word in every area, found from one field.

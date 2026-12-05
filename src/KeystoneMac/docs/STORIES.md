@@ -528,7 +528,7 @@ Depends: S-010
 Acceptance:
 - [self] Every form in 28–47 can be reached from File > New ▸.
 - [unit] ⇧⌘N maps each place to its main thing (Documents → Document…, Agenda → Task, Household → Member…).
-Status: todo
+Status: done — File ▸ New ▸ lists every form in six groups (money; accounts, debts, assets, goals; pension account and statement; the household; agenda and notes; paperwork), each disabled when it can't apply (Transfer with one account, Medicine/Job/Sick Days without members, Pension Statement without an account). Above it, ⇧⌘N names the place's main thing (New Document… on Documents, New Appointment on Agenda ▸ Appointments). Bank statements join with S-048; New ▸ Task puts the cursor in the quick-add row (S-042).
 
 ### S-048 Import a bank statement
 As the user, I import a camt.053/054/052 file, a CSV or a Revolut PDF and tick the entries to add.

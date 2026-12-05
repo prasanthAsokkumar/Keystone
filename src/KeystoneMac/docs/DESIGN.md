@@ -61,7 +61,7 @@ reverse. Labels follow GLOSSARY.md (Title Case in English).
 | --- | --- | --- | --- |
 | Keystone | About Keystone, Settings… | ⌘, | |
 | File | New Entry | ⌘N | Type preset from the current tab (Expense on Expenses…) |
-| | New ▸ Account, Debt, Asset, Pension Account, Pension Statement, Savings Goal, Document…, Insurance, Contract, Important Date, Warranty, Member, Medicine, Job, Sick Days, Task, Appointment, Note | ⇧⌘N = the current place's main thing (Document… on Documents, Task on Agenda…) | Replaces the earlier app's "+ New" menu (S-047) |
+| | New ▸ Account, Debt, Asset, Pension Account, Pension Statement, Savings Goal, Document…, Insurance, Contract, Important Date, Warranty, Member, Medicine, Job, Sick Days, Task, Appointment, Note | ⇧⌘N = the current place's main thing, shown by name above New ▸ (New Document… on Documents, New Task on Agenda…) | Replaces the earlier app's "+ New" menu (S-047) |
 | | Add Documents… | ⌘O | Takes over ⌘O: Keystone has no documents of its own (rule 46) |
 | | Import Bank Statement… | ⇧⌘I | |
 | | Import from Earlier Keystone… | | S-008 |
@@ -69,7 +69,7 @@ reverse. Labels follow GLOSSARY.md (Title Case in English).
 | | Close | ⌘W | |
 | Edit | Undo <action> / Redo <action> | ⌘Z / ⇧⌘Z | "Undo Delete Entry" |
 | | Cut, Copy, Paste, Delete, Select All | standard | Delete removes the selected rows |
-| | Find | ⌘F | Focuses search |
+| | Search Everything | ⌘F | Focuses the toolbar's search field (S-046) |
 | | Copy Summary | ⇧⌘C | Taxes summary, health summary of a member |
 | View | Show/Hide Sidebar | ⌃⌘S | `SidebarCommands()` |
 | | Show/Hide Inspector | ⌃⌘I | `InspectorCommands()` |
