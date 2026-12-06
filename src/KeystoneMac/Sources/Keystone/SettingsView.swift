@@ -1,4 +1,5 @@
 import AppKit
+import KeystoneKit
 import SwiftData
 import SwiftUI
 
@@ -119,6 +120,13 @@ struct GeneralSettings: View {
 struct DocumentsSettings: View {
     @Environment(AppModel.self) private var model
     @Query private var settings: [HouseholdSettings]
+    /// A switch that would leave filed papers behind waits here for a yes (S-057).
+    @State private var pending: PendingFolder?
+
+    private struct PendingFolder {
+        let url: URL?
+        let change: DocumentsFolderChange
+    }
 
     var body: some View {
         let folder = model.documentsRoot.path(percentEncoded: false).replacingOccurrences(of: NSHomeDirectory(), with: "~")
@@ -135,7 +143,7 @@ struct DocumentsSettings: View {
                     .help("The folder to save phone scans into. Keystone offers each new file for filing.")
                 Spacer()
                 if !(settings.first?.documentsFolder.isEmpty ?? true) {
-                    Button("Use Default") { model.setDocumentsFolder(nil) }
+                    Button("Use Default") { use(nil) }
                 }
                 Button("Choose…") { choose() }
             }
@@ -143,6 +151,24 @@ struct DocumentsSettings: View {
             Text("Files are filed as Member/Year/Type/Date Title. Changing the folder doesn’t move files already filed. Scans your phone saves into its Inbox folder are offered for filing.")
                 .font(.footnote).foregroundStyle(.secondary)
         }
+        .alert("Use This Folder?", isPresented: Binding { pending != nil } set: { if !$0 { pending = nil } }, presenting: pending) { folder in
+            Button("Use Folder") { model.setDocumentsFolder(folder.url) }
+            Button("Cancel", role: .cancel) {}
+        } message: { folder in
+            Text(missingMessage(folder.change))
+        }
+    }
+
+    /// Switches at once when every filed paper is in the new folder; otherwise asks, because those papers won't open.
+    private func use(_ url: URL?) {
+        let change = model.documentsFolderChange(to: url)
+        if change.losesFiles { pending = PendingFolder(url: url, change: change) } else { model.setDocumentsFolder(url) }
+    }
+
+    private func missingMessage(_ change: DocumentsFolderChange) -> String {
+        change.missing == change.filed
+            ? String(localized: "None of the \(change.filed) filed papers are in this folder, so they won’t open from Keystone. Nothing is moved: to keep them, move the documents folder there in Finder first.")
+            : String(localized: "\(change.missing) of \(change.filed) filed papers aren’t in this folder, so they won’t open from Keystone. Nothing is moved: to keep them, move them there in Finder first.")
     }
 
     private func choose() {
@@ -152,6 +178,6 @@ struct DocumentsSettings: View {
         panel.canCreateDirectories = true
         panel.prompt = String(localized: "Use Folder")
         panel.directoryURL = model.documentsRoot
-        if panel.runModal() == .OK, let url = panel.url { model.setDocumentsFolder(url) }
+        if panel.runModal() == .OK, let url = panel.url { use(url) }
     }
 }

@@ -615,7 +615,7 @@ Screens: 22-settings-general.png, 26-settings-documents-ai.png
 Acceptance:
 - [snap] `settings-general` (22) and `settings-documents-ai` (26) match; each tab's cards are its own (no swap).
 - [unit] Changing the documents folder moves nothing silently and keeps working paths.
-Status: todo
+Status: done (DocumentsFolderChange counts filed papers the new folder lacks; Settings asks before such a switch; nothing is moved)
 
 ### S-058 Drag things where they belong
 As the user, I drag an entry onto Insurance/Taxes/Income/Expenses, a document onto a section or a person, and reorder policies, contracts, tasks, goals and debts.

@@ -306,3 +306,22 @@ public enum PaperGuess {
         return title.trimmingCharacters(in: CharacterSet(charactersIn: " -.")).isEmpty ? "" : title.trimmingCharacters(in: CharacterSet(charactersIn: " -."))
     }
 }
+
+/// What switching the documents folder means for papers already filed (S-057). Keystone never moves files when the
+/// folder changes: paths are kept relative, so a folder the user moved themselves (into OneDrive, say) keeps working,
+/// and papers whose files aren't in the new folder are counted, so the switch can be confirmed instead of silent.
+public struct DocumentsFolderChange: Equatable, Sendable {
+    /// Filed papers with a file.
+    public let filed: Int
+    /// Of those, the ones the new folder doesn't have.
+    public let missing: Int
+
+    public var losesFiles: Bool { missing > 0 }
+
+    /// Compares the filed papers' relative paths against the new folder. Papers filed without a file don't count.
+    public static func check(paths: [String], newRoot: URL) -> DocumentsFolderChange {
+        let filer = DocumentFiler(root: newRoot)
+        let withFile = paths.filter { !$0.isEmpty }
+        return DocumentsFolderChange(filed: withFile.count, missing: withFile.filter { !filer.exists($0) }.count)
+    }
+}

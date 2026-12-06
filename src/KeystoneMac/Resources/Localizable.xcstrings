@@ -902,6 +902,22 @@
         }
       }
     },
+    "%lld of %lld filed papers aren’t in this folder, so they won’t open from Keystone. Nothing is moved: to keep them, move them there in Finder first.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$lld von %2$lld abgelegten Papieren sind nicht in diesem Ordner und lassen sich in Keystone nicht öffnen. Es wird nichts verschoben: Damit sie bleiben, verschiebe sie zuerst im Finder dorthin."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "new",
+            "value": "%1$lld of %2$lld filed papers aren’t in this folder, so they won’t open from Keystone. Nothing is moved: to keep them, move them there in Finder first."
+          }
+        }
+      }
+    },
     "%lld of %lld in Documents": {
       "localizations": {
         "de": {
@@ -8945,6 +8961,16 @@
         }
       }
     },
+    "None of the %lld filed papers are in this folder, so they won’t open from Keystone. Nothing is moved: to keep them, move the documents folder there in Finder first.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Keines der %lld abgelegten Papiere ist in diesem Ordner, sie lassen sich in Keystone nicht öffnen. Es wird nichts verschoben: Damit sie bleiben, verschiebe den Dokumentordner zuerst im Finder dorthin."
+          }
+        }
+      }
+    },
     "None yet": {
       "localizations": {
         "de": {
@@ -12991,6 +13017,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Ordner verwenden"
+          }
+        }
+      }
+    },
+    "Use This Folder?": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Diesen Ordner verwenden?"
           }
         }
       }
