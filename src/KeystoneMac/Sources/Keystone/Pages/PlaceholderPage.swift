@@ -28,6 +28,8 @@ struct PlaceholderPage: View {
         case .warranties: return ("No Warranties", "What you bought, where, and until when it is covered.")
         case .tasks: return ("No Tasks", "Things to do, with a due date if they have one.")
         case .appointments: return ("No Upcoming Appointments", "Doctor, school or other appointments.")
+        case .goals: return ("No Savings Goals", "Save towards something, or keep an emergency fund.")
+        case .whatIf: return ("No Changes Yet", "Try a change and compare it with today.")
         case nil: break
         }
         switch place {

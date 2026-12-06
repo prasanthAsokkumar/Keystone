@@ -1,5 +1,6 @@
 import AppKit
 import IOKit.pwr_mgt
+import KeystoneKit
 import SwiftUI
 
 /// Screenshot mode for agents.
@@ -210,6 +211,22 @@ enum Snapshot {
             try await Task.sleep(for: .seconds(0.8))
             capture(to: "\(dir)/retirement-\(tab.rawValue)-\(mode).png")
         }
+        // What if (S-059): Anna at 80% from next January and daycare from August, then the real entries again.
+        let realScenario = model.scenarioChanges
+        if let anna = model.scenarioEntries.first(where: { $0.summary == "Salary Anna" }) {
+            let january = Day(Day.today.year + 1, 1, 1)
+            model.scenarioChanges = [
+                ScenarioChange(kind: .share, from: january, entryKey: anna.uuid.uuidString, percent: 80),
+                ScenarioChange(kind: .addMonthly, from: Day(Day.today.year + 1, 8, 1), amount: 1800, description: "Daycare"),
+            ]
+        }
+        for tab in SidebarItem.planning.tabs {
+            model.show(tab)
+            try await Task.sleep(for: .seconds(0.8))
+            capture(to: "\(dir)/planning-\(tab.rawValue)-\(mode).png")
+        }
+        model.scenarioChanges = realScenario
+        model.show(.goals)
         model.newMember()
         model.memberForm?.healthOpen = true
         try await Task.sleep(for: .seconds(0.8))

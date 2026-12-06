@@ -2,6 +2,7 @@
   "sourceLanguage": "en",
   "strings": {
     "": {},
+    "%": {},
     "%@  %@": {
       "localizations": {
         "en": {
@@ -194,6 +195,22 @@
           "stringUnit": {
             "state": "new",
             "value": "%1$@ at %2$@"
+          }
+        }
+      }
+    },
+    "%@ at %@%% from %@": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ zu %2$@%% ab %3$@"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "new",
+            "value": "%1$@ at %2$@%% from %3$@"
           }
         }
       }
@@ -464,6 +481,22 @@
         }
       }
     },
+    "%@ stops from %@": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ endet ab %2$@"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "new",
+            "value": "%1$@ stops from %2$@"
+          }
+        }
+      }
+    },
     "%@ to %@": {
       "localizations": {
         "de": {
@@ -620,6 +653,38 @@
           "stringUnit": {
             "state": "new",
             "value": "%1$@, %2$@"
+          }
+        }
+      }
+    },
+    "%@: %@ a month from %@": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@: %2$@ im Monat ab %3$@"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "new",
+            "value": "%1$@: %2$@ a month from %3$@"
+          }
+        }
+      }
+    },
+    "%@: %@ once on %@": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@: %2$@ einmalig am %3$@"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "new",
+            "value": "%1$@: %2$@ once on %3$@"
           }
         }
       }
@@ -1435,6 +1500,36 @@
       }
     },
     "756.1234.5678.97": {},
+    "A Month": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Im Monat"
+          }
+        }
+      }
+    },
+    "A New Monthly Amount": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ein neuer Monatsbetrag"
+          }
+        }
+      }
+    },
+    "A One-Time Amount": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ein einmaliger Betrag"
+          }
+        }
+      }
+    },
     "A changed or skipped time counts in every total. Changes are kept when you save the entry.": {
       "localizations": {
         "de": {
@@ -1455,12 +1550,32 @@
         }
       }
     },
+    "A deleted entry": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ein gelöschter Eintrag"
+          }
+        }
+      }
+    },
     "A guide, not advice.": {
       "localizations": {
         "de": {
           "stringUnit": {
             "state": "translated",
             "value": "Eine Orientierung, keine Beratung."
+          }
+        }
+      }
+    },
+    "A guide, not advice. The lines place repeating entries on their dates and spread the usual one-time spending over the days.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Eine Orientierung, keine Beratung. Die Linien setzen wiederkehrende Einträge auf ihre Daten und verteilen die üblichen einmaligen Ausgaben über die Tage."
           }
         }
       }
@@ -1691,6 +1806,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Aufnahme hinzufügen"
+          }
+        }
+      }
+    },
+    "Add Change": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Änderung hinzufügen"
           }
         }
       }
@@ -1997,6 +2122,16 @@
         }
       }
     },
+    "Add a change to see how it would move these.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Füge eine Änderung hinzu, um zu sehen, wie sie diese Zahlen verschiebt."
+          }
+        }
+      }
+    },
     "Add a contract": {
       "localizations": {
         "de": {
@@ -2273,6 +2408,16 @@
         }
       }
     },
+    "Add this change to the comparison": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Diese Änderung zum Vergleich hinzufügen"
+          }
+        }
+      }
+    },
     "Add this insurance": {
       "localizations": {
         "de": {
@@ -2387,6 +2532,26 @@
           "stringUnit": {
             "state": "translated",
             "value": "Agenda"
+          }
+        }
+      }
+    },
+    "Ahead, Now": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Voraus, heute"
+          }
+        }
+      }
+    },
+    "Ahead, With the Changes": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Voraus, mit den Änderungen"
           }
         }
       }
@@ -2553,6 +2718,26 @@
           "stringUnit": {
             "state": "translated",
             "value": "Die Mengen sind deine Eingaben. Halte dich an deine Ärztin oder deinen Arzt und an die Packungsbeilage."
+          }
+        }
+      }
+    },
+    "An Entry Runs at a Share": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ein Eintrag läuft zu einem Anteil"
+          }
+        }
+      }
+    },
+    "An Entry Stops": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ein Eintrag endet"
           }
         }
       }
@@ -3433,6 +3618,16 @@
         }
       }
     },
+    "Cash Over Time": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Geld im Verlauf"
+          }
+        }
+      }
+    },
     "Cash Today": {
       "localizations": {
         "de": {
@@ -3443,12 +3638,32 @@
         }
       }
     },
+    "Cash in a Year": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Geld in einem Jahr"
+          }
+        }
+      }
+    },
     "Cash over time": {
       "localizations": {
         "de": {
           "stringUnit": {
             "state": "translated",
             "value": "Guthaben im Verlauf"
+          }
+        }
+      }
+    },
+    "Cash over time, now and with the changes": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Geld im Verlauf, heute und mit den Änderungen"
           }
         }
       }
@@ -3503,6 +3718,16 @@
         }
       }
     },
+    "Changes": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Änderungen"
+          }
+        }
+      }
+    },
     "Check the spelling, or try fewer words.": {
       "localizations": {
         "de": {
@@ -3539,6 +3764,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Kinderbetreuungskosten"
+          }
+        }
+      }
+    },
+    "Choose a Repeating Entry": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Wiederkehrenden Eintrag wählen"
           }
         }
       }
@@ -3583,12 +3818,42 @@
         }
       }
     },
+    "Clear All": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Alle entfernen"
+          }
+        }
+      }
+    },
+    "Clear Changes": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Änderungen entfernen"
+          }
+        }
+      }
+    },
     "Clear Filters": {
       "localizations": {
         "de": {
           "stringUnit": {
             "state": "translated",
             "value": "Filter zurücksetzen"
+          }
+        }
+      }
+    },
+    "Cleared the what-if changes.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Die Was-wäre-wenn-Änderungen wurden entfernt."
           }
         }
       }
@@ -3619,6 +3884,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Firma oder Amt"
+          }
+        }
+      }
+    },
+    "Compared With Today": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Verglichen mit heute"
           }
         }
       }
@@ -3969,6 +4244,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Daten und Beträge folgen der Sprache: 6. Dez. 2026 auf Deutsch."
+          }
+        }
+      }
+    },
+    "Daycare, a new car…": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kita, ein neues Auto …"
           }
         }
       }
@@ -4529,6 +4814,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Details, Links, Telefonnummern…"
+          }
+        }
+      }
+    },
+    "Direction": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Richtung"
           }
         }
       }
@@ -8551,6 +8846,16 @@
         }
       }
     },
+    "New Share": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Neuer Anteil"
+          }
+        }
+      }
+    },
     "New Task": {
       "localizations": {
         "de": {
@@ -8679,6 +8984,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Keine Vermögenswerte"
+          }
+        }
+      }
+    },
+    "No Changes Yet": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Noch keine Änderungen"
           }
         }
       }
@@ -9283,6 +9598,16 @@
         }
       }
     },
+    "Nothing here changes your entries. The changes are kept until you clear them.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hier ändert sich nichts an deinen Einträgen. Die Änderungen bleiben, bis du sie entfernst."
+          }
+        }
+      }
+    },
     "Nothing in the next 3 weeks.": {
       "localizations": {
         "de": {
@@ -9399,6 +9724,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Kündigungsfrist"
+          }
+        }
+      }
+    },
+    "Now": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Heute"
           }
         }
       }
@@ -10119,6 +10454,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Aufbewahrungszeit vorbei: Rechnungen 5 Jahre nach der Zahlung, Steuerunterlagen 10, Briefe 2. Lohnabrechnungen, Verträge und Policen werden behalten. Eine Orientierung, keine Beratung."
+          }
+        }
+      }
+    },
+    "Past Year": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Letztes Jahr"
           }
         }
       }
@@ -11029,6 +11374,26 @@
         }
       }
     },
+    "Remove this change": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Diese Änderung entfernen"
+          }
+        }
+      }
+    },
+    "Removed “%@”.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "«%@» entfernt."
+          }
+        }
+      }
+    },
     "Renews %@": {
       "localizations": {
         "de": {
@@ -11375,6 +11740,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Ersparnis %@"
+          }
+        }
+      }
+    },
+    "Saving Over 12 Months": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ersparnis in 12 Monaten"
           }
         }
       }
@@ -12947,6 +13322,26 @@
         }
       }
     },
+    "Try a Change": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Änderung ausprobieren"
+          }
+        }
+      }
+    },
+    "Try a change and compare it with today.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Probiere eine Änderung aus und vergleiche sie mit heute."
+          }
+        }
+      }
+    },
     "Turned 65 in %@": {
       "localizations": {
         "de": {
@@ -13455,6 +13850,26 @@
         }
       }
     },
+    "What Changes": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Was ändert sich"
+          }
+        }
+      }
+    },
+    "What If": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Was wäre, wenn"
+          }
+        }
+      }
+    },
     "What It Is Worth": {
       "localizations": {
         "de": {
@@ -13641,6 +14056,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Mit einem 3a-Konto wird alles im selben Jahr bezogen. Ein zweites und drittes Konto erlauben es, die Bezüge zu verteilen und Steuern zu sparen."
+          }
+        }
+      }
+    },
+    "With the Changes": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mit den Änderungen"
           }
         }
       }

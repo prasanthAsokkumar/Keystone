@@ -67,6 +67,7 @@ enum SidebarItem: String, CaseIterable, Identifiable {
         case .retirement: [.pensionAccounts, .planFor65]
         case .contracts: [.contracts, .dates, .warranties]
         case .agenda: [.tasks, .appointments]
+        case .planning: [.goals, .whatIf]
         default: []
         }
     }
@@ -93,6 +94,7 @@ enum PlaceTab: String, CaseIterable, Identifiable {
     case pensionAccounts, planFor65
     case contracts, dates, warranties
     case tasks, appointments
+    case goals, whatIf
 
     var id: String { rawValue }
 
@@ -108,6 +110,8 @@ enum PlaceTab: String, CaseIterable, Identifiable {
         case .warranties: "Warranties"
         case .tasks: "Tasks"
         case .appointments: "Appointments"
+        case .goals: "Savings Goals"
+        case .whatIf: "What If"
         }
     }
 

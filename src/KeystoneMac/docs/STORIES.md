@@ -631,7 +631,10 @@ Status: done (entries and documents drop on the sidebar’s Insurance, Taxes and
 ### S-059 Try a what-if scenario
 As the user, I change an entry's share or amount from a date and compare runway and cash with today.
 Screens: 13-planning-scenarios.png
-Status: todo
+Acceptance:
+- [unit] A share runs from its date on the entry's own day; stop ends it the day before; new amounts keep their direction; real entries untouched.
+- [snap] `planning-whatIf` shows the changes, Now next to With the Changes, and a second cash line.
+Status: done (Planning ▸ What If; changes kept in settings until Clear All, with Undo)
 
 ### S-060 Read papers with the local AI
 As the user, with Ollama on, dropped bills, payslips, pension letters and policies fill in their forms and suggest entries.

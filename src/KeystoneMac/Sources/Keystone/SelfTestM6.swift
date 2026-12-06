@@ -7,6 +7,7 @@ extension SelfTest {
     static func runM6(_ model: AppModel) {
         runDocumentsFolder(model)
         runDrops(model)
+        runScenario(model)
     }
 
     /// S-057 Choosing another documents folder counts the filed papers it lacks and moves nothing.
@@ -87,5 +88,33 @@ extension SelfTest {
               && later.due == day.adding(days: 1))
         for task in tasks + [later] { model.context.delete(task) }
         model.save()
+    }
+
+    /// S-059 What-if changes are kept in settings, leave the real entries alone, and move the comparison.
+    static func runScenario(_ model: AppModel) {
+        let saved = model.scenarioChanges
+        defer { model.scenarioChanges = saved }
+        model.scenarioChanges = []
+        guard let salary = model.scenarioEntries.first(where: { $0.kind == .income }) else {
+            check("S-059 the seed has a repeating income", false)
+            return
+        }
+        let before = (salary.amount, salary.endDate, model.fetch(Entry.self).count)
+        let next = Day.today.monthStart.adding(months: 1)
+        model.addScenarioChange(ScenarioChange(kind: .stop, from: next, entryKey: salary.uuid.uuidString))
+        model.addScenarioChange(ScenarioChange(kind: .addOnce, from: next, amount: 0))
+        check("S-059 only complete changes are added", model.scenarioChanges.count == 1)
+        check("S-059 the changes are saved with the household", !model.settings.scenario.isEmpty)
+        check("S-059 the real entries stay as they are",
+              (salary.amount, salary.endDate, model.fetch(Entry.self).count) == before)
+        let ledger = model.ledger()
+        let inAYear = Day.today.adding(months: 12)
+        let now = ledger.summary.projectedCash(on: inAYear) ?? 0
+        let then = ledger.summary(with: model.scenarioChanges).projectedCash(on: inAYear) ?? 0
+        check("S-059 stopping an income lowers the cash in a year", then < now)
+        model.clearScenario()
+        check("S-059 Clear All empties the changes", model.scenarioChanges.isEmpty)
+        model.notice?.undo?()
+        check("S-059 Undo brings them back", model.scenarioChanges.count == 1)
     }
 }

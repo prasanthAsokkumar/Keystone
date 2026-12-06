@@ -143,6 +143,8 @@ final class HouseholdSettings {
     var lockOn: Bool = false
     /// How each list is sorted (S-049), "list=column+" each; kept with the data so it survives a restart.
     var listSorts: [String] = []
+    /// The what-if changes being tried (S-059), as JSON; kept until the user clears them.
+    var scenario: String = ""
     /// The Calendar app calendar appointments sync with (S-044); empty while sync is off.
     var syncCalendarID: String = ""
     /// Events of appointments deleted in Keystone, to delete in Calendar at the next sync.

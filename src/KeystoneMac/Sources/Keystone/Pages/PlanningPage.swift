@@ -2,8 +2,24 @@ import SwiftData
 import SwiftUI
 import KeystoneKit
 
-/// Planning: savings goals and the emergency fund (S-030).
+/// Planning: savings goals and the emergency fund (S-030), and what-if scenarios (S-059).
 struct PlanningPage: View {
+    @Environment(AppModel.self) private var model
+
+    var body: some View {
+        let tab = model.tab(of: .planning) ?? .goals
+        Group {
+            switch tab {
+            case .whatIf: WhatIfTab()
+            default: GoalsTab()
+            }
+        }
+        .navigationTitle("Planning")
+        .navigationSubtitle(Text(tab.title))
+    }
+}
+
+private struct GoalsTab: View {
     @Environment(AppModel.self) private var model
     @Query private var goals: [SavingsGoal]
     // Balances move with entries, so the page redraws when they change.

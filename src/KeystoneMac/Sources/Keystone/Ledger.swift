@@ -68,6 +68,14 @@ struct Ledger {
                          today: today, financialYearStartMonth: financialYearStartMonth)
     }
 
+    /// The runway as it would be with what-if changes (S-059); the real entries stay as they are.
+    func summary(with changes: [ScenarioChange]) -> RunwaySummary {
+        let index = Dictionary(entries.enumerated().map { ($1.uuid.uuidString, $0) }, uniquingKeysWith: { a, _ in a })
+        return Runway.calculate(startingBalance: accountRecords.reduce(0) { $0 + $1.openingBalance },
+                                entries: Scenario.apply(records, changes: changes) { index[$0] },
+                                today: today, financialYearStartMonth: financialYearStartMonth)
+    }
+
     /// When the money would run out counting the overdraft too, or nil when the overdraft covers the gap.
     var zeroCashWithOverdraft: Day? {
         Runway.calculate(startingBalance: accountRecords.reduce(0) { $0 + $1.openingBalance } + totalOverdraft,
