@@ -90,10 +90,10 @@ extension AppModel {
             if a.isDone != b.isDone { return !a.isDone }
             if a.isDone { return (a.completedOn ?? .today) > (b.completedOn ?? .today) }
             switch (a.due, b.due) {
-            case let (x?, y?): return x == y ? a.createdAt < b.createdAt : x < y
+            case let (x?, y?): return x == y ? (a.order, a.createdAt) < (b.order, b.createdAt) : x < y
             case (_?, nil): return true
             case (nil, _?): return false
-            default: return a.createdAt < b.createdAt
+            default: return (a.order, a.createdAt) < (b.order, b.createdAt)
             }
         }
     }

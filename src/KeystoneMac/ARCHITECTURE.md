@@ -58,6 +58,18 @@ which `save()` bumps, instead of holding `@Query` lists they don't use. Every ch
 reminders and the background watchers (calendar, backups, inbox). `LaunchMode` (normal, self-test, snapshot) is read
 once there; a new watcher is one line in `start`, with the modes it skips.
 
+## Drag and drop
+
+- `KeystoneKit/Drops.swift` decides every drop: what an entry becomes on a tab or place (`Drops.entry`), whether a
+  paper is listed under Insurance or Taxes (`PaperSection` on `Document`; `auto` keeps the guess from type, title and
+  sender), and which tasks may swap places (same due day, both open).
+- A drag carries plain text, one `entry:<uuid>` or `document:<uuid>` line per row (`DragPayload`), so AppKit always
+  has a pasteboard item; tasks and card lists carry their `dragKey`. Table rows build the text only when a drag starts
+  (`TableRow.itemProvider`), and carry the whole selection when the row is in it.
+- Targets are sidebar places (`SidebarItem.entryDropTarget`/`paperSection`). Tabs and the member change live in the
+  rows' context menus (Move To, Member, List Under): a segmented picker and a menu can't take drops.
+- `AppModel+Drops.swift` applies them, each with Undo through `registerUndo`.
+
 ## Threading
 
 Everything in the app target runs on the main actor. Reading PDF text, scanning QR-bills and reading the earlier

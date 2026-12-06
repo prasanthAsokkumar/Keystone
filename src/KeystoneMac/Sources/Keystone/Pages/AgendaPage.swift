@@ -74,6 +74,12 @@ private struct TasksTab: View {
                 List {
                     ForEach(shown) { task in
                         TaskRow(task: task, today: today)
+                            // Open tasks due the same day are put in order by dragging one onto another (S-058).
+                            .draggable(task.dragKey)
+                            .dropDestination(for: String.self) { keys, _ in
+                                guard let key = keys.first else { return false }
+                                return model.dropTask(key, onto: task, in: shown)
+                            }
                     }
                 }
                 .listStyle(.inset)

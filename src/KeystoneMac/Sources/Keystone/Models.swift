@@ -189,6 +189,8 @@ final class Document {
     var textRead: Bool = false
     /// The parts of a bill paid in instalments (S-013); empty for a bill paid at once.
     @Relationship(deleteRule: .cascade, inverse: \Instalment.document) var instalments: [Instalment] = []
+    /// Where the user put it by drag (S-058); `auto` lists it by its type, title and sender.
+    var section: PaperSection = PaperSection.auto
     var createdAt: Date = Date.now
     var uuid: UUID = UUID()
 
@@ -212,8 +214,8 @@ final class Document {
     var nextAmount: Decimal { hasInstalments ? progress.nextAmount : amount ?? 0 }
     var amountLeft: Decimal { !isOpenBill ? 0 : hasInstalments ? progress.amountLeft : amount ?? 0 }
 
-    var isInsurancePaper: Bool { PaperTopic.isInsurance(kind: kind, title: title, sender: sender) }
-    var isTaxPaper: Bool { PaperTopic.isTax(title: title, sender: sender) }
+    var isInsurancePaper: Bool { Drops.isInsurance(section: section, guessed: PaperTopic.isInsurance(kind: kind, title: title, sender: sender)) }
+    var isTaxPaper: Bool { Drops.isTax(section: section, guessed: PaperTopic.isTax(title: title, sender: sender)) }
     func canBeThrownAway(today: Day) -> Bool {
         RetentionGuide.canBeThrownAway(kind: kind, date: date, paidOn: paidOn, isOpenBill: isOpenBill, today: today)
     }
@@ -669,6 +671,8 @@ final class TaskItem {
     var member: Member?
     var completedOn: Day?
     var repeatRule: TaskRepeat = TaskRepeat.never
+    /// The place among tasks due the same day, set by dragging (S-058).
+    var order: Int = 0
     var createdAt: Date = Date.now
 
     init(title: String, due: Day? = nil) {

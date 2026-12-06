@@ -101,6 +101,8 @@ enum Palette {
     static var accent: Color { ThemeStore.shared.theme.accent }
     static var accentText: Color { ThemeStore.shared.theme.accentText }
     static var onAccent: Color { ThemeStore.shared.theme.onAccent }
+    /// A place a drag is over, before the drop (sidebar places, S-058).
+    static var dropTarget: Color { accent.opacity(0.22) }
 }
 
 extension View {

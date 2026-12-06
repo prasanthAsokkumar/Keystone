@@ -110,7 +110,7 @@ struct TransactionsPage: View {
 
     private func table(_ rows: [EntryRow]) -> some View {
         @Bindable var model = model
-        return Table(rows, selection: $model.selection, sortOrder: sortBinding) {
+        return Table(of: EntryRow.self, selection: $model.selection, sortOrder: sortBinding) {
             TableColumn("Description", value: \.summary) { row in
                 Text(row.summary).help(row.summary).accessibilityLabel(row.spoken)
             }
@@ -143,12 +143,26 @@ struct TransactionsPage: View {
                     .frame(maxWidth: .infinity, alignment: .trailing)
             }
             .width(min: 96, ideal: 128)
+        } rows: {
+            // Rows drag onto the sidebar's Insurance and Taxes (S-058); the text is built only when a drag starts.
+            ForEach(rows) { row in
+                TableRow(row).itemProvider { NSItemProvider(object: model.dragText(entry: row.id) as NSString) }
+            }
         }
         .contextMenu(forSelectionType: PersistentIdentifier.self) { ids in
-            if ids.count == 1, let id = ids.first, let entry = model.entry(id) {
+            let entries = ids.compactMap(model.entry)
+            if ids.count == 1, let entry = entries.first {
                 Button("Edit") { model.edit(entry) }
             }
-            Button("Delete", role: .destructive) { model.delete(ids.compactMap(model.entry)) }
+            if entries.contains(where: { $0.kind != .transfer }) {
+                Menu("Move To") {
+                    ForEach(EntryDropTarget.allCases, id: \.self) { target in
+                        Button(String(localized: target.title)) { model.move(entries, to: target) }
+                    }
+                }
+            }
+            Divider()
+            Button("Delete", role: .destructive) { model.delete(entries) }
         } primaryAction: { ids in
             if let id = ids.first, let entry = model.entry(id) { model.edit(entry) }
         }

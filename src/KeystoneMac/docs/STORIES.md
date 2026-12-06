@@ -624,7 +624,7 @@ Depends: S-005, S-011
 Acceptance:
 - [unit] Each drop changes the right field (category, type, section, person + refile, sort order).
 - [manual] Dragging a row and dropping it outside the window doesn't crash.
-Status: todo
+Status: done (entries and documents drop on the sidebar’s Insurance, Taxes and Documents; tabs and members by the Move To / Member / List Under menus, since the tab strip and person picker are system controls that take no drops; tasks reorder within a due day; Undo for each. Manual: drop outside the window)
 
 ## Later
 

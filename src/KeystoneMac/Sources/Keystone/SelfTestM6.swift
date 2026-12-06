@@ -6,6 +6,7 @@ import KeystoneKit
 extension SelfTest {
     static func runM6(_ model: AppModel) {
         runDocumentsFolder(model)
+        runDrops(model)
     }
 
     /// S-057 Choosing another documents folder counts the filed papers it lacks and moves nothing.
@@ -22,5 +23,69 @@ extension SelfTest {
               && ((try? FileManager.default.contentsOfDirectory(atPath: empty.path)) ?? ["x"]).isEmpty)
         let here = model.documentsFolderChange(to: model.documentsRoot)
         check("S-057 the current folder has every paper whose file exists", here.filed - here.missing >= filedPaths.count)
+    }
+
+    /// S-058 Drops on the sidebar and the Move To menus change the right field, and Undo puts it back.
+    static func runDrops(_ model: AppModel) {
+        let entry = Entry(summary: "Selftest dentist", amount: 180, kind: .expense, date: .today)
+        entry.category = "Medical costs"
+        model.context.insert(entry)
+        model.save()
+        let text = DragPayload.text("entry", [entry.uuid])
+        check("S-058 an entry dropped on Insurance becomes Other insurance",
+              model.drop([text], on: .insurance) && entry.category == "Other insurance")
+        check("S-058 an entry can't be dropped on Notes", !model.drop([text], on: .notes))
+        model.notice?.undo?()
+        check("S-058 Undo puts the category back", entry.category == "Medical costs")
+        model.move([entry], to: .recurring)
+        check("S-058 Move To Recurring makes it monthly", entry.recurrence == .monthly && entry.kind == .expense)
+        model.move([entry], to: .income)
+        check("S-058 Move To Income keeps the repeat; an expense-only category becomes Other",
+              entry.kind == .income && entry.recurrence == .monthly && entry.category == "Other")
+        model.context.delete(entry)
+
+        let filed = model.fetch(Document.self).filter { !$0.path.isEmpty && model.filer.exists($0.path) }
+        if let paper = filed.first(where: { !$0.isInsurancePaper }) {
+            let payload = DragPayload.text("document", [paper.uuid])
+            check("S-058 a document dropped on Insurance is an insurance paper",
+                  model.drop([payload], on: .insurance) && paper.section == .insurance && paper.isInsurancePaper)
+            check("S-058 dropped on Documents it is neither", model.drop([payload], on: .documents)
+                  && !paper.isInsurancePaper && !paper.isTaxPaper)
+            paper.section = .auto
+        } else {
+            check("S-058 the seed has a filed paper that isn't about insurance", false)
+        }
+        let members = model.fetch(Member.self)
+        if let paper = filed.first(where: { $0.member != nil }), let other = members.first(where: { $0 != paper.member }) {
+            let before = (paper.member, paper.path)
+            model.give([paper], to: other)
+            check("S-058 a document given to another member is filed in their folder",
+                  paper.member == other && paper.path.hasPrefix(other.name + "/") && model.filer.exists(paper.path)
+                  && !model.filer.exists(before.1))
+            model.notice?.undo?()
+            check("S-058 Undo files it back", paper.member == before.0 && paper.path == before.1 && model.filer.exists(before.1))
+        } else {
+            check("S-058 the seed has a member's paper and a second member", false)
+        }
+
+        let day = Day.today.adding(days: 3)
+        let tasks = ["Selftest A", "Selftest B", "Selftest C"].enumerated().map { index, title in
+            let task = TaskItem(title: title, due: day)
+            task.createdAt = .now.addingTimeInterval(Double(index))
+            model.context.insert(task)
+            return task
+        }
+        let later = TaskItem(title: "Selftest later", due: day.adding(days: 1))
+        model.context.insert(later)
+        model.save()
+        var shown = AppModel.ordered(model.fetch(TaskItem.self))
+        check("S-058 a task dropped on another due the same day takes its place",
+              model.dropTask(tasks[2].dragKey, onto: tasks[0], in: shown)
+              && AppModel.ordered(model.fetch(TaskItem.self)).filter { $0.due == day }.map(\.title) == ["Selftest C", "Selftest A", "Selftest B"])
+        shown = AppModel.ordered(model.fetch(TaskItem.self))
+        check("S-058 a task can't be dropped on one due another day", !model.dropTask(later.dragKey, onto: tasks[0], in: shown)
+              && later.due == day.adding(days: 1))
+        for task in tasks + [later] { model.context.delete(task) }
+        model.save()
     }
 }

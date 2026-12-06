@@ -846,6 +846,84 @@
         }
       }
     },
+    "%lld documents are now %@’s, filed in their folder.": {
+      "localizations": {
+        "de": {
+          "variations": {
+            "plural": {
+              "one": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%1$lld Dokument gehört jetzt %2$@ und liegt in deren Ordner."
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%1$lld Dokumente gehören jetzt %2$@ und liegen in deren Ordner."
+                }
+              }
+            }
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "new",
+            "value": "%1$lld documents are now %2$@’s, filed in their folder."
+          }
+        }
+      }
+    },
+    "%lld documents are now listed under %@.": {
+      "localizations": {
+        "de": {
+          "variations": {
+            "plural": {
+              "one": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%1$lld Dokument steht jetzt unter %2$@."
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%1$lld Dokumente stehen jetzt unter %2$@."
+                }
+              }
+            }
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "new",
+            "value": "%1$lld documents are now listed under %2$@."
+          }
+        }
+      }
+    },
+    "%lld documents are now shared, filed in the Household folder.": {
+      "localizations": {
+        "de": {
+          "variations": {
+            "plural": {
+              "one": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld Dokument ist jetzt gemeinsam und liegt im Ordner «Household»."
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld Dokumente sind jetzt gemeinsam und liegen im Ordner «Household»."
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "%lld files in the inbox are already filed. They’re in the Deleted folder.": {
       "localizations": {
         "de": {
@@ -3137,6 +3215,16 @@
         }
       }
     },
+    "By Its Type": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nach Art"
+          }
+        }
+      }
+    },
     "By Phone": {
       "localizations": {
         "de": {
@@ -3371,6 +3459,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Kategorie"
+          }
+        }
+      }
+    },
+    "Change Member": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mitglied ändern"
           }
         }
       }
@@ -7171,6 +7269,16 @@
         }
       }
     },
+    "Keystone could not move “%@” to its new folder. It stays where it was.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Keystone konnte «%@» nicht in den neuen Ordner verschieben. Es bleibt, wo es war."
+          }
+        }
+      }
+    },
     "Keystone couldn’t make a backup in %@. Check that the documents folder can be written to.": {
       "localizations": {
         "de": {
@@ -7687,6 +7795,16 @@
         }
       }
     },
+    "List Under": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aufführen unter"
+          }
+        }
+      }
+    },
     "Loans count in your net worth and in how long the money lasts.": {
       "localizations": {
         "de": {
@@ -8149,6 +8267,70 @@
           "stringUnit": {
             "state": "translated",
             "value": "Autobahnvignette"
+          }
+        }
+      }
+    },
+    "Move": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Verschieben"
+          }
+        }
+      }
+    },
+    "Move To": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Verschieben nach"
+          }
+        }
+      }
+    },
+    "Moved %lld entries to %@.": {
+      "localizations": {
+        "de": {
+          "variations": {
+            "plural": {
+              "one": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%1$lld Eintrag nach %2$@ verschoben."
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%1$lld Einträge nach %2$@ verschoben."
+                }
+              }
+            }
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "new",
+            "value": "Moved %1$lld entries to %2$@."
+          }
+        }
+      }
+    },
+    "Moved “%@” to %@.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "«%1$@» nach %2$@ verschoben."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "new",
+            "value": "Moved “%1$@” to %2$@."
           }
         }
       }
@@ -14145,6 +14327,48 @@
           "stringUnit": {
             "state": "translated",
             "value": "«%@» im Eingang ist schon abgelegt. Sie liegt im Ordner «Deleted»."
+          }
+        }
+      }
+    },
+    "“%@” is now %@’s, filed in their folder.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "«%1$@» gehört jetzt %2$@ und liegt in deren Ordner."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "new",
+            "value": "“%1$@” is now %2$@’s, filed in their folder."
+          }
+        }
+      }
+    },
+    "“%@” is now listed under %@.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "«%1$@» steht jetzt unter %2$@."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "new",
+            "value": "“%1$@” is now listed under %2$@."
+          }
+        }
+      }
+    },
+    "“%@” is now shared, filed in the Household folder.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "«%@» ist jetzt gemeinsam und liegt im Ordner «Household»."
           }
         }
       }

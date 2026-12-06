@@ -11,6 +11,7 @@ sizes or durations. The plan behind them is `docs/DESIGN.md` (feeling: calm and 
   Multicolor, and people can pick it (or any other) in Settings > Appearance.
 - Fills and controls: `.tint` / `Palette.accent`. Accent-colored text: `Palette.accentText`. Text or symbols on
   an accent fill: `Palette.onAccent`, never `.white`.
+- A place a drag is over (a sidebar place taking a drop): `Palette.dropTarget`, the accent at low opacity.
 - Brand color sparingly: the icon, empty states, the Money tiles' headline on the Overview. Not on every control.
 - Light and dark follow the Mac. No app appearance setting.
 

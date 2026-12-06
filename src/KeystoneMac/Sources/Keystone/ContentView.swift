@@ -91,7 +91,7 @@ struct ContentView: View {
 
     private func rows(_ section: SidebarSection) -> some View {
         ForEach(section.places) { place in
-            Label(place.title, systemImage: place.symbol).tag(place)
+            SidebarRow(place: place).tag(place)
         }
     }
 
@@ -131,6 +131,27 @@ struct ContentView: View {
             if place != .transactions && !model.isSearching {
                 ToolbarItem(placement: .principal) { PlaceTabsPicker(place: place) }
             }
+        }
+    }
+}
+
+/// A sidebar place. Insurance, Taxes and Documents take dragged entries and documents (S-058), like a mailbox in Mail.
+private struct SidebarRow: View {
+    @Environment(AppModel.self) private var model
+    let place: SidebarItem
+    @State private var targeted = false
+
+    var body: some View {
+        let label = Label(place.title, systemImage: place.symbol)
+        if place.takesDrops {
+            label
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .contentShape(Rectangle())
+                .background(targeted ? Palette.dropTarget : .clear,
+                            in: RoundedRectangle(cornerRadius: Radius.xs))
+                .dropDestination(for: String.self) { texts, _ in model.drop(texts, on: place) } isTargeted: { targeted = $0 }
+        } else {
+            label
         }
     }
 }

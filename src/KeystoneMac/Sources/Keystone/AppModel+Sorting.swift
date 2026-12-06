@@ -22,6 +22,7 @@ extension Contract: ManuallyOrdered { var dragKey: String { uuid.uuidString } }
 extension Debt: ManuallyOrdered { var dragKey: String { uuid.uuidString } }
 extension Asset: ManuallyOrdered { var dragKey: String { uuid.uuidString } }
 extension SavingsGoal: ManuallyOrdered { var dragKey: String { String(createdAt.timeIntervalSinceReferenceDate) } }
+extension TaskItem: ManuallyOrdered { var dragKey: String { "task:" + String(createdAt.timeIntervalSinceReferenceDate) } }
 
 /// One way to sort a card list: its column name, its menu title, and how two items compare going up.
 struct SortOption<Item> {

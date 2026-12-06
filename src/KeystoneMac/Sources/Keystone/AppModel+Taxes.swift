@@ -276,7 +276,7 @@ extension AppModel {
     func taxDocuments(_ year: Int) -> [Document] {
         let window = TaxPapers.window(year: year)
         return fetch(Document.self)
-            .filter { window.contains($0.date) && TaxPapers.isAboutTax("\($0.title) \($0.sender)") }
+            .filter { window.contains($0.date) && Drops.isTax(section: $0.section, guessed: TaxPapers.isAboutTax("\($0.title) \($0.sender)")) }
             .sorted { $0.date > $1.date }
     }
 

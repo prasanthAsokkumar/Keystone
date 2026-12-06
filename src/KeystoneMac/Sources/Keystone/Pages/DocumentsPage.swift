@@ -90,6 +90,7 @@ struct DocumentFilter: Equatable {
 struct DocumentsPage: View {
     @Environment(AppModel.self) private var model
     @Query private var documents: [Document]
+    @Query(sort: \Member.createdAt) private var members: [Member]
     @State private var filter = DocumentFilter()
 
     var body: some View {
@@ -196,7 +197,7 @@ struct DocumentsPage: View {
     private func table(_ rows: [DocumentRow]) -> some View {
         @Bindable var model = model
         let today = Day.today
-        return Table(rows, selection: $model.documentSelection, sortOrder: model.tableSort(.documents, DocumentRow.table)) {
+        return Table(of: DocumentRow.self, selection: $model.documentSelection, sortOrder: model.tableSort(.documents, DocumentRow.table)) {
             TableColumn("Title", value: \.title) { row in
                 HStack(spacing: Space.xs) {
                     Text(row.title).help(row.title)
@@ -226,6 +227,11 @@ struct DocumentsPage: View {
                     .frame(maxWidth: .infinity, alignment: .trailing)
             }
             .width(min: 120, ideal: 240)
+        } rows: {
+            // Rows drag onto the sidebar's Insurance, Taxes and Documents (S-058).
+            ForEach(rows) { row in
+                TableRow(row).itemProvider { NSItemProvider(object: model.dragText(document: row.id) as NSString) }
+            }
         }
         .contextMenu(forSelectionType: PersistentIdentifier.self) { ids in
             if ids.count == 1, let id = ids.first, let document = model.document(id) {
@@ -240,7 +246,23 @@ struct DocumentsPage: View {
                 Button("Edit") { model.edit(document) }
                 Button("Add Warranty…") { model.newWarranty(receipt: document) }
             }
-            Button("Delete", role: .destructive) { model.delete(ids.compactMap(model.document)) }
+            let documents = ids.compactMap(model.document)
+            if !documents.isEmpty {
+                Menu("Member") {
+                    Button("Shared") { model.give(documents, to: nil) }
+                    Divider()
+                    ForEach(members) { member in
+                        Button(member.name) { model.give(documents, to: member) }
+                    }
+                }
+                Menu("List Under") {
+                    ForEach(PaperSection.allCases, id: \.self) { section in
+                        Button(String(localized: section.title)) { model.move(documents, to: section) }
+                    }
+                }
+            }
+            Divider()
+            Button("Delete", role: .destructive) { model.delete(documents) }
         } primaryAction: { ids in
             if let id = ids.first, let document = model.document(id) { model.edit(document) }
         }
