@@ -10,9 +10,12 @@ public struct PaperDetails: Equatable, Sendable {
     public var dueDate: Day?
     /// Who it is for, as written on it; `People.match` finds the member.
     public var person: String
+    /// What else the paper should be kept as: a policy under Insurance (S-061), a contract or date (S-065).
+    public var record: PaperRecord?
 
     public init(kind: DocumentKind? = nil, title: String = "", sender: String = "", date: Day? = nil, amount: Decimal? = nil,
-                dueDate: Day? = nil, person: String = "") {
+                dueDate: Day? = nil, person: String = "", record: PaperRecord? = nil) {
+        self.record = record
         self.kind = kind
         self.title = title
         self.sender = sender
@@ -20,6 +23,35 @@ public struct PaperDetails: Equatable, Sendable {
         self.amount = amount
         self.dueDate = dueDate
         self.person = person
+    }
+}
+
+/// The insurance policy, contract, important date or purchase a paper describes; every detail may be missing.
+public struct PaperRecord: Equatable, Sendable {
+    public enum Kind: String, Sendable { case insurance, contract, date, warranty }
+    public var kind: Kind
+    /// The model's word for the type, like "health_basic" or "mobile"; empty when it didn't say.
+    public var subkind: String
+    /// The policy, customer or contract number.
+    public var reference: String
+    /// The premium or price for one `frequency`.
+    public var cost: Decimal?
+    public var frequency: Recurrence?
+    /// When the current term ends, or a date's expiry.
+    public var endDate: Day?
+    public var noticeMonths: Int?
+    public var item: String
+
+    public init(kind: Kind, subkind: String = "", reference: String = "", cost: Decimal? = nil, frequency: Recurrence? = nil,
+                endDate: Day? = nil, noticeMonths: Int? = nil, item: String = "") {
+        self.kind = kind
+        self.subkind = subkind
+        self.reference = reference
+        self.cost = cost
+        self.frequency = frequency
+        self.endDate = endDate
+        self.noticeMonths = noticeMonths
+        self.item = item
     }
 }
 
@@ -102,6 +134,28 @@ public enum PaperAI {
         - amount: for bills and invoices, the total to pay ("Total", "Gesamtbetrag", "zu bezahlen", "Montant") as a
           plain number without thousands separators, e.g. 1'272.35 becomes 1272.35. Otherwise 0.
         - due_date: when a bill or invoice must be paid (YYYY-MM-DD), otherwise empty.
+
+        Whether the household should also keep track of this paper elsewhere:
+        - record: "insurance" for an insurance policy or a yearly policy or premium overview ("Police",
+          "Versicherungsausweis", "Prämienübersicht"); not for a single premium bill. "contract" for a contract or
+          contract confirmation for a service paid regularly (mobile, internet, TV, streaming, gym, leasing, rent,
+          electricity or gas). "date" for an identity document, passport, driving licence, or a car inspection notice
+          ("MFK", "Aufgebot zur Fahrzeugprüfung"). "warranty" for a purchase receipt or invoice for a durable item
+          (electronics, an appliance, furniture, a bike) worth at least 50. Otherwise "none".
+        - record_kind: for insurance one of health_basic (KVG/LAMal basic health insurance), health_supplementary (VVG),
+          accident, household_liability (household contents and private liability together), household_contents
+          (Hausrat only), private_liability (Privathaftpflicht only), building, car (car or motorbike), legal_protection,
+          life, income_protection (Erwerbsunfähigkeit), travel, pet, other; for a contract one of mobile,
+          internet, tv_and_streaming, gym, leasing, rent, subscription, energy, other; for a date one of passport,
+          identity_card, driving_licence, car_inspection, vignette, other. Otherwise empty.
+        - reference: the policy, customer or contract number, otherwise empty.
+        - cost: the premium or price for one period (monthly, quarterly or yearly) as a plain number; for a warranty
+          the item's price. Otherwise 0.
+        - frequency: how often the cost is paid: monthly, quarterly, yearly, or once.
+        - end_date: when the current term ends ("Vertragsende", "Ablauf", "gültig bis", "Laufzeit bis"), or for a date
+          the expiry or appointment date (YYYY-MM-DD). Otherwise empty.
+        - notice_months: the notice period in months ("Kündigungsfrist 3 Monate"), otherwise 0.
+        - item: for a warranty, the product bought, e.g. "Dishwasher Bosch Serie 4". Otherwise empty.
         """
     }
 
@@ -114,8 +168,17 @@ public enum PaperAI {
             "date": .object(["type": "string"]),
             "amount": .object(["type": "number"]),
             "due_date": .object(["type": "string"]),
+            "record": .object(["type": "string", "enum": .array(["none", "insurance", "contract", "date", "warranty"])]),
+            "record_kind": .object(["type": "string"]),
+            "reference": .object(["type": "string"]),
+            "cost": .object(["type": "number"]),
+            "frequency": .object(["type": "string", "enum": .array(["monthly", "quarterly", "yearly", "once"])]),
+            "end_date": .object(["type": "string"]),
+            "notice_months": .object(["type": "number"]),
+            "item": .object(["type": "string"]),
         ]),
-        "required": .array(["type", "title", "sender", "date", "amount", "due_date"]),
+        "required": .array(["type", "title", "sender", "date", "amount", "due_date", "record", "record_kind", "reference",
+                            "cost", "frequency", "end_date", "notice_months", "item"]),
     ]
 
     public static func parseDetails(_ json: String) throws -> PaperDetails {
@@ -123,7 +186,23 @@ public enum PaperAI {
         return PaperDetails(kind: DocumentKind(rawValue: text(answer["type"]).lowercased()),
                             title: limited(text(answer["title"])), sender: limited(text(answer["sender"])),
                             date: day(answer["date"]), amount: positive(answer["amount"]), dueDate: day(answer["due_date"]),
-                            person: text(answer["person"]))
+                            person: text(answer["person"]), record: record(answer))
+    }
+
+    /// The record part of an answer; nil for "none" or an answer without one.
+    static func record(_ answer: [String: JSONValue]) -> PaperRecord? {
+        guard let kind = PaperRecord.Kind(rawValue: text(answer["record"]).lowercased()) else { return nil }
+        let frequency: Recurrence? = switch text(answer["frequency"]).lowercased() {
+        case "monthly": .monthly
+        case "quarterly": .quarterly
+        case "yearly": .yearly
+        case "once": .oneTime
+        default: nil
+        }
+        let notice = positive(answer["notice_months"]).map { NSDecimalNumber(decimal: $0).intValue }
+        return PaperRecord(kind: kind, subkind: text(answer["record_kind"]).lowercased(), reference: String(text(answer["reference"]).prefix(100)),
+                           cost: positive(answer["cost"]), frequency: frequency, endDate: day(answer["end_date"]),
+                           noticeMonths: notice.flatMap { (1...24).contains($0) ? $0 : nil }, item: limited(text(answer["item"])))
     }
 
     // MARK: Entries in a paper

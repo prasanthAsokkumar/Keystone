@@ -649,7 +649,11 @@ Status: done (filing one paper, Suggest Entries… on a document, Read the Figur
 As the user, a filed policy or premium letter updates the policy and its premium entry (with one Undo); "Check filed papers" does it for older ones.
 Screens: 15-insurance.png
 Depends: S-060
-Status: todo
+Acceptance:
+- [unit] A premium starts with the next term (or today without one); policy kinds are read from the AI's words; an insurer's name is found in a sender without generic words matching.
+- [selftest] Filing a policy adds it with its premium entry; a new premium letter ends the old entry the day before and adds the new one; Undo restores both; Check Filed Papers files older papers once.
+- [snap] `insurance` has the Check Filed Papers button on the Policies card.
+Status: done (File ▸ Check Filed Insurance Papers ⇧⌘K; without the AI only papers filed as a policy are read)
 
 ### S-062 Follow share and crypto prices
 As the user, with live prices on, shares and crypto with a symbol are valued at today's price in CHF.

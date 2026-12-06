@@ -48,6 +48,9 @@ final class AppModel {
     /// The local AI reading a paper (S-060): what it is reading, so the form can say so; the self-test waits for it.
     var aiReading: URL?
     var aiTask: Task<Void, Never>?
+    /// "Check Filed Papers" (S-061): what it is reading now ("Reading 2 of 5: …"); nil when not checking.
+    var paperCheck: String?
+    var paperCheckTask: Task<Void, Never>?
     /// A stand-in model for the self-test, so it never needs Ollama.
     var aiOverride: (any AIModel)?
     /// Reading the words of filed documents (S-016).

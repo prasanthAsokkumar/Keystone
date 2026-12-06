@@ -25,6 +25,8 @@ struct DocumentDraft: Equatable {
     /// From a QR-bill (S-015): where to pay and the reference to quote.
     var paymentIban = ""
     var paymentReference = ""
+    /// What the local AI says the paper also is, like an insurance policy (S-061).
+    var record: PaperRecord?
     /// Pay in instalments (S-013): the parts, made by Split and editable one by one.
     var inParts = false
     var partCount = 3
@@ -198,6 +200,7 @@ extension AppModel {
         highlighted = document.persistentModelID
         documentSelection = [document.persistentModelID]
         documentForm = nil
+        if draft.editing == nil { followUp(document, record: draft.record) }
         return document
     }
 

@@ -27,8 +27,21 @@ struct InsurancePage: View {
                 }
                 .gridProbe("tiles", area: "insurance")
                 DashboardCard("Policies") {
+                    Button("Check Filed Papers", systemImage: "doc.text.magnifyingglass") { model.checkFiledPapers() }
+                        .labelStyle(.iconOnly)
+                        .buttonStyle(.borderless)
+                        .disabled(model.paperCheck != nil)
+                        .help("Save policies and premiums from insurance papers filed earlier (File ▸ Check Filed Insurance Papers, Shift-Command-K)")
                     if ordered.count > 1 { SortMenu(list: .policies, options: SortOptions.policies(today: today)) }
                 } content: {
+                    if let status = model.paperCheck {
+                        HStack(spacing: Space.sm) {
+                            ProgressView().controlSize(.small)
+                            Text(status).foregroundStyle(.secondary).lineLimit(1)
+                            Spacer()
+                            Button("Stop") { model.stopCheckingPapers() }
+                        }
+                    }
                     if ordered.isEmpty {
                         Text("No policies yet. Add your health insurance first: it has a fixed deadline, 30 November.")
                             .foregroundStyle(.secondary)

@@ -139,6 +139,7 @@ extension DocumentDraft {
             dueDate = due.date()
         }
         if self.member == nil, before.member == nil, let member { self.member = member }
+        record = details.record
     }
 }
 

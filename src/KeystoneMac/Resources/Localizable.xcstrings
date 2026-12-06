@@ -2,6 +2,36 @@
   "sourceLanguage": "en",
   "strings": {
     "": {},
+    " / month": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": " / Monat"
+          }
+        }
+      }
+    },
+    " / quarter": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": " / Quartal"
+          }
+        }
+      }
+    },
+    " / year": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": " / Jahr"
+          }
+        }
+      }
+    },
     "%": {},
     "%@  %@": {
       "localizations": {
@@ -2494,6 +2524,16 @@
         }
       }
     },
+    "Added %@ to Insurance": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ zu den Versicherungen hinzugefügt"
+          }
+        }
+      }
+    },
     "Added ^[%lld entry](inflect: true) from the statement": {
       "localizations": {
         "de": {
@@ -3748,6 +3788,26 @@
         }
       }
     },
+    "Check Filed Insurance Papers": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Abgelegte Versicherungspapiere prüfen"
+          }
+        }
+      }
+    },
+    "Check Filed Papers": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Abgelegte Papiere prüfen"
+          }
+        }
+      }
+    },
     "Check the spelling, or try fewer words.": {
       "localizations": {
         "de": {
@@ -3764,6 +3824,28 @@
           "stringUnit": {
             "state": "translated",
             "value": "Prüfe bei jedem Art, Mitglied und Titel. Keystone legt sie als Mitglied/Jahr/Art/Datum Titel ab."
+          }
+        }
+      }
+    },
+    "Checked ^[%lld paper](inflect: true)": {
+      "localizations": {
+        "de": {
+          "variations": {
+            "plural": {
+              "one": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld Papier geprüft"
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld Papiere geprüft"
+                }
+              }
+            }
           }
         }
       }
@@ -9418,12 +9500,32 @@
         }
       }
     },
+    "No insurance papers left to check: each one is already linked to a policy.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Keine Versicherungspapiere mehr zu prüfen: Jedes gehört schon zu einer Police."
+          }
+        }
+      }
+    },
     "No job added. Add the employer with the manager and HR, and how they want to hear when you’re ill, so the numbers are at hand on a bad morning.": {
       "localizations": {
         "de": {
           "stringUnit": {
             "state": "translated",
             "value": "Keine Stelle erfasst. Erfasse den Arbeitgeber mit Vorgesetzten und HR und wie sie eine Krankmeldung wollen, damit die Nummern an einem schlechten Morgen bereit sind."
+          }
+        }
+      }
+    },
+    "No policies to check. Turn on the local AI in Settings to read premium letters and other insurance papers too.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Keine Policen zu prüfen. Schalte die lokale KI in den Einstellungen ein, um auch Prämienbriefe und andere Versicherungspapiere zu lesen."
           }
         }
       }
@@ -11298,6 +11400,22 @@
         }
       }
     },
+    "Reading %lld of %lld: %@…": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Lese %1$lld von %2$lld: %3$@ …"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "new",
+            "value": "Reading %1$lld of %2$lld: %3$@…"
+          }
+        }
+      }
+    },
     "Reading Earlier Keystone…": {
       "localizations": {
         "de": {
@@ -11824,12 +11942,32 @@
         }
       }
     },
+    "Save Policy": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Police sichern"
+          }
+        }
+      }
+    },
     "Save by a Date": {
       "localizations": {
         "de": {
           "stringUnit": {
             "state": "translated",
             "value": "Bis zu einem Datum sparen"
+          }
+        }
+      }
+    },
+    "Save policies and premiums from insurance papers filed earlier (File ▸ Check Filed Insurance Papers, Shift-Command-K)": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Policen und Prämien aus früher abgelegten Versicherungspapieren übernehmen (Ablage ▸ Abgelegte Versicherungspapiere prüfen, Umschalt-Befehl-K)"
           }
         }
       }
@@ -12560,6 +12698,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Noch zu tun: %@"
+          }
+        }
+      }
+    },
+    "Stop": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Stoppen"
           }
         }
       }
@@ -13794,6 +13942,16 @@
         }
       }
     },
+    "Updated %@ in Insurance": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ bei den Versicherungen aktualisiert"
+          }
+        }
+      }
+    },
     "Use Default": {
       "localizations": {
         "de": {
@@ -14662,6 +14820,28 @@
         }
       }
     },
+    "^[%lld paper](inflect: true) couldn’t be read": {
+      "localizations": {
+        "de": {
+          "variations": {
+            "plural": {
+              "one": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld Papier liess sich nicht lesen"
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld Papiere liessen sich nicht lesen"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "^[%lld result](inflect: true)": {
       "localizations": {
         "de": {
@@ -14746,6 +14926,26 @@
                 }
               }
             }
+          }
+        }
+      }
+    },
+    "add its premium there": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "trag dort die Prämie ein"
+          }
+        }
+      }
+    },
+    "added %@": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ hinzugefügt"
           }
         }
       }
@@ -14842,6 +15042,22 @@
         }
       }
     },
+    "new premium %@%@ in your expenses from %@": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "neue Prämie %1$@%2$@ ab %3$@ in deinen Ausgaben"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "new",
+            "value": "new premium %1$@%2$@ in your expenses from %3$@"
+          }
+        }
+      }
+    },
     "night": {
       "localizations": {
         "de": {
@@ -14862,6 +15078,16 @@
         }
       }
     },
+    "no new policies or premiums found": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "keine neuen Policen oder Prämien gefunden"
+          }
+        }
+      }
+    },
     "noon": {
       "localizations": {
         "de": {
@@ -14878,6 +15104,32 @@
           "stringUnit": {
             "state": "translated",
             "value": "Keystone öffnen"
+          }
+        }
+      }
+    },
+    "premium %@%@ in your expenses from %@": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Prämie %1$@%2$@ ab %3$@ in deinen Ausgaben"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "new",
+            "value": "premium %1$@%2$@ in your expenses from %3$@"
+          }
+        }
+      }
+    },
+    "premium already in your expenses": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Prämie schon in deinen Ausgaben"
           }
         }
       }
@@ -14938,6 +15190,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "bis %@"
+          }
+        }
+      }
+    },
+    "updated %@": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ aktualisiert"
           }
         }
       }

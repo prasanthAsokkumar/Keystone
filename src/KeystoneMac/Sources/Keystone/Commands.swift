@@ -34,6 +34,9 @@ struct KeystoneCommands: Commands {
                     .disabled(model.inboxFiles.isEmpty)
                 Button("Import Bank Statement…") { model.importStatement() }
                     .keyboardShortcut("i", modifiers: [.command, .shift])
+                Button("Check Filed Insurance Papers") { model.checkFiledPapers() }
+                    .keyboardShortcut("k", modifiers: [.command, .shift])
+                    .disabled(model.paperCheck != nil)
                 Button("Sync with Calendar Now") { model.syncCalendar() }
                     .keyboardShortcut("s", modifiers: [.command, .control])
                     .disabled(model.syncCalendarID == nil)

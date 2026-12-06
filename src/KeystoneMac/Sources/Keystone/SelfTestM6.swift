@@ -9,6 +9,7 @@ extension SelfTest {
         runDrops(model)
         runScenario(model)
         await runLocalAI(model)
+        await runPolicyPapers(model)
     }
 
     /// S-057 Choosing another documents folder counts the filed papers it lacks and moves nothing.
@@ -123,7 +124,7 @@ extension SelfTest {
     /// A canned model stands in for Ollama.
     static func runLocalAI(_ model: AppModel) async {
         let wasOn = model.settings.aiOn
-        model.aiOverride = CannedAI()
+        model.aiOverride = CannedAI(reply: CannedAI.dentist)
         model.settings.aiOn = true
         defer {
             model.settings.aiOn = wasOn
@@ -175,11 +176,94 @@ extension SelfTest {
         check("S-060 the AI's problems are said plainly",
               AppModel.aiProblem(AIError.modelMissing("qwen2.5vl:7b")).contains("ollama pull qwen2.5vl:7b"))
     }
+    /// S-061 A filed policy adds its policy and premium; a new premium ends the old one; Undo puts all back; Check Filed
+    /// Papers saves policies from older papers once.
+    static func runPolicyPapers(_ model: AppModel) async {
+        let wasOn = model.settings.aiOn
+        let annika = Member(name: "Annika Selftest")
+        model.context.insert(annika)
+        model.settings.aiOn = true
+        model.save()
+        let next = Day.today.year + 1
+        func file(_ reply: String, _ name: String) async -> Document? {
+            model.aiOverride = CannedAI(reply: reply)
+            let url = FileManager.default.temporaryDirectory.appending(path: "\(name) \(UUID().uuidString.prefix(6)).txt")
+            try? Data("Selftestkasse \(name) \(UUID())".utf8).write(to: url)
+            defer { try? FileManager.default.removeItem(at: url) }
+            model.newDocument(file: url)
+            await model.aiTask?.value
+            return model.saveDocumentForm()
+        }
+        func policy() -> InsurancePolicy? { model.policies.first { $0.insurer == "Selftestkasse Versicherungen AG" } }
+
+        let first = await file(CannedAI.policy(premium: "380.50", year: next), "Police")
+        let added = policy()
+        check("S-061 a filed policy is added under Insurance", added?.kind == .healthBasic && added?.member == annika
+              && added?.termEnd == Day(next, 12, 31) && added?.paper == first && model.sidebar == .insurance)
+        check("S-061 its premium is a repeating expense from the new term", added?.premiumEntry?.amount == Decimal(string: "380.5")
+              && added?.premiumEntry?.recurrence == .monthly && added?.premiumEntry?.date == Day(next, 1, 1)
+              && added?.premiumEntry?.category == "Health insurance")
+        check("S-061 the paper is listed with the insurance papers", first?.section == .insurance || first?.isInsurancePaper == true)
+
+        let oldEntry = added?.premiumEntry
+        // One action per Undo, as when people file papers one at a time.
+        model.undoManager?.removeAllActions()
+        // A premium letter for the year after: the old premium stops the day before the new one.
+        _ = await file(CannedAI.policy(premium: "412.30", year: next + 1), "Praemie")
+        let updated = policy()
+        check("S-061 a premium letter updates the same policy", model.policies.filter { $0.insurer == "Selftestkasse Versicherungen AG" }.count == 1
+              && updated?.premium == Decimal(string: "412.3"))
+        check("S-061 the old premium ends the day before the new one", oldEntry?.endDate == Day(next, 12, 31)
+              && updated?.premiumEntry?.date == Day(next + 1, 1, 1) && updated?.premiumEntry !== oldEntry)
+        model.notice?.undo?()
+        check("S-061 Undo puts the old premium back", policy()?.premium == Decimal(string: "380.5") && oldEntry?.endDate == nil
+              && policy()?.premiumEntry === oldEntry)
+        model.undoManager?.removeAllActions()
+        let stillThere = policy()
+        if let stillThere {
+            if let entry = stillThere.premiumEntry { model.context.delete(entry) }
+            model.context.delete(stillThere)
+        }
+
+        // Without the AI, a paper filed as a policy is saved by Check Filed Papers, once.
+        model.settings.aiOn = false
+        model.aiOverride = nil
+        let paper = Document(title: "Selftest Mobiliar policy", kind: .policy, date: Day(Day.today.year, 3, 1))
+        paper.sender = "Selftest Mobiliar"
+        let paperFile = FileManager.default.temporaryDirectory.appending(path: "Selftest Mobiliar \(UUID().uuidString.prefix(6)).txt")
+        try? Data("Selftest Mobiliar policy \(UUID())".utf8).write(to: paperFile)
+        paper.path = (try? model.filer.add(paperFile, kind: .policy, title: paper.title, date: paper.date, person: nil)) ?? ""
+        try? FileManager.default.removeItem(at: paperFile)
+        model.context.insert(paper)
+        model.save()
+        check("S-061 an unlinked policy paper is waiting to be checked", model.papersToCheck.contains(paper))
+        model.undoManager?.removeAllActions()
+        model.checkFiledPapers()
+        await model.paperCheckTask?.value
+        let mobiliar = model.policies.first { $0.insurer == "Selftest Mobiliar" }
+        check("S-061 Check Filed Papers saves its policy", mobiliar?.paper == paper && model.settings.checkedPapers.contains(paper.uuid.uuidString))
+        check("S-061 a checked paper isn't read again", !model.papersToCheck.contains(paper))
+        model.notice?.undo?()
+        check("S-061 Undo removes the policy and lets the paper be checked again", !model.policies.contains { $0.insurer == "Selftest Mobiliar" }
+              && model.papersToCheck.contains(paper))
+
+        for document in model.fetch(Document.self) where document.member == annika || document == paper { model.context.delete(document) }
+        model.context.delete(annika)
+        model.settings.aiOn = wasOn
+        model.save()
+    }
 }
 
-/// Answers like the model would for a dentist's bill, without Ollama.
+/// Answers like the model would, without Ollama.
 private struct CannedAI: AIModel {
-    func answer(instructions: String, document: AIDocument, request: String, schema: [String: JSONValue]) async throws -> String {
-        #"{"type":"bill","title":"Dental check-up","sender":"Zahnarztpraxis Basel","date":"2026-11-24","amount":340,"due_date":"2026-12-24","person":"Frau Annika Selftest"}"#
+    let reply: String
+
+    static let dentist = #"{"type":"bill","title":"Dental check-up","sender":"Zahnarztpraxis Basel","date":"2026-11-24","amount":340,"due_date":"2026-12-24","person":"Frau Annika Selftest"}"#
+
+    /// A basic health insurance policy for a year, monthly premium.
+    static func policy(premium: String, year: Int) -> String {
+        #"{"type":"policy","title":"Health insurance \#(year)","sender":"Selftestkasse Versicherungen AG","date":"\#(year - 1)-10-01","amount":0,"due_date":"","record":"insurance","record_kind":"health_basic","reference":"77.123.456","cost":\#(premium),"frequency":"monthly","end_date":"\#(year)-12-31","notice_months":1,"item":"","person":"Annika Selftest"}"#
     }
+
+    func answer(instructions: String, document: AIDocument, request: String, schema: [String: JSONValue]) async throws -> String { reply }
 }

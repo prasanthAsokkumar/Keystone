@@ -149,6 +149,8 @@ final class HouseholdSettings {
     var aiOn: Bool = false
     var aiModel: String = "qwen2.5vl:7b"
     var aiEndpoint: String = "http://localhost:11434"
+    /// Papers "Check Filed Papers" has read (S-061), by uuid: read again, an old premium letter would bring back an old premium.
+    var checkedPapers: [String] = []
     /// The Calendar app calendar appointments sync with (S-044); empty while sync is off.
     var syncCalendarID: String = ""
     /// Events of appointments deleted in Keystone, to delete in Calendar at the next sync.
@@ -263,6 +265,8 @@ final class InsurancePolicy {
     var notes: String = ""
     /// The repeating expense that pays the premium.
     @Relationship(deleteRule: .nullify) var premiumEntry: Entry?
+    /// The paper the policy was last saved from (S-061), so "Check Filed Papers" skips it.
+    @Relationship(deleteRule: .nullify) var paper: Document?
     var order: Int = 0
     var createdAt: Date = Date.now
     var uuid: UUID = UUID()
