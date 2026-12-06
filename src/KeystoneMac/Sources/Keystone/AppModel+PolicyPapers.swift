@@ -6,7 +6,12 @@ import SwiftData
 /// with the premium as a repeating expense from the new term on. One notice says what was done and undoes all of it.
 extension AppModel {
     /// After filing: a paper the AI read as insurance, or (without the AI) one filed as a policy, saves its policy.
+    /// A contract, ID or receipt opens its Contracts & Dates form instead (S-065); without the AI, one filed as a contract.
     func followUp(_ document: Document, record: PaperRecord?) {
+        if let other = record ?? (document.kind == .contract ? PaperRecord(kind: .contract) : nil), other.kind != .insurance {
+            offerRecord(for: document, record: other)
+            return
+        }
         let insurance = record?.kind == .insurance ? record : (record == nil && document.kind == .policy ? PaperRecord(kind: .insurance) : nil)
         guard let insurance else { return }
         let saved = savePolicy(from: document, record: insurance)

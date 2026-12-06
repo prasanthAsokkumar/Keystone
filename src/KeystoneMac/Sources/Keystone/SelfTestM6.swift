@@ -13,6 +13,61 @@ extension SelfTest {
         await runLivePrices(model)
         runCardLayout(model)
         runWidget(model)
+        await runRecordPapers(model)
+    }
+
+    /// S-065 A filed contract, ID or receipt opens its Contracts & Dates form, filled in from the paper.
+    static func runRecordPapers(_ model: AppModel) async {
+        let wasOn = model.settings.aiOn
+        model.settings.aiOn = true
+        model.save()
+        let next = Day.today.year + 1
+        // Start on Documents, where filing happens. Opening the form while leaving Insurance can close it again at
+        // once (a SwiftUI inspector timing quirk seen only in the self-test so far).
+        model.sidebar = .documents
+        try? await Task.sleep(for: .seconds(0.5))
+        func file(_ reply: String?, _ name: String, kind: DocumentKind = .other) async -> Document? {
+            model.aiOverride = reply.map { CannedAI(reply: $0) }
+            if reply == nil { model.settings.aiOn = false }
+            defer { model.settings.aiOn = true }
+            let url = FileManager.default.temporaryDirectory.appending(path: "\(name) \(UUID().uuidString.prefix(6)).txt")
+            try? Data("Selftest record \(name) \(UUID())".utf8).write(to: url)
+            defer { try? FileManager.default.removeItem(at: url) }
+            model.newDocument(file: url)
+            await model.aiTask?.value
+            if reply == nil { model.documentForm?.kind = kind }
+            return model.saveDocumentForm()
+        }
+        let contractPaper = await file(#"{"type":"contract","title":"Mobile subscription","sender":"Selftestcom AG","date":"\#(next - 1)-11-01","amount":0,"due_date":"","record":"contract","record_kind":"mobile","reference":"CU-4471","cost":45.5,"frequency":"monthly","end_date":"\#(next)-10-31","notice_months":2,"item":"","person":""}"#, "Vertrag")
+        let contract = model.contractForm
+        check("S-065 a filed contract opens the contract form, filled in", contract?.editing == nil && contract?.provider == "Selftestcom AG"
+              && contract?.kind == .mobile && contract?.costText == Money.number(Decimal(string: "45.5")!)
+              && contract?.termEnd == Day(next, 10, 31).date() && contract?.noticeMonths == 2 && contract?.customerNumber == "CU-4471")
+        let saved = model.saveContractForm()
+        check("S-065 saving it adds the contract", saved?.provider == "Selftestcom AG" && contractPaper != nil)
+
+        _ = await file(#"{"type":"letter","title":"Passport","sender":"Passbüro Basel","date":"\#(next - 1)-01-10","amount":0,"due_date":"","record":"date","record_kind":"passport","reference":"","cost":0,"frequency":"once","end_date":"\#(next + 9)-01-09","notice_months":0,"item":"","person":""}"#, "Pass")
+        check("S-065 an ID opens the important date form with its expiry", model.dateForm?.kind == .passport
+              && model.dateForm?.date == Day(next + 9, 1, 9).date())
+        model.closeForms()
+
+        _ = await file(#"{"type":"invoice","title":"Receipt","sender":"Selftest Elektro","date":"\#(next - 1)-03-14","amount":899,"due_date":"","record":"warranty","record_kind":"","reference":"","cost":899,"frequency":"once","end_date":"","notice_months":0,"item":"Dishwasher Selftest 4","person":""}"#, "Quittung")
+        check("S-065 a receipt opens the warranty form with the item, store and price", model.warrantyForm?.item == "Dishwasher Selftest 4"
+              && model.warrantyForm?.store == "Selftest Elektro" && model.warrantyForm?.priceText == "899.00"
+              && model.warrantyForm?.receipt != nil)
+        model.closeForms()
+
+        _ = await file(nil, "Selftestcom Vertrag", kind: .contract)
+        check("S-065 without the AI, a paper filed as a contract opens the contract form", model.contractForm != nil)
+        model.closeForms()
+
+        if let saved { model.context.delete(saved) }
+        model.delete([contractPaper].compactMap { $0 } + model.fetch(Document.self).filter {
+            ["Passbüro Basel", "Selftest Elektro"].contains($0.sender) || $0.title.hasPrefix("Selftestcom Vertrag")
+        })
+        model.aiOverride = nil
+        model.settings.aiOn = wasOn
+        model.save()
     }
 
     /// S-064 Keystone writes the widget's summary next to its database; titles stay out while the lock is on.
@@ -364,6 +419,8 @@ extension SelfTest {
               && model.papersToCheck.contains(paper))
 
         for document in model.fetch(Document.self) where document.member == annika || document == paper { model.context.delete(document) }
+        // As the app's own delete does: a selection must never name a deleted document.
+        model.documentSelection = []
         model.context.delete(annika)
         model.settings.aiOn = wasOn
         model.save()

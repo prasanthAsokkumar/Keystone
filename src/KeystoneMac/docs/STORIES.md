@@ -686,7 +686,10 @@ Status: done (a WidgetKit extension built by build.sh into the app; add it with 
 As the user, filing a contract, ID or purchase receipt offers to add it under Contracts & dates.
 Screens: 17-contracts-dates.png
 Depends: S-060
-Status: todo
+Acceptance:
+- [unit] The AI's contract and date words map to Keystone's kinds.
+- [selftest] A filed contract opens the contract form filled in (provider, kind, cost, term end, notice, customer number) and saves; an ID opens the date form with its expiry; a receipt opens the warranty form with item, store, price and receipt; without the AI, a paper filed as a contract opens the contract form.
+Status: done (a contract or date the household already has opens for editing; bulk import doesn't ask the AI yet, so it offers nothing)
 
 ## Dropped
 

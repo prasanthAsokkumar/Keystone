@@ -6550,6 +6550,16 @@
         }
       }
     },
+    "Filled in from “%@”. Check it and save, or cancel.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aus «%@» ausgefüllt. Prüfe es und sichere es, oder brich ab."
+          }
+        }
+      }
+    },
     "Financial Year Starts In": {
       "localizations": {
         "de": {
