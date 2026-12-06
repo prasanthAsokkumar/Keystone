@@ -639,7 +639,11 @@ Status: done (Planning ▸ What If; changes kept in settings until Clear All, wi
 ### S-060 Read papers with the local AI
 As the user, with Ollama on, dropped bills, payslips, pension letters and policies fill in their forms and suggest entries.
 Screens: 26-settings-documents-ai.png, 34-form-pension-statement.png
-Status: todo
+Acceptance:
+- [unit] Answers are read into paper details, entries and pension figures; odd fields stay empty; names find one member.
+- [selftest] With a canned model, a new paper's form fills in, one entry opens the entry form, several the list to tick.
+- [snap] `settings-documents` has the Local AI section, off by default.
+Status: done (filing one paper, Suggest Entries… on a document, Read the Figures on a pension statement; the bulk list doesn't ask the AI yet)
 
 ### S-061 File insurance papers automatically
 As the user, a filed policy or premium letter updates the policy and its premium entry (with one Undo); "Check filed papers" does it for older ones.

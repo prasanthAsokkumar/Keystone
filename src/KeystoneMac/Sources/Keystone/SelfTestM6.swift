@@ -4,10 +4,11 @@ import KeystoneKit
 
 /// M6's checks, one block per story, after M5's.
 extension SelfTest {
-    static func runM6(_ model: AppModel) {
+    static func runM6(_ model: AppModel) async {
         runDocumentsFolder(model)
         runDrops(model)
         runScenario(model)
+        await runLocalAI(model)
     }
 
     /// S-057 Choosing another documents folder counts the filed papers it lacks and moves nothing.
@@ -116,5 +117,69 @@ extension SelfTest {
         check("S-059 Clear All empties the changes", model.scenarioChanges.isEmpty)
         model.notice?.undo?()
         check("S-059 Undo brings them back", model.scenarioChanges.count == 1)
+    }
+
+    /// S-060 With the local AI on, a paper fills in its form, a payslip suggests its entry and a pension letter its figures.
+    /// A canned model stands in for Ollama.
+    static func runLocalAI(_ model: AppModel) async {
+        let wasOn = model.settings.aiOn
+        model.aiOverride = CannedAI()
+        model.settings.aiOn = true
+        defer {
+            model.settings.aiOn = wasOn
+            model.aiOverride = nil
+            model.closeForms()
+        }
+        let file = FileManager.default.temporaryDirectory.appending(path: "Scan \(UUID().uuidString.prefix(6)).txt")
+        try? Data("Selftest scan, Zahnarztpraxis Basel, Anna Meier \(UUID())".utf8).write(to: file)
+        defer { try? FileManager.default.removeItem(at: file) }
+        let annika = Member(name: "Annika Selftest")
+        let fund = PensionAccount(name: "Selftest pension fund", pillar: .pensionFund)
+        model.context.insert(annika)
+        model.context.insert(fund)
+        model.save()
+        defer {
+            model.context.delete(annika)
+            model.context.delete(fund)
+            model.save()
+        }
+        model.newDocument(file: file)
+        check("S-060 the form says the local AI is reading", model.aiReading == file)
+        await model.aiTask?.value
+        let draft = model.documentForm
+        let anna: Member? = annika
+        check("S-060 the AI fills in the paper's form", draft?.kind == .bill && draft?.sender == "Zahnarztpraxis Basel"
+              && draft?.amount == 340 && draft?.hasDue == true && draft?.title == "Dental check-up")
+        check("S-060 the name on the paper picks the member", draft?.member == annika.persistentModelID)
+        check("S-060 reading is done", model.aiReading == nil)
+
+        model.show(suggested: [SuggestedEntry(description: "Roche salary", amount: 7200, isIncome: true, date: .today,
+                                              recurrence: .monthly, category: "Salary")],
+                   title: "Payslip", member: anna, reference: "selftest")
+        check("S-060 one suggested entry opens the entry form", model.entryForm?.kind == .income
+              && model.entryForm?.recurrence == .monthly && model.entryForm?.amountText == Money.number(7200))
+        model.closeForms()
+        model.show(suggested: [SuggestedEntry(description: "Coop", amount: 84, isIncome: false, date: .today, recurrence: .oneTime, category: "Groceries"),
+                               SuggestedEntry(description: "SBB", amount: 56, isIncome: false, date: .today, recurrence: .oneTime, category: "Transport")],
+                   title: "Card statement", member: nil, reference: "selftest-\(UUID())")
+        check("S-060 several suggested entries open the list to tick", model.statementReview?.rows.count == 2
+              && model.statementReview?.rows.allSatisfy(\.isTicked) == true)
+        model.statementReview = nil
+
+        var statement = StatementDraft(account: fund)
+        statement.balanceText = ""
+        statement.fill(with: PensionLetter(pillar: .pensionFund, provider: "Pensionskasse", date: Day(2026, 1, 1), balance: 84250,
+                                           paidIn: nil, projectedCapital: 412000, projectedPension: nil, buyIn: 15000, person: ""))
+        check("S-060 a pension letter fills the statement's figures", statement.balance == 84250 && statement.buyInText == Money.number(15000)
+              && statement.paidInText.isEmpty)
+        check("S-060 the AI's problems are said plainly",
+              AppModel.aiProblem(AIError.modelMissing("qwen2.5vl:7b")).contains("ollama pull qwen2.5vl:7b"))
+    }
+}
+
+/// Answers like the model would for a dentist's bill, without Ollama.
+private struct CannedAI: AIModel {
+    func answer(instructions: String, document: AIDocument, request: String, schema: [String: JSONValue]) async throws -> String {
+        #"{"type":"bill","title":"Dental check-up","sender":"Zahnarztpraxis Basel","date":"2026-11-24","amount":340,"due_date":"2026-12-24","person":"Frau Annika Selftest"}"#
     }
 }

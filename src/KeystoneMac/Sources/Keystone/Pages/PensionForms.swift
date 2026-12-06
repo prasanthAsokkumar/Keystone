@@ -114,6 +114,18 @@ struct StatementForm: View {
                     Text("None").tag(PersistentIdentifier?.none)
                     ForEach(letters) { Text("\($0.title) · \(Formats.date($0.date))").tag(PersistentIdentifier?.some($0.persistentModelID)) }
                 }
+                // The local AI reads the figures from the chosen letter (S-060).
+                if model.ai != nil, let letter = draft.document.flatMap(model.document), model.filer.exists(letter.path) {
+                    let file = model.filer.url(letter.path)
+                    if model.aiReading == file {
+                        AIReadingRow()
+                    } else {
+                        LabeledContent("Local AI") {
+                            Button("Read the Figures") { model.readPensionLetter(file) }
+                                .help("Fill in this statement from the letter, read on this Mac")
+                        }
+                    }
+                }
             }
             Section {
                 FormButtons(isNew: draft.editing == nil,

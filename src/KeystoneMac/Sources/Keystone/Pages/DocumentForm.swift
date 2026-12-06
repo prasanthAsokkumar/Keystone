@@ -25,6 +25,7 @@ struct DocumentForm: View {
                             .truncationMode(.middle)
                     }
                 }
+                if let file = draft.file, model.aiReading == file { AIReadingRow() }
                 Picker("Type", selection: binding.kind) {
                     ForEach(DocumentKind.allCases, id: \.self) { Text($0.title).tag($0) }
                 }
@@ -172,5 +173,17 @@ private struct PlanKey: Equatable {
         every = draft.everyMonths
         amount = draft.amount
         first = draft.hasDue ? draft.dueDate : draft.date
+    }
+}
+
+/// While the local AI reads a paper: the form stays usable, and what it finds fills the fields left as they were.
+struct AIReadingRow: View {
+    var body: some View {
+        LabeledContent {
+            ProgressView().controlSize(.small)
+        } label: {
+            Label("Reading with the local AI…", systemImage: "sparkles")
+                .foregroundStyle(.secondary)
+        }
     }
 }

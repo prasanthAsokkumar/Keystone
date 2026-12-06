@@ -245,6 +245,10 @@ struct DocumentsPage: View {
                 }
                 Button("Edit") { model.edit(document) }
                 Button("Add Warranty…") { model.newWarranty(receipt: document) }
+                if model.ai != nil {
+                    Button("Suggest Entries…") { model.suggestEntries(from: document) }
+                        .disabled(!model.filer.exists(document.path))
+                }
             }
             let documents = ids.compactMap(model.document)
             if !documents.isEmpty {

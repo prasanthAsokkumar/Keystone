@@ -145,6 +145,10 @@ final class HouseholdSettings {
     var listSorts: [String] = []
     /// The what-if changes being tried (S-059), as JSON; kept until the user clears them.
     var scenario: String = ""
+    /// Read papers with a local model in Ollama (S-060); off until the user turns it on.
+    var aiOn: Bool = false
+    var aiModel: String = "qwen2.5vl:7b"
+    var aiEndpoint: String = "http://localhost:11434"
     /// The Calendar app calendar appointments sync with (S-044); empty while sync is off.
     var syncCalendarID: String = ""
     /// Events of appointments deleted in Keystone, to delete in Calendar at the next sync.

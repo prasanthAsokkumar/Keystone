@@ -49,7 +49,7 @@ enum SettingsTab: String, CaseIterable, Identifiable {
         switch self {
         case .general: "General"
         case .accounts: "Accounts"
-        case .documents: "Documents"
+        case .documents: "Documents & AI"
         case .reminders: "Reminders & Calendar"
         case .backupLock: "Backup & Lock"
         case .appearance: "Appearance"
@@ -151,6 +151,7 @@ struct DocumentsSettings: View {
             Text("Files are filed as Member/Year/Type/Date Title. Changing the folder doesn’t move files already filed. Scans your phone saves into its Inbox folder are offered for filing.")
                 .font(.footnote).foregroundStyle(.secondary)
         }
+        LocalAISection()
         .alert("Use This Folder?", isPresented: Binding { pending != nil } set: { if !$0 { pending = nil } }, presenting: pending) { folder in
             Button("Use Folder") { model.setDocumentsFolder(folder.url) }
             Button("Cancel", role: .cancel) {}
@@ -179,5 +180,75 @@ struct DocumentsSettings: View {
         panel.prompt = String(localized: "Use Folder")
         panel.directoryURL = model.documentsRoot
         if panel.runModal() == .OK, let url = panel.url { use(url) }
+    }
+}
+
+/// Settings ▸ Documents & AI: the local model that reads papers (S-060). Off by default; papers never leave the Mac.
+struct LocalAISection: View {
+    @Environment(AppModel.self) private var model
+    @Query private var settings: [HouseholdSettings]
+    @State private var status: Status = .unknown
+
+    enum Status: Equatable {
+        case unknown, checking, ready([String]), failed(String)
+    }
+
+    var body: some View {
+        let on = settings.first?.aiOn ?? false
+        Section {
+            Toggle("Read Papers with the Local AI", isOn: Binding { on } set: {
+                model.settings.aiOn = $0
+                model.save()
+                if $0 { check() }
+            })
+            if on {
+                LabeledContent("Model") {
+                    HStack(spacing: Space.sm) {
+                        TextField("Model", text: Binding { settings.first?.aiModel ?? "" } set: {
+                            model.settings.aiModel = $0
+                            model.save()
+                        })
+                        .labelsHidden()
+                        .frame(width: Layout.popoverWidth / 2)
+                        Button("Check") { check() }
+                    }
+                }
+                statusLine
+            }
+        } header: {
+            Text("Local AI")
+        } footer: {
+            Text("Ollama reads new papers on this Mac and fills in their forms; papers never leave it. Install the Ollama app and run “ollama pull qwen2.5vl:7b” once.")
+                .font(.footnote).foregroundStyle(.secondary)
+        }
+        .task(id: on) { if on, status == .unknown { check() } }
+    }
+
+    @ViewBuilder
+    private var statusLine: some View {
+        switch status {
+        case .unknown: EmptyView()
+        case .checking:
+            LabeledContent("Ollama") { ProgressView().controlSize(.small) }
+        case .ready(let models):
+            let wanted = settings.first?.aiModel ?? ""
+            if models.contains(wanted) {
+                LabeledContent("Ollama") { Label("Ready", systemImage: "checkmark.circle").foregroundStyle(Tone.income) }
+            } else {
+                LabeledContent("Ollama") {
+                    Label("“\(wanted)” isn’t installed", systemImage: "exclamationmark.triangle").foregroundStyle(Tone.warning)
+                }
+            }
+        case .failed(let message):
+            Text(message).font(.callout).foregroundStyle(Tone.warning)
+        }
+    }
+
+    private func check() {
+        status = .checking
+        Task {
+            do { status = .ready(try await model.installedModels()) }
+            catch { status = .failed(AppModel.aiProblem(error)) }
+        }
     }
 }

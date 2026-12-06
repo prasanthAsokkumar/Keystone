@@ -24,6 +24,12 @@ public struct BankStatement: Equatable, Sendable {
     public var iban: String?
     public var closingBalance: Decimal?
     public var lines: [BankLine]
+
+    public init(iban: String? = nil, closingBalance: Decimal? = nil, lines: [BankLine]) {
+        self.iban = iban
+        self.closingBalance = closingBalance
+        self.lines = lines
+    }
 }
 
 public enum StatementError: Error, Equatable {

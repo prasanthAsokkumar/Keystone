@@ -70,6 +70,16 @@ once there; a new watcher is one line in `start`, with the modes it skips.
   rows' context menus (Move To, Member, List Under): a segmented picker and a menu can't take drops.
 - `AppModel+Drops.swift` applies them, each with Undo through `registerUndo`.
 
+## Local AI
+
+- `KeystoneKit/LocalAI.swift`: `AIModel` is the seam. `Ollama` (http://localhost:11434, `keep_alive` 30m, context sized
+  to the paper) in the app; `CannedAI` in the self-test and `FakeModel` in unit tests, so neither needs Ollama.
+  `AIDocument.read` sends a PDF's text, or a picture (PNG, 1280 px) of a scan or photo, which the vision model reads.
+- `PaperAI.swift` holds the questions (instructions + JSON schema) and reads the answers: paper details, entries,
+  pension figures. `People.match` maps the name on a paper to a member (a shared family name alone means shared).
+- `AppModel+AI.swift`: off unless Settings ▸ Documents & AI turns it on. Answers fill only fields the user left as
+  they were; a QR-bill's amount, payee and due date always win. A live test runs with `KEYSTONE_LIVE_AI=1`.
+
 ## Threading
 
 Everything in the app target runs on the main actor. Reading PDF text, scanning QR-bills and reading the earlier

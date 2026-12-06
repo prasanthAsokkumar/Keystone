@@ -137,7 +137,10 @@ extension AppModel {
         if file == nil { draft.kind = .bill }
         documentForm = draft
         sidebar = .documents
-        if let file { readQrBill(file) }
+        if let file {
+            readQrBill(file)
+            readWithAI(file)
+        }
     }
 
     func edit(_ document: Document) {

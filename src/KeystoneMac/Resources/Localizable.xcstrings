@@ -3578,6 +3578,16 @@
         }
       }
     },
+    "Can’t reach Ollama at %@. Open the Ollama app, or turn the local AI off in Settings.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ollama ist unter %@ nicht erreichbar. Öffne die Ollama-App oder schalte die lokale KI in den Einstellungen aus."
+          }
+        }
+      }
+    },
     "Car and Motorbike": {
       "localizations": {
         "de": {
@@ -3724,6 +3734,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Änderungen"
+          }
+        }
+      }
+    },
+    "Check": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Prüfen"
           }
         }
       }
@@ -4914,6 +4934,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Dokumente"
+          }
+        }
+      }
+    },
+    "Documents & AI": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dokumente & KI"
           }
         }
       }
@@ -6328,6 +6358,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Dateien werden als Mitglied/Jahr/Art/Datum Titel abgelegt. Ein neuer Ordner verschiebt schon abgelegte Dateien nicht. Scans, die dein Telefon in den Ordner «Inbox» sichert, werden zum Ablegen angeboten."
+          }
+        }
+      }
+    },
+    "Fill in this statement from the letter, read on this Mac": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Diesen Auszug aus dem Brief ausfüllen, gelesen auf diesem Mac"
           }
         }
       }
@@ -8110,6 +8150,16 @@
         }
       }
     },
+    "Local AI": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Lokale KI"
+          }
+        }
+      }
+    },
     "Lock Keystone": {
       "localizations": {
         "de": {
@@ -8452,6 +8502,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Mobil"
+          }
+        }
+      }
+    },
+    "Model": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Modell"
           }
         }
       }
@@ -9786,6 +9846,36 @@
           "stringUnit": {
             "state": "translated",
             "value": "Oft ab dem 3. oder 4. Tag; der Arbeitsvertrag oder das Personalreglement sagt es."
+          }
+        }
+      }
+    },
+    "Ollama": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ollama"
+          }
+        }
+      }
+    },
+    "Ollama couldn’t read the paper: %@": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ollama konnte das Papier nicht lesen: %@"
+          }
+        }
+      }
+    },
+    "Ollama reads new papers on this Mac and fills in their forms; papers never leave it. Install the Ollama app and run “ollama pull qwen2.5vl:7b” once.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ollama liest neue Papiere auf diesem Mac und füllt ihre Formulare aus; die Papiere verlassen ihn nie. Installiere die Ollama-App und führe einmal «ollama pull qwen2.5vl:7b» aus."
           }
         }
       }
@@ -11188,12 +11278,62 @@
         }
       }
     },
+    "Read Papers with the Local AI": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Papiere mit der lokalen KI lesen"
+          }
+        }
+      }
+    },
+    "Read the Figures": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Zahlen auslesen"
+          }
+        }
+      }
+    },
     "Reading Earlier Keystone…": {
       "localizations": {
         "de": {
           "stringUnit": {
             "state": "translated",
             "value": "Früheres Keystone wird gelesen …"
+          }
+        }
+      }
+    },
+    "Reading with the local AI…": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Die lokale KI liest …"
+          }
+        }
+      }
+    },
+    "Reading “%@” with the local AI…": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Die lokale KI liest «%@» …"
+          }
+        }
+      }
+    },
+    "Ready": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bereit"
           }
         }
       }
@@ -12464,6 +12604,16 @@
         }
       }
     },
+    "Suggest Entries…": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Einträge vorschlagen …"
+          }
+        }
+      }
+    },
     "Summary as PDF…": {
       "localizations": {
         "de": {
@@ -12830,6 +12980,16 @@
         }
       }
     },
+    "The file of “%@” is no longer in the documents folder.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Die Datei von «%@» ist nicht mehr im Dokumentordner."
+          }
+        }
+      }
+    },
     "The folder to save phone scans into. Keystone offers each new file for filing.": {
       "localizations": {
         "de": {
@@ -12880,12 +13040,68 @@
         }
       }
     },
+    "The local AI couldn’t read the paper: %@": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Die lokale KI konnte das Papier nicht lesen: %@"
+          }
+        }
+      }
+    },
+    "The local AI found no income or expenses in “%@”.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Die lokale KI hat in «%@» keine Einnahmen oder Ausgaben gefunden."
+          }
+        }
+      }
+    },
+    "The local AI took too long to answer. Fill in the form by hand, or try a shorter paper.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Die lokale KI hat zu lange gebraucht. Füll das Formular von Hand aus oder versuche ein kürzeres Papier."
+          }
+        }
+      }
+    },
+    "The local AI’s answer couldn’t be read. Fill in the form by hand, or try again.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Die Antwort der lokalen KI liess sich nicht lesen. Füll das Formular von Hand aus oder versuche es nochmals."
+          }
+        }
+      }
+    },
     "The lock stays off: Touch ID or your password wasn’t confirmed.": {
       "localizations": {
         "de": {
           "stringUnit": {
             "state": "translated",
             "value": "Die Sperre bleibt aus: Touch ID oder dein Passwort wurde nicht bestätigt."
+          }
+        }
+      }
+    },
+    "The model “%@” isn’t installed. In Terminal, run: ollama pull %@": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Das Modell «%1$@» ist nicht installiert. Führe im Terminal aus: ollama pull %2$@"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "new",
+            "value": "The model “%1$@” isn’t installed. In Terminal, run: ollama pull %2$@"
           }
         }
       }
@@ -14804,6 +15020,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "«%@» ist wieder offen"
+          }
+        }
+      }
+    },
+    "“%@” isn’t installed": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "«%@» ist nicht installiert"
           }
         }
       }

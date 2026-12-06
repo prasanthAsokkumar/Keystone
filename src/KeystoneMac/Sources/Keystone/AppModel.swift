@@ -45,6 +45,11 @@ final class AppModel {
     var bulkImport: BulkImport?
     /// Reading QR-bills of files just added (S-015); the self-test waits for it.
     var qrReading: Task<Void, Never>?
+    /// The local AI reading a paper (S-060): what it is reading, so the form can say so; the self-test waits for it.
+    var aiReading: URL?
+    var aiTask: Task<Void, Never>?
+    /// A stand-in model for the self-test, so it never needs Ollama.
+    var aiOverride: (any AIModel)?
     /// Reading the words of filed documents (S-016).
     var textReading: Task<Void, Never>?
     var accountSheet: AccountDraft?
