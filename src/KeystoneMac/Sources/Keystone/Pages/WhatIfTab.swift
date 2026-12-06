@@ -220,8 +220,7 @@ private struct ScenarioChart: View {
                     .foregroundStyle(by: .value("Line", label(point.series)))
                     .lineStyle(point.series == "history" ? StrokeStyle(lineWidth: 2) : StrokeStyle(lineWidth: 2, dash: [4, 4]))
             }
-            .chartForegroundStyleScale(domain: changed ? [label("history"), label("now"), label("changes")] : [label("history"), label("now")],
-                                       range: changed ? [Palette.accent, Palette.accent.opacity(0.5), Color.purple] : [Palette.accent, Palette.accent.opacity(0.5)])
+            .chartForegroundStyleScale(domain: domain, range: range)
             .chartYAxis {
                 AxisMarks { value in
                     AxisGridLine()
@@ -233,6 +232,17 @@ private struct ScenarioChart: View {
             .accessibilityLabel("Cash over time, now and with the changes")
             GuideNote("A guide, not advice. The lines place repeating entries on their dates and spread the usual one-time spending over the days.")
         }
+    }
+
+    // Apart from the chart: inline, these took the type checker two seconds.
+    private var domain: [String] {
+        let lines: [String] = ["history", "now"] + (changed ? ["changes"] : [])
+        return lines.map(label)
+    }
+
+    private var range: [Color] {
+        let colors: [Color] = [Palette.accent, Palette.accent.opacity(0.5)]
+        return changed ? colors + [Color.purple] : colors
     }
 
     private func label(_ series: String) -> String {

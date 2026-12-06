@@ -12,6 +12,43 @@ extension SelfTest {
         await runPolicyPapers(model)
         await runLivePrices(model)
         runCardLayout(model)
+        runWidget(model)
+    }
+
+    /// S-064 Keystone writes the widget's summary next to its database; titles stay out while the lock is on.
+    static func runWidget(_ model: AppModel) {
+        let today = Day.today
+        let before = model.widgetData()
+        let task = TaskItem(title: "Selftest widget task", due: today.adding(days: -2))
+        let appointment = Appointment(title: "Selftest widget appointment", start: Date.now.addingTimeInterval(3_600),
+                                      end: Date.now.addingTimeInterval(7_200))
+        let far = Appointment(title: "Selftest far appointment", start: Date.now.addingTimeInterval(40 * 86_400),
+                              end: Date.now.addingTimeInterval(40 * 86_400 + 3_600))
+        model.context.insert(task)
+        model.context.insert(appointment)
+        model.context.insert(far)
+        model.save()
+        let data = model.widgetData()
+        check("S-064 an open task counts, overdue when its day has passed",
+              data.tasks.count == before.tasks.count + 1 && data.tasks.overdue == before.tasks.overdue + 1)
+        check("S-064 appointments of the next 14 days are listed, later ones not",
+              data.appointments.count == before.appointments.count + 1
+              && data.appointments.items.contains { $0.title == "Selftest widget appointment" })
+        check("S-064 every label is there in the app's language", WidgetData.labelKeys.allSatisfy { data.labels[$0] != nil })
+        let wasLocked = model.settings.lockOn
+        model.settings.lockOn = true
+        let locked = model.widgetData()
+        check("S-064 with the app lock on, counts stay and titles go", locked.detailsHidden && locked.tasks.count == data.tasks.count
+              && (locked.tasks.items + locked.bills.items + locked.appointments.items).allSatisfy { $0.title.isEmpty })
+        model.settings.lockOn = wasLocked
+        model.writeWidget()
+        let written = (try? Data(contentsOf: model.widgetFile)).flatMap { try? JSONDecoder().decode(WidgetData.self, from: $0) }
+        check("S-064 the summary is written next to the test database", model.widgetFile.path.hasPrefix("/tmp")
+              || model.widgetFile.path.hasPrefix("/private/tmp") ? written?.tasks.count == data.tasks.count : false)
+        model.context.delete(task)
+        model.context.delete(appointment)
+        model.context.delete(far)
+        model.save()
     }
 
     /// S-063 Overview and Insurance cards move and fold; the layout is kept with the household.

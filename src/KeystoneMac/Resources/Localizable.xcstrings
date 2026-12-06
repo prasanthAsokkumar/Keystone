@@ -799,6 +799,32 @@
         }
       }
     },
+    "%lld": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld"
+          }
+        }
+      }
+    },
+    "%lld %@": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$lld %2$@"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "new",
+            "value": "%1$lld %2$@"
+          }
+        }
+      }
+    },
     "%lld Days Before": {
       "localizations": {
         "de": {
@@ -1215,6 +1241,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "+%lld weitere"
+          }
+        }
+      }
+    },
+    "+{0} more": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "+{0} weitere"
           }
         }
       }
@@ -3254,6 +3290,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Rechnungen am Vortag und am Tag selbst, Aufgaben, Kündigungsfristen 30 und 7 Tage vorher, wichtige Daten, Garantien, Medikamente, Arztzeugnisse und Säule 3a als Mitteilung zu dieser Zeit; Termine zu ihrer eigenen Erinnerung."
+          }
+        }
+      }
+    },
+    "Bills to Pay": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Zu zahlende Rechnungen"
           }
         }
       }
@@ -9550,6 +9596,16 @@
         }
       }
     },
+    "No bills to pay": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Keine Rechnungen zu zahlen"
+          }
+        }
+      }
+    },
     "No bookings found in “%@”.": {
       "localizations": {
         "de": {
@@ -9920,6 +9976,16 @@
         }
       }
     },
+    "Nothing planned": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nichts geplant"
+          }
+        }
+      }
+    },
     "Nothing planned.": {
       "localizations": {
         "de": {
@@ -9946,6 +10012,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Noch nichts zu sammeln: Erfasse zuerst Einkommen, Konten oder Versicherungen."
+          }
+        }
+      }
+    },
+    "Nothing to do": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nichts zu tun"
           }
         }
       }
@@ -10244,6 +10320,16 @@
         }
       }
     },
+    "Open Keystone once to show your tasks, bills and appointments here.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Öffne Keystone einmal, um hier deine Aufgaben, Rechnungen und Termine zu sehen."
+          }
+        }
+      }
+    },
     "Open Privacy Settings": {
       "localizations": {
         "de": {
@@ -10380,6 +10466,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Überziehungslimite (optional)"
+          }
+        }
+      }
+    },
+    "Overdue": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Überfällig"
           }
         }
       }
@@ -13656,6 +13752,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Titel"
+          }
+        }
+      }
+    },
+    "Titles are hidden while the app lock is on.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Titel sind verborgen, solange die App-Sperre an ist."
           }
         }
       }

@@ -2,6 +2,7 @@ import AppKit
 import IOKit.pwr_mgt
 import KeystoneKit
 import SwiftUI
+import WidgetKit
 
 /// Screenshot mode for agents.
 ///   APP_STORE=/tmp/test.store APP_SNAPSHOT=/tmp/shots ~/Applications/Keystone.app/Contents/MacOS/Keystone
@@ -58,6 +59,11 @@ enum Snapshot {
                 try? await Task.sleep(for: .seconds(1.5))
                 capture(to: "\(dir)/search-\(mode).png")
                 model.clearSearch()
+            }
+            // S-064: the desktop widget in its three sizes, from the seed's summary ("widget").
+            if only == nil || only?.contains("widget") == true {
+                model.writeWidget()
+                for mode in ["light", "dark"] { renderWidgets(model.widgetData(), dark: mode == "dark", to: "\(dir)/widget-\(mode).png") }
             }
             // Each Transactions tab, then the entry form and the sheets ("forms").
             for mode in ["light", "dark"] where only == nil || only?.contains("forms") == true {
@@ -335,6 +341,31 @@ enum Snapshot {
     /// permission for the app that started this one (your terminal, or Claude).
     /// Without it, falls back to drawing the view hierarchy, which leaves
     /// sidebars and glass blank.
+    /// The widget's sizes side by side, drawn on a desktop-like background with the system's widget corner.
+    private static func renderWidgets(_ data: WidgetData, dark: Bool, to path: String) {
+        let sizes: [(WidgetFamily, CGSize)] = [(.systemSmall, CGSize(width: 170, height: 170)), // grid: ok macOS widget sizes
+                                               (.systemMedium, CGSize(width: 364, height: 170)), // grid: ok macOS widget sizes
+                                               (.systemLarge, CGSize(width: 364, height: 382))] // grid: ok macOS widget sizes
+        let sheet = HStack(alignment: .top, spacing: Space.xl) {
+            ForEach(sizes.indices, id: \.self) { index in
+                let (family, size) = sizes[index]
+                KeystoneWidgetView(data: data, now: .now, family: family)
+                    .padding(16)
+                    .frame(width: size.width, height: size.height)
+                    .background(.background.secondary, in: RoundedRectangle(cornerRadius: 22, style: .continuous)) // grid: ok the system's widget corner
+            }
+        }
+        .padding(Space.xl)
+        .background(dark ? Color.black : Color(white: 0.85))
+        .environment(\.colorScheme, dark ? .dark : .light)
+        .tint(Palette.accent)
+        let renderer = ImageRenderer(content: sheet)
+        renderer.scale = 2
+        guard let image = renderer.cgImage else { return }
+        let rep = NSBitmapImageRep(cgImage: image)
+        try? rep.representation(using: .png, properties: [:])?.write(to: URL(fileURLWithPath: path))
+    }
+
     private static func capture(to path: String, window: NSWindow? = nil) {
         // Another app can hide this one while snapshots run (computer use hides
         // apps it does not control). Hidden windows cannot be captured.

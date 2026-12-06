@@ -88,3 +88,15 @@ app's database run in `Task.detached` and hand plain values back.
 ## Reviews
 
 `docs/architecture-review-<date>.md` keeps each check-in's candidates; `docs/FIXLOG.md` keeps bugs and their rules.
+
+## Desktop widget
+
+- `Widget/WidgetMain.swift` (entry, timeline), `Sources/Keystone/Widget/WidgetViews.swift` (views) and
+  `Sources/KeystoneKit/WidgetData.swift` (the summary and its dates) are compiled together by `build.sh` with
+  `swiftc` into `Keystone.app/Contents/PlugIns/KeystoneWidget.appex` (bundle id `ch.keystone.native.widget`). A Swift
+  package can't make an app extension. The views and data are compiled into the app too, so snapshots draw them
+  (`widget-light.png`); `WidgetData.swift` therefore uses nothing else from KeystoneKit.
+- The widget is sandboxed (`Widget/KeystoneWidget.entitlements`) and may read only
+  `~/Library/Application Support/KeystoneMac/`. Keystone writes `widget.json` there with every reminder update
+  (`AppModel+Widget.swift`); test and snapshot stores write next to their /tmp store. Titles are left out while the
+  app lock is on. The widget reads it again every 15 minutes and at midnight.

@@ -55,8 +55,45 @@ fi
 if [[ -f "$here/Resources/Localizable.xcstrings" ]]; then
   xcrun xcstringstool compile "$here/Resources/Localizable.xcstrings" --output-directory "$app/Contents/Resources" >/dev/null
 fi
+# The desktop widget (S-064): a WidgetKit extension built with swiftc, as a Swift package can't make an .appex. It is
+# rebuilt only when one of its three source files changed.
+widget_bin="$HOME/Library/Developer/$name/widget/KeystoneWidget"
+widget_sources=("$here/Widget/WidgetMain.swift" "$here/Sources/Keystone/Widget/WidgetViews.swift" "$here/Sources/KeystoneKit/WidgetData.swift")
+if [[ ! -x "$widget_bin" || -n "$(find "${widget_sources[@]}" -newer "$widget_bin" | head -1)" ]]; then
+  mkdir -p "${widget_bin:h}"
+  xcrun swiftc -target "$(uname -m)-apple-macos26.0" -sdk "$(xcrun --sdk macosx --show-sdk-path)" \
+    -parse-as-library -application-extension -O -module-name KeystoneWidget -framework WidgetKit -framework SwiftUI \
+    -Xlinker -e -Xlinker _NSExtensionMain "${widget_sources[@]}" -o "$widget_bin" 2>&1 | grep -E "error|warning" || true
+  [[ -x "$widget_bin" ]] || { echo "widget build failed"; exit 1; }
+fi
+appex="$app/Contents/PlugIns/KeystoneWidget.appex"
+mkdir -p "$appex/Contents/MacOS"
+cp "$widget_bin" "$appex/Contents/MacOS/KeystoneWidget"
+cat > "$appex/Contents/Info.plist" <<PLIST
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+    <key>CFBundleName</key><string>Keystone</string>
+    <key>CFBundleDisplayName</key><string>Keystone</string>
+    <key>CFBundleIdentifier</key><string>ch.keystone.native.widget</string>
+    <key>CFBundleExecutable</key><string>KeystoneWidget</string>
+    <key>CFBundlePackageType</key><string>XPC!</string>
+    <key>CFBundleVersion</key><string>1</string>
+    <key>CFBundleShortVersionString</key><string>1.0</string>
+    <key>LSMinimumSystemVersion</key><string>26.0</string>
+    <key>NSExtension</key>
+    <dict>
+        <key>NSExtensionPointIdentifier</key><string>com.apple.widgetkit-extension</string>
+    </dict>
+</dict>
+</plist>
+PLIST
 xattr -cr "$app"
+codesign --force --sign "$identity" --entitlements "$here/Widget/KeystoneWidget.entitlements" "$appex" 2>&1 | grep -v "replacing existing signature" || true
 codesign --force --sign "$identity" "$app" 2>&1 | grep -v "replacing existing signature" || true
+# Tell macOS about the widget now, rather than at its next scan.
+/System/Library/Frameworks/CoreServices.framework/Frameworks/LaunchServices.framework/Support/lsregister -f "$app" >/dev/null 2>&1 || true
 echo "installed $app (signed: ${identity})"
 
 if [[ " $* " == *" --open "* ]]; then

@@ -92,3 +92,13 @@ Cause: the row of the deleted policy redrew before the page's `@Query` dropped i
 that no longer had a context.
 Fix: `PolicyRow` draws nothing for a policy without a context or marked deleted.
 Rule: a row view for a model that Undo can delete checks `modelContext != nil && !isDeleted` before reading it.
+
+## Builds took hours (S-064)
+
+Symptom: `./build.sh` and `swift test` ran for an hour or more.
+Cause: the Mac was swapping (11 GB), and two expressions made the type checker work for seconds each: one
+`WidgetData(...)` call with nested closures and maps, and the What If chart's `chartForegroundStyleScale` with ternaries
+of array literals.
+Fix: built in small typed steps (`widgetTasks`, `widgetBills`…; the chart's `domain` and `range` properties).
+Rule: keep big initialisers and chart modifiers free of nested closures and ternaries over literals; check with
+`-Xswiftc -Xfrontend -Xswiftc -warn-long-expression-type-checking=500` when a build gets slow.

@@ -676,7 +676,11 @@ Status: done (chevron folds; the ⋯ menu and the title's context menu move; Vie
 ### S-064 See open tasks, bills and appointments in a widget
 As the user, I add a small, medium or large widget to the desktop showing open tasks, bills to pay and the next appointments.
 Screens: none (widget snapshot)
-Status: todo
+Acceptance:
+- [unit] Days are said as Overdue, Today, Tomorrow or a date; appointments show their time and are never overdue; the summary reads back as written.
+- [selftest] An open task counts (overdue when past), appointments of the next 14 days are listed, labels are complete, the lock hides titles, the summary is written next to the database.
+- [snap] `widget-light`/`-dark` show the small, medium and large sizes.
+Status: done (a WidgetKit extension built by build.sh into the app; add it with Edit Widgets on the desktop or in Notification Centre)
 
 ### S-065 Offer to save records from filed contracts and IDs
 As the user, filing a contract, ID or purchase receipt offers to add it under Contracts & dates.

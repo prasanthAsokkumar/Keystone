@@ -125,6 +125,8 @@ extension AppModel {
     }
 
     func updateReminders() async {
+        // The widget shows the same things, so it is brought up to date with them.
+        writeWidget()
         let plan = settings.remindersOn ? reminderPlan() : []
         plannedReminders = plan
         await notifications.replace(with: plan)
