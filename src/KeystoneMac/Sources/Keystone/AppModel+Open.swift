@@ -5,7 +5,7 @@ import KeystoneKit
 /// Something Keystone can show: its place, and its form when it has one. The Overview's rows and search's results
 /// (and later the widget) open things through it.
 enum ItemLink: Equatable {
-    case document(PersistentIdentifier), bills
+    case document(PersistentIdentifier), bills, inbox
     case entry(PersistentIdentifier), task(PersistentIdentifier), tasks, appointment(PersistentIdentifier)
     case policy(PersistentIdentifier), contract(PersistentIdentifier), date(PersistentIdentifier)
     case warranty(PersistentIdentifier), debt(PersistentIdentifier), asset(PersistentIdentifier)
@@ -23,6 +23,9 @@ extension AppModel {
             if let document = context.model(for: id) as? Document { edit(document) }
         case .bills:
             sidebar = .documents
+        case .inbox:
+            sidebar = .documents
+            fileInbox()
         case .task(let id):
             show(.tasks)
             if let task = task(id) { edit(task) }

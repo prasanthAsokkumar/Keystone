@@ -436,5 +436,11 @@ enum SeedData {
             }
         }
         model.save()
+        // One phone scan waiting in the inbox folder (S-053), an hour old so it's offered at once.
+        let inbox = model.inboxFolder
+        try? FileManager.default.createDirectory(at: inbox, withIntermediateDirectories: true)
+        let scan = inbox.appending(path: "Scan \(today.iso) 0812.pdf")
+        try? Data("Made-up scan of a parking fine from the Kantonspolizei Basel-Stadt".utf8).write(to: scan)
+        try? FileManager.default.setAttributes([.modificationDate: Date.now.addingTimeInterval(-3600)], ofItemAtPath: scan.path)
     }
 }

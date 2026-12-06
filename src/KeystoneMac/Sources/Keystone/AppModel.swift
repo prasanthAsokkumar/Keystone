@@ -77,6 +77,9 @@ final class AppModel {
     var backupError: String?
     var backupVersion = 0
     var backupTask: Task<Void, Never>?
+    /// Scans in the documents folder's Inbox waiting to be filed (S-053).
+    var inboxFiles: [URL] = []
+    var inboxTask: Task<Void, Never>?
     /// The app lock (S-051). Test and snapshot stores never show a Touch ID prompt.
     var isLocked = false
     var isUnlocking = false

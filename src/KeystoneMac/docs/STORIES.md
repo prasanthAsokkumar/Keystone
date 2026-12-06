@@ -456,7 +456,7 @@ Acceptance:
 - [unit] Each kind appears in its window and can be hidden with the filter; hidden kinds are remembered.
 - [self] "Open" goes to the item's page and opens it.
 - [snap] Empty shows "All clear".
-Status: done — Needs Your Attention under This Week: overdue bills and this week's (one line each, total and senders), someone off sick (what's still to do), tasks due today or overdue, today's appointments, medicines running out in 7 days or a prescription ending in 14, notice deadlines within 60 days (red under 14), important dates in their lead time, warranties ending within 30 days; urgent lines first and in red; Open goes to the page and opens the form (several bills or tasks open the list). The filter menu hides kinds, kept with the household's settings. Inbox scans come with S-053; the 3a suggestion keeps its own card. Snapshots: overview, empty-overview.
+Status: done — Needs Your Attention under This Week: overdue bills and this week's (one line each, total and senders), someone off sick (what's still to do), tasks due today or overdue, today's appointments, medicines running out in 7 days or a prescription ending in 14, notice deadlines within 60 days (red under 14), important dates in their lead time, warranties ending within 30 days; urgent lines first and in red; Open goes to the page and opens the form (several bills or tasks open the list). The filter menu hides kinds, kept with the household's settings. Inbox scans were added with S-053; the 3a suggestion keeps its own card. Snapshots: overview, empty-overview.
 
 ### S-040 See what's coming up in three weeks
 As the user, I see payments, appointments, unpaid bills, deadlines and dates for the next 3 weeks and the cash chart.
@@ -583,7 +583,7 @@ Depends: S-011
 Acceptance:
 - [unit] Files older than 5 s are offered; filed ones leave the inbox; inbox copies of filed scans go to `Deleted/`.
 - [unit] Image-only PDFs and photos get text via Vision.
-Status: todo
+Status: done — Keystone looks in <documents>/Inbox every 5 seconds. A file that hasn't changed for 5 s (not hidden, not a download or iCloud placeholder) is offered: a bar above the Documents table (“1 scan in the inbox”, Show in Finder, File Scans…), a line under Needs Your Attention, and File ▸ File Inbox Scans… (⇧⌘O). Filing uses the usual form (one) or list (several); a filed scan leaves the inbox. A file whose bytes match a filed paper goes to Deleted/ with a notice. Settings ▸ Documents has Show Inbox. Scans and photos are read with Vision when filed (unit tests render a photo and an image-only PDF). Snapshots: documents, overview.
 
 ## M6 Polish
 

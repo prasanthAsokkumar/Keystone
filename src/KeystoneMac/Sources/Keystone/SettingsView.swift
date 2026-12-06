@@ -116,6 +116,8 @@ struct DocumentsSettings: View {
             }
             HStack {
                 Button("Show in Finder") { model.openDocumentsFolder() }
+                Button("Show Inbox") { model.showInboxInFinder() }
+                    .help("The folder to save phone scans into. Keystone offers each new file for filing.")
                 Spacer()
                 if !(settings.first?.documentsFolder.isEmpty ?? true) {
                     Button("Use Default") { model.setDocumentsFolder(nil) }
@@ -123,7 +125,7 @@ struct DocumentsSettings: View {
                 Button("Choose…") { choose() }
             }
         } footer: {
-            Text("Files are filed as Member/Year/Type/Date Title. Changing the folder doesn’t move files already filed.")
+            Text("Files are filed as Member/Year/Type/Date Title. Changing the folder doesn’t move files already filed. Scans your phone saves into its Inbox folder are offered for filing.")
                 .font(.footnote).foregroundStyle(.secondary)
         }
     }

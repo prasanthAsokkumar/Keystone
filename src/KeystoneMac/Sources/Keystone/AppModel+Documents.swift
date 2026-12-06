@@ -176,6 +176,7 @@ extension AppModel {
                 if let file = draft.file {
                     document.fileHash = DocumentFiler.hash(of: file) ?? ""
                     document.path = try filer.add(file, kind: document.kind, title: document.title, date: document.date, person: member?.name)
+                    removeFromInbox(file)
                 }
             } else if !document.path.isEmpty {
                 document.path = try filer.refile(document.path, kind: document.kind, title: document.title,

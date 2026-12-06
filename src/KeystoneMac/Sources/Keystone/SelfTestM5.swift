@@ -7,6 +7,7 @@ extension SelfTest {
     static func runM5(_ model: AppModel) async {
         await runLock(model)
         await runBackup(model)
+        await runInbox(model)
     }
 
     /// S-052 Backups in the self-test store's documents folder; the restore stops before the restart.
@@ -61,5 +62,40 @@ extension SelfTest {
         _ = await model.setLock(on: false)
         model.lock()
         check("S-051 with the lock off again, nothing locks", !model.isLocked && !model.isLockOn)
+    }
+
+    /// S-053 Scans in the inbox: offered once settled, filed through the usual form, then gone from the inbox.
+    static func runInbox(_ model: AppModel) async {
+        let inbox = model.inboxFolder
+        try? FileManager.default.createDirectory(at: inbox, withIntermediateDirectories: true)
+        let later = Date.now.addingTimeInterval(60)
+        let scan = inbox.appending(path: "Selftest scan \(UUID().uuidString.prefix(6)).pdf")
+        try? Data("Selftest scan from the Gemeinde Basel \(UUID())".utf8).write(to: scan)
+        model.checkInbox()
+        check("S-053 a scan still being written waits", !model.inboxFiles.contains(scan))
+        model.checkInbox(now: later)
+        check("S-053 a settled scan is offered", model.inboxFiles.contains(scan)
+              && model.needsAttention().contains { $0.kind == .inbox })
+
+        model.receive(files: [scan])
+        model.documentForm?.title = "Selftest inbox letter"
+        model.documentForm?.kind = .letter
+        let filed = model.saveDocumentForm()
+        check("S-053 a filed scan leaves the inbox", filed != nil && !FileManager.default.fileExists(atPath: scan.path)
+              && !model.inboxFiles.contains(scan) && model.filer.exists(filed?.path ?? ""))
+
+        // The same scan again: already filed, so it goes to Deleted and isn't offered.
+        if let filed {
+            let again = inbox.appending(path: "Selftest scan again.pdf")
+            try? FileManager.default.copyItem(at: model.filer.url(filed.path), to: again)
+            model.checkInbox(now: later)
+            let deleted = model.documentsRoot.appending(path: DocumentFiler.deletedFolder).appending(path: again.lastPathComponent)
+            check("S-053 an inbox copy of a filed scan goes to Deleted", !model.inboxFiles.contains(again)
+                  && !FileManager.default.fileExists(atPath: again.path) && FileManager.default.fileExists(atPath: deleted.path))
+            try? FileManager.default.removeItem(at: deleted)
+            model.notice = nil
+            model.delete([filed])
+            model.notice = nil
+        }
     }
 }

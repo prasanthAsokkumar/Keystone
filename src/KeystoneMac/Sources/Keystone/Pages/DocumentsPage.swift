@@ -98,6 +98,7 @@ struct DocumentsPage: View {
         let sortOrder = model.tableSort(.documents, DocumentRow.table)
         let rows = all.filter(filter.matches).sorted(using: sortOrder.wrappedValue)
         VStack(alignment: .leading, spacing: 0) {
+            if !model.inboxFiles.isEmpty { InboxBar() }
             if all.isEmpty {
                 ContentUnavailableView {
                     Label("No Documents", systemImage: "doc.text")
@@ -281,5 +282,31 @@ struct DocumentsPage: View {
         .foregroundStyle(.secondary)
         .padding(.horizontal, Space.margin)
         .padding(.vertical, Space.sm)
+    }
+}
+
+/// Scans waiting in the inbox folder, above the Documents table (S-053).
+private struct InboxBar: View {
+    @Environment(AppModel.self) private var model
+
+    var body: some View {
+        HStack(spacing: Space.sm) {
+            Label(model.inboxTitle, systemImage: "tray.full")
+                .font(.headline)
+            Text(model.inboxFiles.prefix(3).map(\.lastPathComponent).joined(separator: ", "))
+                .foregroundStyle(.secondary)
+                .lineLimit(1)
+                .truncationMode(.middle)
+            Spacer(minLength: Space.sm)
+            Button("Show in Finder") { model.showInboxInFinder() }
+            Button("File Scans…") { model.fileInbox() }
+                .buttonStyle(.borderedProminent)
+                .help("File the scans in the inbox folder (Shift-Command-O)")
+        }
+        .gridProbe("inbox", area: "inbox")
+        .padding(.horizontal, Space.margin)
+        .padding(.vertical, Space.sm)
+        .background(.quaternary.opacity(0.5))
+        .gridArea("inbox")
     }
 }

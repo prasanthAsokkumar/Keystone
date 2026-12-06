@@ -122,6 +122,13 @@ extension AppModel {
                                        target: .warranty(warranty.persistentModelID)))
         }
 
+        // Phone scans waiting in the inbox folder (S-053).
+        if !inboxFiles.isEmpty {
+            lines.append(AttentionLine(kind: .inbox, title: inboxTitle,
+                                       detail: inboxFiles.prefix(3).map(\.lastPathComponent).joined(separator: ", "),
+                                       isUrgent: false, target: .inbox))
+        }
+
         return AttentionLine.arrange(lines, hidden: hiddenAttention)
     }
 
@@ -143,6 +150,7 @@ extension AttentionKind {
     var title: String {
         switch self {
         case .bill: String(localized: "Bills")
+        case .inbox: String(localized: "Inbox Scans")
         case .sick: String(localized: "Off Sick")
         case .task: String(localized: "Tasks")
         case .appointment: String(localized: "Today’s Appointments")
@@ -156,6 +164,7 @@ extension AttentionKind {
     var symbol: String {
         switch self {
         case .bill: "doc.text"
+        case .inbox: "tray"
         case .sick: "cross.case"
         case .task: "checklist"
         case .appointment: "calendar"
