@@ -52,6 +52,12 @@ can't replace an open store, so `AppModel.restore` writes `<store>.restore` nami
 Views that compute from many models through `AppModel` (the Overview cards, Net Worth) read `model.dataVersion`,
 which `save()` bumps, instead of holding `@Query` lists they don't use. Every change goes through `save()`.
 
+## Launch
+
+`AppModel.start(_:)` (`AppModel+Launch.swift`) starts everything when the window opens: seed data, the import offer,
+reminders and the background watchers (calendar, backups, inbox). `LaunchMode` (normal, self-test, snapshot) is read
+once there; a new watcher is one line in `start`, with the modes it skips.
+
 ## Threading
 
 Everything in the app target runs on the main actor. Reading PDF text, scanning QR-bills and reading the earlier

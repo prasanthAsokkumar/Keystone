@@ -38,26 +38,7 @@ struct ContentView: View {
         .onAppear { model.undoManager = undoManager }
         .onChange(of: undoManager) { model.undoManager = undoManager }
         .noInitialFocus()
-        .task {
-            SeedData.insertIfRequested(into: model)
-            if !SelfTest.requested, ProcessInfo.processInfo.environment["APP_SNAPSHOT"] == nil {
-                model.offerImportIfFirstLaunch()
-            }
-            model.readTexts()
-            if !SelfTest.requested { model.watchCalendar() }
-            model.scheduleReminders(after: .zero)
-            model.saveNotesWhenQuitting()
-            if !SelfTest.requested {
-                model.watchBackups()
-                model.watchInbox()
-            }
-            if !Store.isOverridden {
-                model.watchForScreenLock()
-                model.lockAtLaunch()
-            }
-            SelfTest.runIfRequested(model: model)
-            Snapshot.runIfRequested(model: model, openSettings: openSettings)
-        }
+        .task { model.start(openSettings: openSettings) }
     }
 
     private var inspectorShown: Binding<Bool> {
