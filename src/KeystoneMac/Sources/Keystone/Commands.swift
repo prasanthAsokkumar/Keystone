@@ -83,6 +83,9 @@ struct KeystoneCommands: Commands {
                 Button("Next Year") { model.stepYear(by: 1) }
                     .keyboardShortcut("]", modifiers: [.command, .option])
                     .disabled(!model.hasYears)
+                Button("Reset Card Layout") { if let page = model.currentLayoutPage { model.resetLayout(of: page) } }
+                    .keyboardShortcut("0", modifiers: [.command, .control])
+                    .disabled(model.currentLayoutPage.map { model.pageLayout($0).isDefault } ?? true)
                 Divider()
                 Menu("Show") {
                     Toggle("Everyone", isOn: Binding { model.personView == nil } set: { if $0 { model.show(person: nil) } })

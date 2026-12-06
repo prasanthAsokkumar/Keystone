@@ -106,12 +106,9 @@ struct DashboardCard<Trailing: View, Content: View>: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: Space.md) {
-            HStack(alignment: .firstTextBaseline) {
-                Text(title).font(.headline)
-                Spacer()
-                trailing
-            }
-            content
+            // On Overview and Insurance the title folds and moves the card (S-063); elsewhere it is a plain title.
+            SectionTitle(title) { trailing }
+            Group { content }.unlessFolded()
         }
         .card()
     }

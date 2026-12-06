@@ -667,7 +667,11 @@ Status: done (off by default; fetched on start, every 30 minutes, when Assets op
 ### S-063 Move and fold Overview and Insurance cards
 As the user, I move cards up and down and fold them; the layout is remembered.
 Screens: 01-overview.png, 15-insurance.png
-Status: todo
+Acceptance:
+- [unit] Saved orders arrange the cards, with new cards after the one they follow; moving skips cards not shown; layouts are kept per page.
+- [selftest] Move Up, Fold, saving, Reset Card Layout and its Undo.
+- [snap] `overview-folded` shows two folded cards and Cash moved above Coming Up; every card title has a chevron and a ⋯ menu.
+Status: done (chevron folds; the ⋯ menu and the title's context menu move; View ▸ Reset Card Layout ⌃⌘0; the tiles at the top of Insurance stay put)
 
 ### S-064 See open tasks, bills and appointments in a widget
 As the user, I add a small, medium or large widget to the desktop showing open tasks, bills to pay and the next appointments.

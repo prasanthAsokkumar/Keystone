@@ -26,32 +26,14 @@ struct InsurancePage: View {
                     nextDeadlineTile(active, today: today)
                 }
                 .gridProbe("tiles", area: "insurance")
-                DashboardCard("Policies") {
-                    Button("Check Filed Papers", systemImage: "doc.text.magnifyingglass") { model.checkFiledPapers() }
-                        .labelStyle(.iconOnly)
-                        .buttonStyle(.borderless)
-                        .disabled(model.paperCheck != nil)
-                        .help("Save policies and premiums from insurance papers filed earlier (File ▸ Check Filed Insurance Papers, Shift-Command-K)")
-                    if ordered.count > 1 { SortMenu(list: .policies, options: SortOptions.policies(today: today)) }
-                } content: {
-                    if let status = model.paperCheck {
-                        HStack(spacing: Space.sm) {
-                            ProgressView().controlSize(.small)
-                            Text(status).foregroundStyle(.secondary).lineLimit(1)
-                            Spacer()
-                            Button("Stop") { model.stopCheckingPapers() }
-                        }
-                    }
-                    if ordered.isEmpty {
-                        Text("No policies yet. Add your health insurance first: it has a fixed deadline, 30 November.")
-                            .foregroundStyle(.secondary)
-                        Button("Add Health Insurance") { model.newPolicy() }
-                    } else {
-                        policyList(ordered, today: today)
+                SectionStack(page: .insurance) { key in
+                    switch key {
+                    case "policies": AnyView(policiesCard(today: today))
+                    case "healthCosts": AnyView(HealthCostsCard().gridProbe("health-costs", area: "insurance"))
+                    case "cover": AnyView(YourCoverCard().gridProbe("cover", area: "insurance"))
+                    default: nil
                     }
                 }
-                .gridProbe("policies", area: "insurance")
-                InsuranceExtraCards()
             }
             .frame(maxWidth: Layout.contentMaxWidth, alignment: .leading)
             .padding(Space.margin)
@@ -65,6 +47,34 @@ struct InsurancePage: View {
                     .help("Add an insurance policy")
             }
         }
+    }
+
+    private func policiesCard(today: Day) -> some View {
+        DashboardCard("Policies") {
+            Button("Check Filed Papers", systemImage: "doc.text.magnifyingglass") { model.checkFiledPapers() }
+                .labelStyle(.iconOnly)
+                .buttonStyle(.borderless)
+                .disabled(model.paperCheck != nil)
+                .help("Save policies and premiums from insurance papers filed earlier (File ▸ Check Filed Insurance Papers, Shift-Command-K)")
+            if ordered.count > 1 { SortMenu(list: .policies, options: SortOptions.policies(today: today)) }
+        } content: {
+            if let status = model.paperCheck {
+                HStack(spacing: Space.sm) {
+                    ProgressView().controlSize(.small)
+                    Text(status).foregroundStyle(.secondary).lineLimit(1)
+                    Spacer()
+                    Button("Stop") { model.stopCheckingPapers() }
+                }
+            }
+            if ordered.isEmpty {
+                Text("No policies yet. Add your health insurance first: it has a fixed deadline, 30 November.")
+                    .foregroundStyle(.secondary)
+                Button("Add Health Insurance") { model.newPolicy() }
+            } else {
+                policyList(ordered, today: today)
+            }
+        }
+        .gridProbe("policies", area: "insurance")
     }
 
     private func nextDeadlineTile(_ policies: [InsurancePolicy], today: Day) -> some View {
@@ -151,16 +161,6 @@ private struct PolicyRow: View {
         }
         .accessibilityElement(children: .combine)
         .accessibilityAction(named: "Edit") { model.edit(policy) }
-    }
-}
-
-/// The cards under Policies: Health Costs (S-018) and Your Cover (S-019).
-struct InsuranceExtraCards: View {
-    var body: some View {
-        HealthCostsCard()
-            .gridProbe("health-costs", area: "insurance")
-        YourCoverCard()
-            .gridProbe("cover", area: "insurance")
     }
 }
 

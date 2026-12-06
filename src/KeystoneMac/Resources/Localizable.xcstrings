@@ -3658,6 +3658,26 @@
         }
       }
     },
+    "Card": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Karte"
+          }
+        }
+      }
+    },
+    "Cards back in their first order": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Karten wieder in der ursprünglichen Reihenfolge"
+          }
+        }
+      }
+    },
     "Cash": {
       "localizations": {
         "de": {
@@ -6544,6 +6564,26 @@
         }
       }
     },
+    "Fold": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Einklappen"
+          }
+        }
+      }
+    },
+    "Fold this card to its title": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Diese Karte auf ihren Titel einklappen"
+          }
+        }
+      }
+    },
     "For": {
       "localizations": {
         "de": {
@@ -8768,12 +8808,42 @@
         }
       }
     },
+    "Move Down": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nach unten"
+          }
+        }
+      }
+    },
     "Move To": {
       "localizations": {
         "de": {
           "stringUnit": {
             "state": "translated",
             "value": "Verschieben nach"
+          }
+        }
+      }
+    },
+    "Move Up": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nach oben"
+          }
+        }
+      }
+    },
+    "Move or fold this card": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Diese Karte verschieben oder einklappen"
           }
         }
       }
@@ -11872,6 +11942,16 @@
         }
       }
     },
+    "Reset Card Layout": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kartenanordnung zurücksetzen"
+          }
+        }
+      }
+    },
     "Rest of the year": {
       "localizations": {
         "de": {
@@ -12488,6 +12568,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Auf jeder Seite nur die Sachen einer Person zeigen"
+          }
+        }
+      }
+    },
+    "Show this card’s content": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Den Inhalt dieser Karte zeigen"
           }
         }
       }
@@ -13908,6 +13998,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Rückgängig"
+          }
+        }
+      }
+    },
+    "Unfold": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aufklappen"
           }
         }
       }

@@ -153,6 +153,8 @@ final class HouseholdSettings {
     var aiEndpoint: String = "http://localhost:11434"
     /// Papers "Check Filed Papers" has read (S-061), by uuid: read again, an old premium letter would bring back an old premium.
     var checkedPapers: [String] = []
+    /// Overview's and Insurance's card order and folds (S-063), as "page.order=…" and "page.folded=…" lines.
+    var pageLayout: [String] = []
     /// The Calendar app calendar appointments sync with (S-044); empty while sync is off.
     var syncCalendarID: String = ""
     /// Events of appointments deleted in Keystone, to delete in Calendar at the next sync.

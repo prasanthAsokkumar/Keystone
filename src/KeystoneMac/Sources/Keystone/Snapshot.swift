@@ -201,6 +201,15 @@ enum Snapshot {
         capture(to: "\(dir)/debtsAndAssets-assets-live-\(mode).png")
         model.settings.livePrices = false
         model.priceFeedOverride = nil
+        // Overview with cards folded and moved (S-063).
+        model.toggleFold("week", on: .overview)
+        model.toggleFold("attention", on: .overview)
+        model.moveSection("cash", by: -1, on: .overview, shown: LayoutPage.overview.sections)
+        model.sidebar = .overview
+        try await Task.sleep(for: .seconds(0.8))
+        capture(to: "\(dir)/overview-folded-\(mode).png")
+        model.settings.pageLayout = []
+        model.save()
         model.show(.debts)
         if let fund = model.pensionAccounts.first(where: { $0.pillar == .pensionFund }) {
             model.edit(fund)

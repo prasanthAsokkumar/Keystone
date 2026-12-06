@@ -12,36 +12,12 @@ struct OverviewPage: View {
     @Query private var settings: [HouseholdSettings]
 
     var body: some View {
+        // One ledger for every card: it reads all entries.
+        let ledger = Ledger(accounts: accounts, entries: entries, debts: debts,
+                            financialYearStartMonth: settings.first?.financialYearStartMonth ?? 1)
         PageScroll {
             VStack(alignment: .leading, spacing: Space.xl) {
-                WeekCard()
-                    .gridProbe("week", area: "overview")
-                AttentionCard()
-                    .gridProbe("attention", area: "overview")
-                if accounts.isEmpty {
-                    DashboardCard("Money") {
-                        Text("Keystone shows your money once it knows the account your salary arrives in.")
-                            .foregroundStyle(.secondary)
-                        Button("Add Your First Account") { model.newAccount() }
-                            .buttonStyle(.borderedProminent)
-                    }
-                    .gridProbe("money-empty", area: "overview")
-                } else {
-                    MoneyCard(ledger: Ledger(accounts: accounts, entries: entries, debts: debts,
-                                             financialYearStartMonth: settings.first?.financialYearStartMonth ?? 1),
-                              openAccounts: openAccounts)
-                }
-                if let suggestion = model.monthEndPillar3a() {
-                    MonthEndPillar3aCard(member: suggestion.member, amount: suggestion.amount, leftOver: suggestion.leftOver)
-                        .gridProbe("pillar3a", area: "overview")
-                }
-                ComingUpCard()
-                    .gridProbe("coming-up", area: "overview")
-                if !accounts.isEmpty {
-                    CashChartCard(summary: Ledger(accounts: accounts, entries: entries, debts: debts,
-                                                  financialYearStartMonth: settings.first?.financialYearStartMonth ?? 1).summary)
-                        .gridProbe("cash-chart", area: "overview")
-                }
+                SectionStack(page: .overview) { card($0, ledger: ledger) }
             }
             .frame(maxWidth: Layout.contentMaxWidth, alignment: .leading)
             .padding(Space.margin)
@@ -54,6 +30,34 @@ struct OverviewPage: View {
                 Button("New Entry", systemImage: "plus") { model.newEntry() }
                     .help("Add an income, expense or transfer (Command-N)")
             }
+        }
+    }
+
+    /// Each card by its key; nil when it has nothing to show.
+    private func card(_ key: String, ledger: Ledger) -> AnyView? {
+        switch key {
+        case "week": return AnyView(WeekCard().gridProbe("week", area: "overview"))
+        case "attention": return AnyView(AttentionCard().gridProbe("attention", area: "overview"))
+        case "money":
+            if accounts.isEmpty {
+                return AnyView(DashboardCard("Money") {
+                    Text("Keystone shows your money once it knows the account your salary arrives in.")
+                        .foregroundStyle(.secondary)
+                    Button("Add Your First Account") { model.newAccount() }
+                        .buttonStyle(.borderedProminent)
+                }
+                .gridProbe("money-empty", area: "overview"))
+            }
+            return AnyView(MoneyCard(ledger: ledger, openAccounts: openAccounts))
+        case "pillar3a":
+            guard let suggestion = model.monthEndPillar3a() else { return nil }
+            return AnyView(MonthEndPillar3aCard(member: suggestion.member, amount: suggestion.amount, leftOver: suggestion.leftOver)
+                .gridProbe("pillar3a", area: "overview"))
+        case "comingUp": return AnyView(ComingUpCard().gridProbe("coming-up", area: "overview"))
+        case "cash":
+            guard !accounts.isEmpty else { return nil }
+            return AnyView(CashChartCard(summary: ledger.summary).gridProbe("cash-chart", area: "overview"))
+        default: return nil
         }
     }
 
@@ -73,8 +77,7 @@ private struct MoneyCard: View {
         let summary = ledger.summary
         let month = ledger.thisMonth
         VStack(alignment: .leading, spacing: Space.md) {
-            Text("Money")
-                .font(.headline)
+            SectionTitle("Money")
                 .gridProbe("money-title", area: "overview")
             LazyVGrid(columns: [GridItem(.adaptive(minimum: Layout.tileMinWidth), spacing: Space.md, alignment: .top)],
                       alignment: .leading, spacing: Space.md) {
@@ -113,6 +116,7 @@ private struct MoneyCard: View {
                     LabeledContent("Rest of the year") { Text(Money.signed(summary.yearExpectedRest)) }
                 }
             }
+            .unlessFolded()
         }
     }
 

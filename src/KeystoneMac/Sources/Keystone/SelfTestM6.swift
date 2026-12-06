@@ -11,6 +11,29 @@ extension SelfTest {
         await runLocalAI(model)
         await runPolicyPapers(model)
         await runLivePrices(model)
+        runCardLayout(model)
+    }
+
+    /// S-063 Overview and Insurance cards move and fold; the layout is kept with the household.
+    static func runCardLayout(_ model: AppModel) {
+        let before = model.settings.pageLayout
+        let shown = ["week", "attention", "money", "comingUp", "cash"]
+        model.moveSection("cash", by: -1, on: .overview, shown: shown)
+        check("S-063 Move Up puts a card before the one above it",
+              model.pageLayout(.overview).arranged(LayoutPage.overview.sections).filter(shown.contains) == ["week", "attention", "money", "cash", "comingUp"])
+        model.toggleFold("attention", on: .overview)
+        check("S-063 a folded card is remembered", model.pageLayout(.overview).folded == ["attention"])
+        let fresh = ModelContext(model.container)
+        let saved = (try? fresh.fetch(FetchDescriptor<HouseholdSettings>()))?.first?.pageLayout ?? []
+        check("S-063 the layout is saved", PageLayouts.read(saved, page: .overview) == model.pageLayout(.overview))
+        check("S-063 Insurance keeps its own layout", model.pageLayout(.insurance) == PageLayouts.read(before, page: .insurance))
+        model.undoManager?.removeAllActions()
+        model.resetLayout(of: .overview)
+        check("S-063 Reset Card Layout puts the first order back", model.pageLayout(.overview).isDefault)
+        model.notice?.undo?()
+        check("S-063 Undo brings the user's layout back", model.pageLayout(.overview).folded == ["attention"])
+        model.settings.pageLayout = before
+        model.save()
     }
 
     /// S-062 With live prices on, shares and crypto with a symbol are valued at today's price in francs.
