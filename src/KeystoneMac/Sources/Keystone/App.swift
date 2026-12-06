@@ -87,6 +87,8 @@ enum Store {
     }
 
     static func makeContainer() -> ModelContainer {
+        // Restore… (S-052) left a note: put the chosen backup in place before the database opens.
+        Backups.applyPending(to: url)
         do {
             return try ModelContainer(for: Schema(models), configurations: ModelConfiguration(url: url))
         } catch {

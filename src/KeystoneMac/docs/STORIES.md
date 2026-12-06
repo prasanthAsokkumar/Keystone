@@ -574,7 +574,7 @@ Depends: S-011
 Acceptance:
 - [unit] One backup a day, 30 kept; restore backs up the current data first.
 - [snap] `settings-backup-lock` matches 27.
-Status: done — Settings ▸ Backup & Lock ▸ Lock Keystone (turning it on asks for Touch ID first, so nobody locks themselves out). When on, Keystone starts locked and asks at once; it locks when the Mac locks its screen or sleeps and with Window ▸ Lock Keystone (⌘L), never when another window or Keystone's own prompt takes focus. Locked: the window shows “Keystone Is Locked” with Unlock with Touch ID (or the Mac password), open sheets close, the search fields empty, Keystone's menus are disabled, drops are refused; the Settings window is covered too. Test and snapshot stores use an in-memory authenticator. Snapshots: locked, settings-backupLock.
+Status: done — Once a day (at launch and hourly after) Keystone copies its database with SQLite's backup API into <documents>/Backups as Keystone-yyyy-MM-dd-HHmm.store, one self-contained file, the newest 30 kept. Settings ▸ Backup & Lock shows the last backup, Back Up Now, Show in Finder and Restore… (a menu of backups, newest first). Restoring asks first, then restarts Keystone: the choice is written next to the store and put in place at the next launch before the database opens, after the current data is backed up beside it. Tried end to end on a /tmp store (notes deleted, restored, back). Snapshot: settings-backupLock.
 
 ### S-053 File phone scans from the inbox folder
 As the user, I scan with my phone into `<documents>/Inbox` and Keystone offers each file for filing, reading scans with text recognition.

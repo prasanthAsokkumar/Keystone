@@ -41,6 +41,12 @@ and a `NewThing` case (KeystoneKit) that File ▸ New lists and `AppModel.create
 form. The Overview's Needs Your Attention rows and search's results use it; new ways in (the widget, notification
 actions) should too, so "where does X open" stays in one switch.
 
+## Backups and restore
+
+`KeystoneKit/Backups.swift` copies the store with SQLite's backup API (safe while SwiftData has it open). A restore
+can't replace an open store, so `AppModel.restore` writes `<store>.restore` naming the backup and relaunches;
+`Store.makeContainer` calls `Backups.applyPending` before opening, which backs up the current data first.
+
 ## Redrawing what reads everything
 
 Views that compute from many models through `AppModel` (the Overview cards, Net Worth) read `model.dataVersion`,

@@ -47,6 +47,7 @@ struct ContentView: View {
             if !SelfTest.requested { model.watchCalendar() }
             model.scheduleReminders(after: .zero)
             model.saveNotesWhenQuitting()
+            if !SelfTest.requested { model.watchBackups() }
             if !Store.isOverridden {
                 model.watchForScreenLock()
                 model.lockAtLaunch()

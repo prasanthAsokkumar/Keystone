@@ -6,6 +6,26 @@ import KeystoneKit
 extension SelfTest {
     static func runM5(_ model: AppModel) async {
         await runLock(model)
+        await runBackup(model)
+    }
+
+    /// S-052 Backups in the self-test store's documents folder; the restore stops before the restart.
+    static func runBackup(_ model: AppModel) async {
+        for backup in model.backups { try? FileManager.default.removeItem(at: backup.url) }
+        let morning = Calendar.current.date(bySettingHour: 9, minute: 30, second: 0, of: .now)!
+        let made = await model.backUpNow(now: morning)
+        check("S-052 Back Up Now copies the data into the documents folder's Backups",
+              made && model.backups.count == 1 && model.backupsFolder.path.hasPrefix(model.documentsRoot.path))
+        await model.backUpIfDue(now: morning.addingTimeInterval(3600))
+        check("S-052 one backup a day", model.backups.count == 1)
+        if let backup = model.backups.first?.url {
+            model.restore(backup, relaunch: false)
+            let note = Backups.pendingFile(for: Store.url)
+            check("S-052 Restore leaves the note for the next launch",
+                  (try? String(contentsOf: note, encoding: .utf8)) == backup.path)
+            try? FileManager.default.removeItem(at: note)
+        }
+        for backup in model.backups { try? FileManager.default.removeItem(at: backup.url) }
     }
 
     /// S-051 The app lock, with the in-memory authenticator (no prompt).

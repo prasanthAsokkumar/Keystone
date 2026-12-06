@@ -72,6 +72,11 @@ final class AppModel {
     /// What is scheduled now, soonest first, for Settings.
     var plannedReminders: [PlannedNotification] = []
     var reminderTask: Task<Void, Never>?
+    /// Backups (S-052): one at a time; `backupVersion` redraws Settings after each.
+    var isBackingUp = false
+    var backupError: String?
+    var backupVersion = 0
+    var backupTask: Task<Void, Never>?
     /// The app lock (S-051). Test and snapshot stores never show a Touch ID prompt.
     var isLocked = false
     var isUnlocking = false
