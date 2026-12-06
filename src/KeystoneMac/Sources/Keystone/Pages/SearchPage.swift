@@ -38,7 +38,7 @@ struct SearchPage: View {
 
 private struct SearchRow: View {
     @Environment(AppModel.self) private var model
-    let result: SearchItem<AttentionTarget>
+    let result: SearchItem<ItemLink>
     let isFirst: Bool
 
     var body: some View {

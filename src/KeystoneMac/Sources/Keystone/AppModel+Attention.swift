@@ -2,20 +2,7 @@ import Foundation
 import SwiftData
 import KeystoneKit
 
-/// Where a line of "Needs your attention" goes when opened.
-enum AttentionTarget: Equatable {
-    case bill(PersistentIdentifier), bills
-    case task(PersistentIdentifier), tasks
-    case appointment(PersistentIdentifier)
-    case policy(PersistentIdentifier), contract(PersistentIdentifier)
-    case date(PersistentIdentifier), warranty(PersistentIdentifier)
-    case medicine(PersistentIdentifier), sickLeave(PersistentIdentifier)
-    // Only search's results (S-046) open these; `bill` opens any document.
-    case entry(PersistentIdentifier), note(PersistentIdentifier), member(PersistentIdentifier)
-    case debt(PersistentIdentifier), asset(PersistentIdentifier)
-}
-
-typealias AttentionLine = AttentionItem<AttentionTarget>
+typealias AttentionLine = AttentionItem<ItemLink>
 
 extension AppModel {
     /// The Overview's "Needs your attention" (S-039): what to deal with now, without the kinds switched off.
@@ -44,7 +31,7 @@ extension AppModel {
             let names = group.map { $0.sender.isEmpty ? $0.title : $0.sender }.filter { seen.insert($0).inserted }
             lines.append(AttentionLine(kind: .bill, title: title, detail: names.prefix(3).joined(separator: ", "),
                                        isUrgent: state == .overdue,
-                                       target: n == 1 ? .bill(first.persistentModelID) : .bills))
+                                       target: n == 1 ? .document(first.persistentModelID) : .bills))
         }
 
         // Someone off sick: what is still to do.
@@ -150,68 +137,6 @@ extension AppModel {
         save()
     }
 
-    /// "Open": the item's page, with its form open when it is one thing.
-    func open(_ target: AttentionTarget) {
-        closeForms()
-        switch target {
-        case .bill(let id):
-            sidebar = .documents
-            if let document = context.model(for: id) as? Document { edit(document) }
-        case .bills:
-            sidebar = .documents
-        case .task(let id):
-            show(.tasks)
-            if let task = task(id) { edit(task) }
-        case .tasks:
-            taskFilter = .toDo
-            show(.tasks)
-        case .appointment(let id):
-            show(.appointments)
-            if let appointment = appointment(id) { edit(appointment) }
-        case .policy(let id):
-            sidebar = .insurance
-            if let policy = context.model(for: id) as? InsurancePolicy { edit(policy) }
-        case .contract(let id):
-            show(.contracts)
-            if let contract = context.model(for: id) as? Contract { edit(contract) }
-        case .date(let id):
-            show(.dates)
-            if let date = context.model(for: id) as? ImportantDate { edit(date) }
-        case .warranty(let id):
-            show(.warranties)
-            if let warranty = context.model(for: id) as? Warranty { edit(warranty) }
-        case .medicine(let id):
-            guard let medicine = context.model(for: id) as? Medicine else { return }
-            householdMember = medicine.member?.persistentModelID
-            sidebar = .household
-            edit(medicine)
-        case .sickLeave(let id):
-            guard let leave = context.model(for: id) as? SickLeave else { return }
-            householdMember = leave.member?.persistentModelID
-            sidebar = .household
-            edit(leave)
-        case .entry(let id):
-            guard let entry = entry(id) else { return }
-            sidebar = .transactions
-            transactionsTab = .of(kind: entry.kind, recurrence: entry.recurrence)
-            selection = [id]
-            edit(entry)
-        case .note(let id):
-            noteSearch = ""
-            noteProject = nil
-            sidebar = .notes
-            noteSelection = id
-        case .member(let id):
-            householdMember = id
-            sidebar = .household
-        case .debt(let id):
-            show(.debts)
-            if let debt = context.model(for: id) as? Debt { edit(debt) }
-        case .asset(let id):
-            show(.assets)
-            if let asset = context.model(for: id) as? Asset { edit(asset) }
-        }
-    }
 }
 
 extension AttentionKind {

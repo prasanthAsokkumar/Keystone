@@ -8,8 +8,8 @@ extension AppModel {
     var isSearching: Bool { !Search.words(searchText).isEmpty }
 
     /// Everything search can find, worded for the results list.
-    func searchItems() -> [SearchItem<AttentionTarget>] {
-        var items: [SearchItem<AttentionTarget>] = []
+    func searchItems() -> [SearchItem<ItemLink>] {
+        var items: [SearchItem<ItemLink>] = []
         func joined(_ parts: [String?]) -> String { parts.compactMap { $0 }.filter { !$0.isEmpty }.joined(separator: " · ") }
 
         for member in members {
@@ -27,7 +27,7 @@ extension AppModel {
             items.append(SearchItem(kind: .document, title: document.title,
                                     detail: joined([document.sender, Formats.date(document.date)]),
                                     fields: [document.notes, document.text, document.member?.name ?? ""], date: document.date,
-                                    target: .bill(document.persistentModelID)))
+                                    target: .document(document.persistentModelID)))
         }
         for policy in policies {
             items.append(SearchItem(kind: .policy, title: joined([policy.insurer, String(localized: policy.kind.title)]),
@@ -75,12 +75,12 @@ extension AppModel {
         return items
     }
 
-    func searchResults() -> [SearchItem<AttentionTarget>] {
+    func searchResults() -> [SearchItem<ItemLink>] {
         isSearching ? Search.results(searchItems(), query: searchText) : []
     }
 
     /// Opens a result and leaves search, so its page shows with the item's form.
-    func open(_ result: SearchItem<AttentionTarget>) {
+    func open(_ result: SearchItem<ItemLink>) {
         clearSearch()
         open(result.target)
     }

@@ -31,7 +31,13 @@ Keystone (app, SwiftUI, @MainActor)  ──depends on──▶  KeystoneKit (pur
 still has a `<name>Form` property, a view over `inspector`, so forms bind to `model.goalForm` as before.
 Setting a form replaces the open one; the statement form is the one that opens over another (its pension account).
 A new form: a draft type, a case, an accessor in `InspectorForm.swift`, the branch ContentView's switch asks for,
-and a File ▸ New item.
+and a `NewThing` case (KeystoneKit) that File ▸ New lists and `AppModel.create` opens.
+
+## Opening a thing
+
+`ItemLink` (`AppModel+Open.swift`) names anything Keystone can show; `open(_:)` goes to its place and opens its
+form. The Overview's Needs Your Attention rows and search's results use it; new ways in (the widget, notification
+actions) should too, so "where does X open" stays in one switch.
 
 ## Redrawing what reads everything
 
