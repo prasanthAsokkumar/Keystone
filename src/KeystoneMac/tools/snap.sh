@@ -13,4 +13,10 @@ rm -rf ~/Library/Saved\ Application\ State/ch.keystone.native.savedState
 rm -f $store $store-shm $store-wal
 rm -rf ${store%.store}-documents   # the test documents folder next to the store
 rm -rf $shots
-APP_STORE=$store APP_SEED=1 APP_SNAPSHOT=$shots $app "$@"
+APP_STORE=$store APP_SEED=1 APP_SNAPSHOT=$shots $app "$@" 2>&1 | tee /tmp/Keystone-snap.log
+# Without Screen Recording permission the captures draw the views themselves: sidebars, toolbars and inspector
+# forms come out blank or pink. Say so, so nobody reviews them as if they were real.
+if grep -q "fallback" /tmp/Keystone-snap.log; then
+  print -u2 "WARNING: snapshots used the fallback (no Screen Recording permission for the app that ran this script)."
+  print -u2 "         Sidebars, toolbars, glass and inspector forms are not shown as people see them."
+fi

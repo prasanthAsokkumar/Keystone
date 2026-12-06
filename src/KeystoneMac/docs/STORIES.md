@@ -592,7 +592,7 @@ As the user, I switch macOS to dark and every page and panel follows.
 Screens: 50-overview-dark.png, 51-transactions-expenses-dark.png, 52-documents-dark.png, 53-household-dark.png, 54-form-entry-dark.png
 Acceptance:
 - [snap] Every snapshot page in dark matches the references' contrast; red/green amounts stay readable.
-Status: todo
+Status: blocked — Pages checked in dark on 6 Dec 2026: text contrast holds, red and green amounts read clearly, the Overview's tiles and cards, Household, Insurance, Taxes, Notes, the lock and Settings follow dark mode. Not checkable: the inspector forms, sidebar, toolbar and Settings tab bar, because the snapshots fall back to drawing views without Screen Recording permission (forms come out as a pink block). To unblock: give the app that runs tools/snap.sh (Claude, or your terminal) Screen Recording in System Settings ▸ Privacy & Security, then rerun the dark snapshots.
 
 ### S-055 Use Keystone in German
 As the user, I pick German (Swiss) and every text, date and amount follows; nothing is cut off.
