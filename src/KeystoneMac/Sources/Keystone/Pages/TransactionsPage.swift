@@ -177,8 +177,27 @@ extension TransactionsTab {
 }
 
 extension Categories {
-    /// A category as shown. Built-in ones are stored in English and translated here (S-055 adds German).
+    /// The built-in categories' names as shown. Written out here, not looked up by the stored English text, so the
+    /// String Catalog sees every one of them (S-055).
+    private static let names: [String: LocalizedStringResource] = [
+        "Rent": "Rent", "Bills": "Bills", "Health insurance": "Health insurance", "Other insurance": "Other insurance",
+        "Groceries": "Groceries", "Transport": "Transport", "Subscriptions": "Subscriptions", "Taxes": "Taxes",
+        "Pillar 3a": "Pillar 3a", "Pension fund buy-in": "Pension fund buy-in", "Childcare": "Childcare",
+        "Medical costs": "Medical costs", "Donations": "Donations", "Other": "Other",
+        "Salary": "Salary", "Freelance": "Freelance", "Investments": "Investments",
+    ]
+
+    /// A category as shown: built-in ones are stored in English and shown in the app's language; the household's
+    /// own as typed.
     static func display(_ category: String) -> String {
-        category.isEmpty ? "" : String(localized: String.LocalizationValue(category))
+        names[category].map { String(localized: $0) } ?? category
+    }
+
+    /// What to store for a typed category: a built-in one typed in the app's language ("Lohn") is kept in English
+    /// ("Salary"), so it still counts for taxes and reports.
+    static func stored(_ typed: String) -> String {
+        let trimmed = typed.trimmingCharacters(in: .whitespacesAndNewlines)
+        let shown = names.first { String(localized: $0.value).caseInsensitiveCompare(trimmed) == .orderedSame }
+        return shown?.key ?? normalize(trimmed)
     }
 }

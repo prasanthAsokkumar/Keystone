@@ -2,6 +2,9 @@ import SwiftUI
 
 /// Fixed sizes that aren't spacing. Spacing is `Space` in Grid.swift.
 enum Layout {
+    /// The Settings window: wide enough for all six tabs in German, the longer language (S-055).
+    static let settingsWidth: CGFloat = 640
+
     /// The main window's minimum: sidebar + a page that still shows a table + the inspector.
     static let windowMinWidth: CGFloat = 1120
     static let windowMinHeight: CGFloat = 640

@@ -55,7 +55,7 @@ struct EntryForm: View {
                     }
                     TextField("Category", text: binding.category)
                         .textInputSuggestions {
-                            ForEach(suggestions(draft), id: \.self) { Text(Categories.display($0)).textInputCompletion($0) }
+                            ForEach(suggestions(draft), id: \.self) { Text(Categories.display($0)).textInputCompletion(Categories.display($0)) }
                         }
                 }
             }
@@ -124,7 +124,9 @@ struct EntryForm: View {
         let used = entries.filter { $0.kind == draft.kind }.map(\.category)
         let all = Categories.suggestions(for: draft.kind, used: used)
         let typed = draft.category.trimmingCharacters(in: .whitespaces)
-        return typed.isEmpty ? all : all.filter { $0.localizedCaseInsensitiveContains(typed) && $0 != typed }
+        return typed.isEmpty ? all : all.filter {
+            Categories.display($0).localizedCaseInsensitiveContains(typed) && Categories.display($0) != typed
+        }
     }
 }
 

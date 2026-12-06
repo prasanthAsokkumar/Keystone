@@ -172,7 +172,7 @@ final class AppModel {
         entry.kind = draft.kind
         entry.summary = draft.summary.trimmingCharacters(in: .whitespaces)
         entry.amount = amount
-        entry.category = draft.kind == .transfer ? "" : Categories.normalize(draft.category)
+        entry.category = draft.kind == .transfer ? "" : Categories.stored(draft.category)
         entry.recurrence = draft.recurrence
         entry.date = draft.day
         entry.endDate = draft.endDay

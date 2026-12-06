@@ -34,7 +34,7 @@ struct SettingsView: View {
         .formStyle(.grouped)
         .lockable(model)
         .fitsContent()
-        .frame(width: 520)
+        .frame(width: Layout.settingsWidth)
     }
 }
 
@@ -70,8 +70,23 @@ enum SettingsTab: String, CaseIterable, Identifiable {
 struct GeneralSettings: View {
     @Environment(AppModel.self) private var model
     @Query private var settings: [HouseholdSettings]
+    @State private var language = AppLanguage.chosen
 
     var body: some View {
+        Section {
+            Picker("Language", selection: $language) {
+                ForEach(AppLanguage.allCases) { Text($0.title).tag($0) }
+            }
+            .onChange(of: language) { AppLanguage.choose(language) }
+            if !language.isShowing {
+                LabeledContent("Keystone shows the new language after a restart.") {
+                    Button("Restart Keystone") { model.relaunch() }
+                }
+            }
+        } footer: {
+            Text("Dates and amounts follow the language: 6. Dez. 2026 in German.")
+                .font(.footnote).foregroundStyle(.secondary)
+        }
         Section {
             Picker("Financial Year Starts In", selection: startMonth) {
                 ForEach(1...12, id: \.self) { month in

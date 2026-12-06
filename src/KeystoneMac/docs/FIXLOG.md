@@ -68,3 +68,18 @@ keeps one day and refuses an end before the start, so the edit was never saved. 
 midnight hit the same limit (open, not fixed here).
 Fix: the test event starts at 10:00.
 Rule: never build test times from the current time of day; fix the hour.
+
+## German counts read "2 Eintrag" (S-055)
+
+Symptom: with `^[\(n) entry](inflect: true)` translated as `^[%lld Eintrag](inflect: true)`, German showed "2 Eintrag".
+Cause: Foundation's automatic grammar agreement doesn't make German noun plurals on this macOS.
+Fix: counted texts carry plural variations (one/other) in the String Catalog; TranslationTests check each has both.
+Rule: never rely on `inflect: true` for German; give every counted text German plural forms.
+
+## "Turns 65 in 2051" stayed English in German (S-055)
+
+Symptom: one line of Plan for 65 showed English in the German app.
+Cause: `Text(c ? "Turns 65 in \(y)…" : String(localized: "…"))`: the plain `String` branch made the literal a `String`
+too, so it was neither extracted nor translated.
+Fix: both branches `String(localized:)`.
+Rule: in a ternary inside `Text`, `Button` or `Section`, keep both branches literals or both `String(localized:)`.

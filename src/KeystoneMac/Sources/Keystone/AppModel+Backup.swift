@@ -57,12 +57,7 @@ extension AppModel {
             return
         }
         guard relaunch else { return }
-        let configuration = NSWorkspace.OpenConfiguration()
-        configuration.createsNewApplicationInstance = true
-        configuration.environment = ProcessInfo.processInfo.environment
-        NSWorkspace.shared.openApplication(at: Bundle.main.bundleURL, configuration: configuration) { _, _ in
-            Task { @MainActor in NSApp.terminate(nil) }
-        }
+        self.relaunch()
     }
 
     func showBackupsInFinder() {

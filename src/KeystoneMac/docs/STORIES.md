@@ -600,7 +600,7 @@ Screens: 55-overview-german.png, 22-settings-general.png
 Acceptance:
 - [unit] Every UI string has a German translation (test fails otherwise).
 - [snap] `overview-german` matches 55; no truncated labels in the sidebar or tiles.
-Status: todo
+Status: done — Every text is in `Resources/Localizable.xcstrings` (1'354, German for all; 602 taken over from the earlier app's German.cs, the rest written new in Swiss spelling, «» quotes, du). `tools/strings.sh` brings the catalog up to date from the code; build.sh compiles it into the app. Settings ▸ General ▸ Language: Same as the Mac, English, Deutsch (Schweiz), with Restart Keystone; the choice sets the app's own locale too, so dates read 6. Dez. 2026. Counted texts carry German one/other forms (Foundation doesn't inflect German nouns). Built-in categories show translated and a typed German name (Lohn) is stored in English (Salary). The Settings window is 640 pt wide so all six tabs fit in German. TranslationTests fail on a text without German, a lost placeholder, a counted text without plurals, or ß. Snapshot: `tools/snap.sh -AppleLanguages "(de-CH)" -AppleLocale de_CH`. Data typed in English (seed entries, a medicine's unit) stays as typed.
 
 ### S-056 See helpful empty pages
 As the user, on an empty page I read what goes there and how to add the first one.

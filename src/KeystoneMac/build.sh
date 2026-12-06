@@ -51,6 +51,10 @@ if [[ -d "$here/Icon/AppIcon.icon" ]]; then
   fi
   cp -X "$car" "$here/Resources/AppIcon.icns" "$app/Contents/Resources/"
 fi
+# Translations: the String Catalog compiled into en.lproj and de.lproj (S-055).
+if [[ -f "$here/Resources/Localizable.xcstrings" ]]; then
+  xcrun xcstringstool compile "$here/Resources/Localizable.xcstrings" --output-directory "$app/Contents/Resources" >/dev/null
+fi
 xattr -cr "$app"
 codesign --force --sign "$identity" "$app" 2>&1 | grep -v "replacing existing signature" || true
 echo "installed $app (signed: ${identity})"

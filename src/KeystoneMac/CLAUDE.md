@@ -36,6 +36,14 @@ SwiftData database and no server.
 - Then check the grid: `tools/grid-lint.sh` and `swift tools/check-layout.swift /tmp/Keystone-shots/*-layout.json`. Both print PASS.
 - A change is done when the build has no errors, the grid checks pass, and you looked at the light and dark snapshots.
 
+## Translations
+
+- Every UI text needs German in `Resources/Localizable.xcstrings`. After changing texts, run `tools/strings.sh`; it lists
+  texts without German. `TranslationTests` fail until each has one (Swiss spelling: ss, «», du).
+- Counted texts (`^[\(n) entry](inflect: true)`) need German `one`/`other` plural forms: Foundation doesn't inflect German.
+- In a ternary, keep both branches `String(localized:)` or both literals; one plain `String` makes the other untranslated.
+- See German: `tools/snap.sh -AppleLanguages "(de-CH)" -AppleLocale de_CH`.
+
 ## Design rules
 
 - Design rules: `design/DESIGN-SYSTEM.md`. Use its tokens; never raw colors, radii, or durations. The plan (shell, menus, empty states): `docs/DESIGN.md`.

@@ -77,7 +77,7 @@ extension AppModel {
                 let (from, to) = line.amount < 0 ? (account, other) : (other, account)
                 entry = Entry(summary: line.text, amount: amount, kind: .transfer, date: line.date, account: from, toAccount: to)
             } else {
-                entry = Entry(summary: line.text, category: row.category, amount: amount, kind: line.amount > 0 ? .income : .expense,
+                entry = Entry(summary: line.text, category: Categories.stored(row.category), amount: amount, kind: line.amount > 0 ? .income : .expense,
                               date: line.date, account: account)
             }
             entry.bankReference = line.reference

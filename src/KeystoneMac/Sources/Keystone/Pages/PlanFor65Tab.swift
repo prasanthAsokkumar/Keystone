@@ -31,7 +31,8 @@ struct PlanFor65Tab: View {
                         Tile(title: "Gap", value: perMonth(plan.gapPerMonth), negative: plan.gapPerMonth > 0, action: nil) {
                             ProgressView(value: plan.coveredShare)
                                 .accessibilityLabel("Covered")
-                            Text(plan.gapPerMonth > 0 ? "\(plan.coveredShare.formatted(.percent.precision(.fractionLength(0)))) covered"
+                            Text(plan.gapPerMonth > 0
+                                 ? String(localized: "\(plan.coveredShare.formatted(.percent.precision(.fractionLength(0)))) covered")
                                  : String(localized: "Pensions and savings cover it"))
                         }
                     }
@@ -81,7 +82,8 @@ private struct PersonPlanCard: View {
                 VStack(alignment: .leading, spacing: Space.xs) {
                     Text(person.name).font(.headline)
                     if let year = person.retirementYear {
-                        Text(year > Day.today.year ? "Turns 65 in \(String(year)), in \(year - Day.today.year) years"
+                        Text(year > Day.today.year
+                             ? String(localized: "Turns 65 in \(String(year)), in \(year - Day.today.year) years")
                              : String(localized: "Turned 65 in \(String(year))"))
                             .foregroundStyle(.secondary)
                     } else if let member {

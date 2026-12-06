@@ -115,7 +115,7 @@ struct EntryDraft: Equatable {
         summary = entry.summary
         amountText = Money.number(entry.amount)
         member = entry.member?.persistentModelID
-        category = entry.category
+        category = Categories.display(entry.category)
         recurrence = entry.recurrence
         date = entry.date.date()
         hasEnd = entry.endDate != nil

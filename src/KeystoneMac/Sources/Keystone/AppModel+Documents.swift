@@ -21,7 +21,7 @@ struct DocumentDraft: Equatable {
     var notes = ""
     /// The bill becomes a one-time expense on its due date (S-012).
     var addToExpenses = false
-    var category = "Bills"
+    var category = Categories.display("Bills")
     /// From a QR-bill (S-015): where to pay and the reference to quote.
     var paymentIban = ""
     var paymentReference = ""
@@ -111,7 +111,7 @@ struct DocumentDraft: Equatable {
         paymentReference = document.paymentReference
         let partExpense = document.instalments.compactMap(\.expense).first
         addToExpenses = document.expense != nil || partExpense != nil
-        category = (document.expense ?? partExpense)?.category ?? "Bills"
+        category = Categories.display((document.expense ?? partExpense)?.category ?? "Bills")
         inParts = document.hasInstalments
         if inParts {
             parts = document.partsInOrder.map { PartDraft(date: $0.dueDate.date(), amountText: Money.number($0.amount), paidOn: $0.paidOn) }
@@ -225,7 +225,7 @@ extension AppModel {
     /// Keeps the bill's one-time expense in step: on its due date (or its date), its amount, title and member.
     /// Turning "Add to Expenses" off removes the expense again.
     func syncExpense(of document: Document, add: Bool, category: String) {
-        let category = Categories.normalize(category.isEmpty ? "Bills" : category)
+        let category = Categories.stored(category.isEmpty ? "Bills" : category)
         let summary = document.sender.isEmpty ? document.title : "\(document.sender): \(document.title)"
         // With instalments each part has its own expense, replacing the bill's single one.
         let parts = document.partsInOrder
