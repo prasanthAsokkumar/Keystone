@@ -63,6 +63,7 @@ extension AppModel {
             context.insert(entry)
         }
         for earlier in data.debts { insertDebt(earlier, order: earlier.order) }
+        settings.earlierDebtsAdded = true
         settings.financialYearStartMonth = data.financialYearStartMonth
         settings.importOffered = true
         save()
@@ -76,10 +77,25 @@ extension AppModel {
         return data.debts.filter { !names.contains($0.name.trimmingCharacters(in: .whitespaces).lowercased()) }
     }
 
+    /// Keystone imported members, accounts and entries before it knew debts: bring the earlier debts it lacks over
+    /// once, at launch, so nobody has to find the import again. Only adds; nothing already here changes.
+    func addEarlierDebtsOnce() async {
+        guard !settings.earlierDebtsAdded, !isEmpty, Self.earlierURL != nil else { return }
+        guard let data = try? await Self.readEarlier() else { return }
+        guard !settings.earlierDebtsAdded, !isEmpty else { return }
+        if missingDebts(in: data).isEmpty {
+            settings.earlierDebtsAdded = true
+            save()
+        } else {
+            addMissingDebts(data)
+        }
+    }
+
     /// Adds the missing debts, with their extra payments and borrowing, and leaves everything else as it is.
     func addMissingDebts(_ data: EarlierKeystone) {
         let missing = missingDebts(in: data)
-        guard !missing.isEmpty else { return }
+        settings.earlierDebtsAdded = true
+        guard !missing.isEmpty else { save(); return }
         let next = (fetch(Debt.self).map(\.order).max() ?? -1) + 1
         let added = missing.enumerated().map { insertDebt($0.element, order: next + $0.offset) }
         settings.importOffered = true

@@ -161,6 +161,12 @@ enum SelfTest {
                 check("S-008 adding again gives no doubles", model.fetch(Debt.self).count == 1)
                 model.notice?.undo?()
                 check("S-008 Undo takes the added debts out", model.fetch(Debt.self).isEmpty)
+                model.settings.earlierDebtsAdded = false
+                await model.addEarlierDebtsOnce()
+                check("S-008 at launch the missing debts come in once", model.fetch(Debt.self).count == 1)
+                model.notice?.undo?()
+                await model.addEarlierDebtsOnce()
+                check("S-008 a debt taken out again doesn't come back at the next launch", model.fetch(Debt.self).isEmpty)
                 model.undoManager?.removeAllActions()
                 model.importEarlier(earlier)
                 check("S-008 the earlier database is unchanged", (try? Data(contentsOf: url)) == before)

@@ -19,7 +19,10 @@ extension AppModel {
     func start(_ mode: LaunchMode = .current, openSettings: OpenSettingsAction) {
         SeedData.insertIfRequested(into: self)
         // The self-test and snapshots never offer the earlier app's data.
-        if mode == .normal { offerImportIfFirstLaunch() }
+        if mode == .normal {
+            offerImportIfFirstLaunch()
+            Task { await addEarlierDebtsOnce() }
+        }
         readTexts()
         scheduleReminders(after: .zero)
         saveNotesWhenQuitting()

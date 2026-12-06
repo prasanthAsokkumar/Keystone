@@ -133,6 +133,9 @@ final class HouseholdSettings {
     var financialYearStartMonth: Int = 1
     /// True once the Earlier Keystone import was offered (imported or "Start Empty").
     var importOffered: Bool = false
+    /// True once the earlier app's debts were brought over, at launch or by Add Missing Debts: done once, so a debt
+    /// deleted here later doesn't come back.
+    var earlierDebtsAdded: Bool = false
     /// The documents folder; empty means the default, `~/Documents/Keystone` (S-011).
     var documentsFolder: String = ""
     /// Your Cover rows marked "doesn't apply" (insurance kinds' raw values) (S-019).
