@@ -33,6 +33,15 @@ struct EarlierKeystoneTests {
         #expect(transfer.accountID == 1 && transfer.toAccountID == 2)
     }
 
+    @Test func readsDebts() throws {
+        let data = try Self.fixture()
+        let loan = try #require(data.debts.first)
+        #expect(data.debts.count == 1)
+        #expect(loan.name == "Car loan" && loan.balance == 14_000 && loan.start == Day(2025, 10, 30))
+        #expect(loan.yearlyRate == Decimal(string: "3.9") && loan.monthlyPayment == 450)
+        #expect(loan.firstPayment == Day(2025, 11, 29) && !loan.interestOnly && loan.payments.isEmpty)
+    }
+
     @Test func leavesTheEarlierDatabaseUnchanged() throws {
         let url = try #require(Bundle.module.url(forResource: "earlier-keystone", withExtension: "db", subdirectory: "Fixtures"))
         let before = try Data(contentsOf: url)

@@ -160,6 +160,18 @@ enum Snapshot {
         capture(to: "\(dir)/form-import-statement-\(mode).png", window: NSApp.windows.first { $0.isSheet && $0.isVisible })
         model.statementReview = nil
         try await Task.sleep(for: .seconds(0.5))
+        // S-008: the import sheet with Keystone already filled, offering the missing debts (only with APP_EARLIER_DB).
+        if ProcessInfo.processInfo.environment["APP_EARLIER_DB"] != nil {
+            // The seed has a Car loan too; renamed for the moment, the earlier one shows as missing.
+            let car = model.fetch(Debt.self).first { $0.name == "Car loan" }
+            car?.name = "Car loan (Bank)"
+            model.showImport = true
+            try await Task.sleep(for: .seconds(1.5))
+            capture(to: "\(dir)/form-import-earlier-\(mode).png", window: NSApp.windows.first { $0.isSheet && $0.isVisible })
+            model.showImport = false
+            car?.name = "Car loan"
+            try await Task.sleep(for: .seconds(0.5))
+        }
         model.newPolicy()
         model.insuranceForm?.insurer = "Helsana"
         model.insuranceForm?.premiumText = "412.30"

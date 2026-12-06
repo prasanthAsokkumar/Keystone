@@ -1906,6 +1906,16 @@
         }
       }
     },
+    "Add Debts": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Schulden hinzufügen"
+          }
+        }
+      }
+    },
     "Add Document": {
       "localizations": {
         "de": {
@@ -2042,6 +2052,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Medikament hinzufügen"
+          }
+        }
+      }
+    },
+    "Add Missing Debts": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Schulden ergänzen"
           }
         }
       }
@@ -2598,6 +2618,16 @@
                 }
               }
             }
+          }
+        }
+      }
+    },
+    "Added debts from Earlier Keystone": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Schulden aus dem früheren Keystone hinzugefügt"
           }
         }
       }
@@ -7246,6 +7276,16 @@
         }
       }
     },
+    "Import replaces the accounts, entries and debts already in Keystone.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Importieren ersetzt die Konten, Einträge und Schulden, die schon in Keystone sind."
+          }
+        }
+      }
+    },
     "Important Dates": {
       "localizations": {
         "de": {
@@ -9862,6 +9902,28 @@
           "stringUnit": {
             "state": "translated",
             "value": "Nicht gefunden"
+          }
+        }
+      }
+    },
+    "Not in Keystone yet: ^[%lld debt](inflect: true). Add Missing Debts brings in only those and changes nothing else.": {
+      "localizations": {
+        "de": {
+          "variations": {
+            "plural": {
+              "one": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "Noch nicht in Keystone: %lld Schuld. «Schulden ergänzen» holt nur diese und ändert sonst nichts."
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "Noch nicht in Keystone: %lld Schulden. «Schulden ergänzen» holt nur diese und ändert sonst nichts."
+                }
+              }
+            }
           }
         }
       }
@@ -13706,16 +13768,6 @@
         }
       }
     },
-    "This replaces the accounts and entries already in Keystone.": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Das ersetzt die Konten und Einträge, die schon in Keystone sind."
-          }
-        }
-      }
-    },
     "This term is over.": {
       "localizations": {
         "de": {
@@ -15071,6 +15123,28 @@
                 "stringUnit": {
                   "state": "translated",
                   "value": "%lld Tage"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "^[%lld debt](inflect: true)": {
+      "localizations": {
+        "de": {
+          "variations": {
+            "plural": {
+              "one": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld Schuld"
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld Schulden"
                 }
               }
             }

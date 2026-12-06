@@ -31,10 +31,11 @@ extension AppModel {
         return try await Task.detached { try EarlierKeystone.read(from: url) }.value
     }
 
-    /// Copies members, accounts and entries in. Anything already in Keystone is replaced, so importing
+    /// Copies members, accounts, entries and debts in. Anything already in Keystone is replaced, so importing
     /// again from Settings gives the same result instead of doubles.
     func importEarlier(_ data: EarlierKeystone) {
         for entry in fetch(Entry.self) { context.delete(entry) }
+        for debt in fetch(Debt.self) { context.delete(debt) }
         for account in fetch(Account.self) { context.delete(account) }
         for member in fetch(Member.self) { context.delete(member) }
 
@@ -61,11 +62,55 @@ extension AppModel {
             entry.bankReference = data.bankReferences[earlier.id]
             context.insert(entry)
         }
+        for earlier in data.debts { insertDebt(earlier, order: earlier.order) }
         settings.financialYearStartMonth = data.financialYearStartMonth
         settings.importOffered = true
         save()
         sidebar = .overview
         notice = Notice(text: String(localized: "Imported from Earlier Keystone"))
+    }
+
+    /// The earlier app's debts whose name isn't among Keystone's yet: Keystone already has data, so only these come in.
+    func missingDebts(in data: EarlierKeystone) -> [EarlierKeystone.Debt] {
+        let names = Set(fetch(Debt.self).map { $0.name.trimmingCharacters(in: .whitespaces).lowercased() })
+        return data.debts.filter { !names.contains($0.name.trimmingCharacters(in: .whitespaces).lowercased()) }
+    }
+
+    /// Adds the missing debts, with their extra payments and borrowing, and leaves everything else as it is.
+    func addMissingDebts(_ data: EarlierKeystone) {
+        let missing = missingDebts(in: data)
+        guard !missing.isEmpty else { return }
+        let next = (fetch(Debt.self).map(\.order).max() ?? -1) + 1
+        let added = missing.enumerated().map { insertDebt($0.element, order: next + $0.offset) }
+        settings.importOffered = true
+        save()
+        showImport = false
+        show(.debts)
+        registerUndo(String(localized: "Add Debts"),
+                     notice: String(localized: "Added debts from Earlier Keystone")) { model in
+            for debt in added where debt.modelContext != nil && !debt.isDeleted { model.context.delete(debt) }
+            model.save()
+        }
+    }
+
+    @discardableResult
+    private func insertDebt(_ earlier: EarlierKeystone.Debt, order: Int) -> Debt {
+        let debt = Debt(name: earlier.name, balance: earlier.balance, start: earlier.start)
+        debt.yearlyRate = earlier.yearlyRate
+        debt.repayment = earlier.interestOnly ? .interestOnly : earlier.monthlyPayment <= 0 ? .allAtOnce : .monthly
+        debt.monthlyPayment = max(earlier.monthlyPayment, 0)
+        debt.firstPayment = earlier.firstPayment
+        debt.order = order
+        context.insert(debt)
+        // The plan reads extra payments in the order they were made.
+        let base = Date.now
+        for (index, earlierPayment) in earlier.payments.enumerated() {
+            let payment = DebtPayment(date: earlierPayment.date, amount: earlierPayment.amount)
+            payment.createdAt = base.addingTimeInterval(Double(index))
+            context.insert(payment)
+            payment.debt = debt
+        }
+        return debt
     }
 
     func declineImport() {

@@ -142,10 +142,27 @@ enum SelfTest {
                 let ledger = model.ledger(today: Day(2026, 12, 4))
                 check("S-008 members, accounts and entries are imported",
                       model.fetch(Member.self).count == 3 && model.accounts.count == 3 && entries().count == 13)
-                check("S-008 cash today equals the earlier app's", ledger.cashToday == 98_180, "\(ledger.cashToday)")
+                // 98'180 from the entries, less the car loan's 13 payments of 450 since Nov 2025, as the earlier app counts them.
+                check("S-008 cash today equals the earlier app's", ledger.cashToday == 92_330, "\(ledger.cashToday)")
                 check("S-008 the financial year comes along", model.settings.financialYearStartMonth == 4)
                 model.importEarlier(try await AppModel.readEarlier())
                 check("S-008 importing again gives no doubles", entries().count == 13 && model.accounts.count == 3)
+                check("S-008 debts come along", model.fetch(Debt.self).map(\.name) == ["Car loan"]
+                      && model.fetch(Debt.self).first?.repayment == .monthly)
+                let earlier = try await AppModel.readEarlier()
+                check("S-008 nothing is missing right after an import", model.missingDebts(in: earlier).isEmpty)
+                if let loan = model.fetch(Debt.self).first { model.context.delete(loan); model.save() }
+                let entriesBefore = entries().count
+                model.undoManager?.removeAllActions()
+                model.addMissingDebts(earlier)
+                check("S-008 Add Missing Debts brings back only the missing debt",
+                      model.fetch(Debt.self).count == 1 && entries().count == entriesBefore && model.accounts.count == 3)
+                model.addMissingDebts(earlier)
+                check("S-008 adding again gives no doubles", model.fetch(Debt.self).count == 1)
+                model.notice?.undo?()
+                check("S-008 Undo takes the added debts out", model.fetch(Debt.self).isEmpty)
+                model.undoManager?.removeAllActions()
+                model.importEarlier(earlier)
                 check("S-008 the earlier database is unchanged", (try? Data(contentsOf: url)) == before)
             } catch {
                 check("S-008 the earlier database can be read", false, "\(error)")

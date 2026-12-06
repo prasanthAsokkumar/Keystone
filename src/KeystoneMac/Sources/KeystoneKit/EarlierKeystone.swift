@@ -3,7 +3,7 @@ import SQLite3
 
 /// Reads the earlier (.NET) Keystone's database: ~/Library/Application Support/Keystone/keystone.db.
 /// It works on a copy in a temporary folder, opened read-only, so the earlier app's files are never changed.
-/// M1 reads members, accounts, entries with their changed times, and the financial year; later stories add their tables.
+/// It reads members, accounts, entries with their changed times, debts with their extra payments, and the financial year.
 public struct EarlierKeystone: Sendable {
     public struct Member: Sendable, Hashable {
         public var id: Int
@@ -20,9 +20,30 @@ public struct EarlierKeystone: Sendable {
         public var overdraftLimit: Decimal
     }
 
+    /// A debt as the earlier app kept it: owed on `start`, a monthly payment (0 for all at once) from `firstPayment`.
+    public struct Debt: Sendable, Hashable {
+        public var id: Int
+        public var name: String
+        public var balance: Decimal
+        public var start: Day
+        public var yearlyRate: Decimal
+        public var monthlyPayment: Decimal
+        public var firstPayment: Day
+        public var interestOnly: Bool
+        public var order: Int
+        /// Paid on top of the plan; negative when more was borrowed.
+        public var payments: [Payment]
+    }
+
+    public struct Payment: Sendable, Hashable {
+        public var date: Day
+        public var amount: Decimal
+    }
+
     public var members: [Member] = []
     public var accounts: [Account] = []
     public var entries: [EntryRecord] = []
+    public var debts: [Debt] = []
     /// External ids (bank references) by entry id, so a statement is never imported twice (S-048).
     public var bankReferences: [Int: String] = [:]
     public var financialYearStartMonth = 1
@@ -86,6 +107,21 @@ public struct EarlierKeystone: Sendable {
                 endDate: row.optionalText(7).flatMap(Day.init(iso:)), accountID: row.optionalInt(8),
                 toAccountID: row.optionalInt(9), memberID: row.optionalInt(10), changes: changes[id] ?? [:]))
             if let reference = row.optionalText(11), !reference.isEmpty { result.bankReferences[id] = reference }
+        }
+        var payments: [Int: [Payment]] = [:]
+        try reader.each("SELECT DebtId, Date, Amount FROM DebtPayments ORDER BY Id") { row in
+            guard let date = Day(iso: row.text(1)) else { return }
+            payments[row.int(0), default: []].append(Payment(date: date, amount: row.decimal(2)))
+        }
+        try reader.each("""
+            SELECT Id, Name, Balance, StartDate, AnnualInterestRate, MonthlyPayment, FirstPaymentDate, IsInterestOnly, SortOrder
+            FROM Debts ORDER BY SortOrder, Id
+            """) { row in
+            guard let start = Day(iso: row.text(3)) else { return }
+            let first = Day(iso: row.text(6)) ?? start
+            result.debts.append(Debt(id: row.int(0), name: row.text(1), balance: row.decimal(2), start: start,
+                                     yearlyRate: row.decimal(4), monthlyPayment: row.decimal(5), firstPayment: first,
+                                     interestOnly: row.int(7) != 0, order: row.int(8), payments: payments[row.int(0)] ?? []))
         }
         try reader.each("SELECT FinancialYearStartMonth FROM Settings LIMIT 1") { row in
             result.financialYearStartMonth = min(max(row.int(0), 1), 12)

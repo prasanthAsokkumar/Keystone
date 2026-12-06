@@ -24,7 +24,11 @@ struct ImportSheet: View {
                 Text("Keystone found your data from the earlier version. It’s copied, never changed.")
                 Text(found(data)).foregroundStyle(.secondary)
                 if !model.isEmpty {
-                    Text("This replaces the accounts and entries already in Keystone.")
+                    let missing = model.missingDebts(in: data).count
+                    if missing > 0 {
+                        Text(Formats.inflected(AttributedString(localized: "Not in Keystone yet: ^[\(missing) debt](inflect: true). Add Missing Debts brings in only those and changes nothing else.")))
+                    }
+                    Text("Import replaces the accounts, entries and debts already in Keystone.")
                         .foregroundStyle(Tone.warning)
                 }
             case .notFound:
@@ -36,14 +40,30 @@ struct ImportSheet: View {
                 Spacer()
                 switch state {
                 case .found(let data):
-                    Button("Start Empty") { model.declineImport() }
-                        .keyboardShortcut(.cancelAction)
-                    Button("Import") {
-                        model.importEarlier(data)
-                        model.showImport = false
+                    // Starting empty only means something while Keystone is empty.
+                    if model.isEmpty {
+                        Button("Start Empty") { model.declineImport() }
+                            .keyboardShortcut(.cancelAction)
+                    } else {
+                        Button("Cancel") { model.showImport = false }.keyboardShortcut(.cancelAction)
                     }
-                    .keyboardShortcut(.defaultAction)
-                    .buttonStyle(.borderedProminent)
+                    // With data in Keystone already, the safe choice is the default one.
+                    if !model.isEmpty && !model.missingDebts(in: data).isEmpty {
+                        Button("Import") {
+                            model.importEarlier(data)
+                            model.showImport = false
+                        }
+                        Button("Add Missing Debts") { model.addMissingDebts(data) }
+                            .keyboardShortcut(.defaultAction)
+                            .buttonStyle(.borderedProminent)
+                    } else {
+                        Button("Import") {
+                            model.importEarlier(data)
+                            model.showImport = false
+                        }
+                        .keyboardShortcut(.defaultAction)
+                        .buttonStyle(.borderedProminent)
+                    }
                 case .failed:
                     Button("Cancel") { model.showImport = false }.keyboardShortcut(.cancelAction)
                     Button("Try Again") { Task { await read() } }.keyboardShortcut(.defaultAction)
@@ -70,10 +90,11 @@ struct ImportSheet: View {
         }
     }
 
-    /// "3 members, 3 accounts, 13 entries".
+    /// "3 members, 3 accounts, 13 entries, 1 debt".
     private func found(_ data: EarlierKeystone) -> String {
         [Formats.inflected(AttributedString(localized: "^[\(data.members.count) member](inflect: true)")),
          Formats.inflected(AttributedString(localized: "^[\(data.accounts.count) account](inflect: true)")),
-         Formats.inflected(AttributedString(localized: "^[\(data.entries.count) entry](inflect: true)"))].joined(separator: ", ")
+         Formats.inflected(AttributedString(localized: "^[\(data.entries.count) entry](inflect: true)")),
+         Formats.inflected(AttributedString(localized: "^[\(data.debts.count) debt](inflect: true)"))].joined(separator: ", ")
     }
 }
