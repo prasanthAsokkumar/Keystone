@@ -136,6 +136,8 @@ final class HouseholdSettings {
     /// True once the earlier app's debts were brought over, at launch or by Add Missing Debts: done once, so a debt
     /// deleted here later doesn't come back.
     var earlierDebtsAdded: Bool = false
+    /// The same for the other areas (insurance, documents, tasks, notes…).
+    var earlierAreasAdded: Bool = false
     /// The documents folder; empty means the default, `~/Documents/Keystone` (S-011).
     var documentsFolder: String = ""
     /// Your Cover rows marked "doesn't apply" (insurance kinds' raw values) (S-019).

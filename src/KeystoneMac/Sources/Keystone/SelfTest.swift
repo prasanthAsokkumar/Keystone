@@ -150,25 +150,37 @@ enum SelfTest {
                 check("S-008 debts come along", model.fetch(Debt.self).map(\.name) == ["Car loan"]
                       && model.fetch(Debt.self).first?.repayment == .monthly)
                 let earlier = try await AppModel.readEarlier()
-                check("S-008 nothing is missing right after an import", model.missingDebts(in: earlier).isEmpty)
-                if let loan = model.fetch(Debt.self).first { model.context.delete(loan); model.save() }
+                check("S-008 the other areas come along, once", areaCounts(model) == Self.fixtureAreas, "\(areaCounts(model))")
+                check("S-008 members' details come along", model.fetch(Member.self).first { $0.name == "Lukas Meier" }?.phone == "079 000 00 01")
+                check("S-008 nothing is missing right after an import", model.missingCount(in: earlier) == 0)
+                let filed = "Lukas Meier/2026/Bill/2026-11-01 Selftest bill.txt"
+                check("S-008 a document's file is copied over", model.filer.exists(filed))
+                try? FileManager.default.removeItem(at: model.filer.url(filed))
+                model.copyMissingEarlierFiles(earlier)
+                check("S-008 a file that couldn't be copied is copied at a later launch", model.filer.exists(filed))
                 let entriesBefore = entries().count
+                removeAreas(model)
                 model.undoManager?.removeAllActions()
-                model.addMissingDebts(earlier)
-                check("S-008 Add Missing Debts brings back only the missing debt",
-                      model.fetch(Debt.self).count == 1 && entries().count == entriesBefore && model.accounts.count == 3)
-                model.addMissingDebts(earlier)
-                check("S-008 adding again gives no doubles", model.fetch(Debt.self).count == 1)
+                model.addMissing(earlier)
+                check("S-008 Add What's Missing brings back only what's missing",
+                      areaCounts(model) == Self.fixtureAreas && model.fetch(Debt.self).count == 1
+                      && entries().count == entriesBefore && model.accounts.count == 3, "\(areaCounts(model))")
+                check("S-008 a policy keeps its paper, a statement its letter",
+                      model.fetch(InsurancePolicy.self).contains { $0.paper != nil } || !earlier.rows("Insurance").contains { $0.int("DocumentId") != nil })
+                model.addMissing(earlier)
+                check("S-008 adding again gives no doubles", areaCounts(model) == Self.fixtureAreas && model.fetch(Debt.self).count == 1)
                 model.notice?.undo?()
-                check("S-008 Undo takes the added debts out", model.fetch(Debt.self).isEmpty)
+                check("S-008 Undo takes the added things out", areaCounts(model).values.allSatisfy { $0 == 0 } && model.fetch(Debt.self).isEmpty)
+                model.undoManager?.removeAllActions()
                 model.settings.earlierDebtsAdded = false
-                await model.addEarlierDebtsOnce()
-                check("S-008 at launch the missing debts come in once", model.fetch(Debt.self).count == 1)
+                model.settings.earlierAreasAdded = false
+                await model.addEarlierOnce()
+                check("S-008 at launch what's missing comes in once", areaCounts(model) == Self.fixtureAreas && model.fetch(Debt.self).count == 1)
                 model.notice?.undo?()
-                await model.addEarlierDebtsOnce()
-                check("S-008 a debt taken out again doesn't come back at the next launch", model.fetch(Debt.self).isEmpty)
+                await model.addEarlierOnce()
+                check("S-008 things taken out again don't come back at the next launch",
+                      areaCounts(model).values.allSatisfy { $0 == 0 } && model.fetch(Debt.self).isEmpty)
                 model.undoManager?.removeAllActions()
-                model.importEarlier(earlier)
                 check("S-008 the earlier database is unchanged", (try? Data(contentsOf: url)) == before)
             } catch {
                 check("S-008 the earlier database can be read", false, "\(error)")

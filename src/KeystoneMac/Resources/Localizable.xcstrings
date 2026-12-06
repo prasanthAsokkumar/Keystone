@@ -1906,16 +1906,6 @@
         }
       }
     },
-    "Add Debts": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Schulden hinzufügen"
-          }
-        }
-      }
-    },
     "Add Document": {
       "localizations": {
         "de": {
@@ -2056,16 +2046,6 @@
         }
       }
     },
-    "Add Missing Debts": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Schulden ergänzen"
-          }
-        }
-      }
-    },
     "Add Payment": {
       "localizations": {
         "de": {
@@ -2172,6 +2152,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Garantie erfassen…"
+          }
+        }
+      }
+    },
+    "Add What’s Missing": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Fehlendes ergänzen"
           }
         }
       }
@@ -2390,6 +2380,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Erfasse Blutgruppe, Allergien, Hausarzt und einen Notfallkontakt, damit sie zur Hand sind, wenn es darauf ankommt."
+          }
+        }
+      }
+    },
+    "Add from Earlier Keystone": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aus dem früheren Keystone ergänzen"
           }
         }
       }
@@ -2618,16 +2618,6 @@
                 }
               }
             }
-          }
-        }
-      }
-    },
-    "Added debts from Earlier Keystone": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Schulden aus dem früheren Keystone hinzugefügt"
           }
         }
       }
@@ -3482,6 +3472,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Deine Daten übernehmen?"
+          }
+        }
+      }
+    },
+    "Brought over %lld things from Earlier Keystone": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld Dinge aus dem früheren Keystone übernommen"
           }
         }
       }
@@ -9906,7 +9906,7 @@
         }
       }
     },
-    "Not in Keystone yet: ^[%lld debt](inflect: true). Add Missing Debts brings in only those and changes nothing else.": {
+    "Not in Keystone yet: ^[%lld thing](inflect: true), like debts, insurance, documents or notes. Add What’s Missing brings in only those and changes nothing else.": {
       "localizations": {
         "de": {
           "variations": {
@@ -9914,13 +9914,13 @@
               "one": {
                 "stringUnit": {
                   "state": "translated",
-                  "value": "Noch nicht in Keystone: %lld Schuld. «Schulden ergänzen» holt nur diese und ändert sonst nichts."
+                  "value": "Noch nicht in Keystone: %lld Sache, etwa Schulden, Versicherungen, Dokumente oder Notizen. «Fehlendes ergänzen» holt nur diese und ändert sonst nichts."
                 }
               },
               "other": {
                 "stringUnit": {
                   "state": "translated",
-                  "value": "Noch nicht in Keystone: %lld Schulden. «Schulden ergänzen» holt nur diese und ändert sonst nichts."
+                  "value": "Noch nicht in Keystone: %lld Sachen, etwa Schulden, Versicherungen, Dokumente oder Notizen. «Fehlendes ergänzen» holt nur diese und ändert sonst nichts."
                 }
               }
             }

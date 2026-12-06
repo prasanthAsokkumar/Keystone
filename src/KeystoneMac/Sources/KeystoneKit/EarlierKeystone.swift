@@ -47,6 +47,8 @@ public struct EarlierKeystone: Sendable {
     /// External ids (bank references) by entry id, so a statement is never imported twice (S-048).
     public var bankReferences: [Int: String] = [:]
     public var financialYearStartMonth = 1
+    /// The other areas' tables, row by row (see EarlierKeystone+Tables.swift).
+    public var tables: [String: [EarlierRow]] = [:]
 
     public enum Failure: Error, Equatable {
         case notFound
@@ -80,7 +82,7 @@ public struct EarlierKeystone: Sendable {
             throw Failure.unreadable("The database could not be opened.")
         }
         defer { sqlite3_close(db) }
-        let reader = Reader(db: db)
+        let reader = EarlierReader(db: db)
         var result = EarlierKeystone()
 
         result.members = try reader.rows("SELECT Id, Name, BirthDate FROM People ORDER BY Id") { row in
@@ -126,6 +128,7 @@ public struct EarlierKeystone: Sendable {
         try reader.each("SELECT FinancialYearStartMonth FROM Settings LIMIT 1") { row in
             result.financialYearStartMonth = min(max(row.int(0), 1), 12)
         }
+        result.tables = reader.tables(EarlierKeystone.otherTables)
         return result
     }
 
@@ -148,7 +151,7 @@ public struct EarlierKeystone: Sendable {
         }
     }
 
-    static func recurrence(_ name: String) -> Recurrence {
+    public static func recurrence(_ name: String) -> Recurrence {
         switch name {
         case "Monthly": .monthly
         case "Quarterly": .quarterly
@@ -159,7 +162,7 @@ public struct EarlierKeystone: Sendable {
 }
 
 /// A small read-only SQLite helper.
-private struct Reader {
+struct EarlierReader {
     let db: OpaquePointer
 
     struct Row {

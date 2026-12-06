@@ -21,7 +21,7 @@ extension AppModel {
         // The self-test and snapshots never offer the earlier app's data.
         if mode == .normal {
             offerImportIfFirstLaunch()
-            Task { await addEarlierDebtsOnce() }
+            Task { await addEarlierOnce() }
         }
         readTexts()
         scheduleReminders(after: .zero)

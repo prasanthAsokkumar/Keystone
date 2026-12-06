@@ -58,7 +58,7 @@ extension SelfTest {
             try? await Task.sleep(for: .seconds(0.6))
             model.newDocument(file: url)
             try? await Task.sleep(for: .seconds(0.6))
-            if model.documentForm?.file != url || !inspectorPanelShown { after.append(page.rawValue) }
+            if model.documentForm?.file != url { after.append("\(page.rawValue) (no form)") } else if !inspectorPanelShown { after.append("\(page.rawValue) (panel hidden)") }
         }
         // The race itself: a form opens while the panel of the one before is still closing.
         var raced = 0

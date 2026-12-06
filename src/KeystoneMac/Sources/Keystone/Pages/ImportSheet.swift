@@ -24,9 +24,9 @@ struct ImportSheet: View {
                 Text("Keystone found your data from the earlier version. It’s copied, never changed.")
                 Text(found(data)).foregroundStyle(.secondary)
                 if !model.isEmpty {
-                    let missing = model.missingDebts(in: data).count
+                    let missing = model.missingCount(in: data)
                     if missing > 0 {
-                        Text(Formats.inflected(AttributedString(localized: "Not in Keystone yet: ^[\(missing) debt](inflect: true). Add Missing Debts brings in only those and changes nothing else.")))
+                        Text(Formats.inflected(AttributedString(localized: "Not in Keystone yet: ^[\(missing) thing](inflect: true), like debts, insurance, documents or notes. Add What’s Missing brings in only those and changes nothing else.")))
                     }
                     Text("Import replaces the accounts, entries and debts already in Keystone.")
                         .foregroundStyle(Tone.warning)
@@ -48,12 +48,12 @@ struct ImportSheet: View {
                         Button("Cancel") { model.showImport = false }.keyboardShortcut(.cancelAction)
                     }
                     // With data in Keystone already, the safe choice is the default one.
-                    if !model.isEmpty && !model.missingDebts(in: data).isEmpty {
+                    if !model.isEmpty && model.missingCount(in: data) > 0 {
                         Button("Import") {
                             model.importEarlier(data)
                             model.showImport = false
                         }
-                        Button("Add Missing Debts") { model.addMissingDebts(data) }
+                        Button("Add What’s Missing") { model.addMissing(data) }
                             .keyboardShortcut(.defaultAction)
                             .buttonStyle(.borderedProminent)
                     } else {
