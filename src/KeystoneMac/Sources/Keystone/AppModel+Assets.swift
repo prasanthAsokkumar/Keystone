@@ -201,6 +201,11 @@ extension AssetKind {
 
 extension AppModel {
     /// Net worth at each month end of the last two years and today (S-026).
+    /// Whether there is anything to add up: an account, a pension account, an asset or a debt (S-056).
+    var hasNetWorth: Bool {
+        !accounts.isEmpty || !pensionAccounts.isEmpty || !assets.isEmpty || !debts.isEmpty
+    }
+
     func netWorthSeries(today: Day = .today) -> [NetWorthPoint] {
         let ledger = ledger(today: today)
         let debts = debts.map { ($0.start, $0.plan) }

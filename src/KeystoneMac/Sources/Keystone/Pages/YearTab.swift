@@ -15,6 +15,8 @@ struct YearTab: View {
                 Label("No Entries in \(model.yearLabel(report))", systemImage: "chart.bar")
             } description: {
                 Text("Income and spending of the year show here month by month.")
+            } actions: {
+                Button("New Entry") { model.newEntry() }
             }
         } else {
             PageScroll {

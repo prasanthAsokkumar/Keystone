@@ -10,7 +10,16 @@ struct NetWorthTab: View {
     var body: some View {
         let _ = model.dataVersion // redraws after every save
         let series = model.netWorthSeries()
-        if let now = series.last {
+        // Nothing to add up yet: say what makes a net worth instead of showing zeros (S-056).
+        if !model.hasNetWorth {
+            ContentUnavailableView {
+                Label("No Net Worth Yet", systemImage: "chart.line.uptrend.xyaxis")
+            } description: {
+                Text("Net worth appears once there are accounts, assets or debts.")
+            } actions: {
+                Button("Add Your First Account") { model.newAccount() }
+            }
+        } else if let now = series.last {
             let yearAgo = series.count > 12 ? series[series.count - 13] : series.first!
             PageScroll {
                 VStack(alignment: .leading, spacing: Space.xl) {

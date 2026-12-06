@@ -1701,6 +1701,16 @@
         }
       }
     },
+    "Add Health Insurance": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Krankenkasse hinzufügen"
+          }
+        }
+      }
+    },
     "Add Household Member": {
       "localizations": {
         "de": {

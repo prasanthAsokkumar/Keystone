@@ -607,7 +607,7 @@ As the user, on an empty page I read what goes there and how to add the first on
 Screens: 56-empty-overview.png, 57-empty-transactions.png, 58-empty-documents.png, 59-empty-insurance.png, 60-empty-agenda-tasks.png, 61-empty-notes.png, 62-empty-household.png
 Acceptance:
 - [snap] Each empty page matches its reference text and has one clear action.
-Status: todo
+Status: done (empty-store snapshots; Net Worth, Year and Insurance gained their first action)
 
 ### S-057 Set language, financial year and documents folder
 As the user, I set the language, the month my financial year starts, and the documents folder in Settings.

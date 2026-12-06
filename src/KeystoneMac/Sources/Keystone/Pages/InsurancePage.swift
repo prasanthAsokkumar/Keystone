@@ -32,6 +32,7 @@ struct InsurancePage: View {
                     if ordered.isEmpty {
                         Text("No policies yet. Add your health insurance first: it has a fixed deadline, 30 November.")
                             .foregroundStyle(.secondary)
+                        Button("Add Health Insurance") { model.newPolicy() }
                     } else {
                         policyList(ordered, today: today)
                     }
