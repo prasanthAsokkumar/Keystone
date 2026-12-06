@@ -102,3 +102,15 @@ of array literals.
 Fix: built in small typed steps (`widgetTasks`, `widgetBills`…; the chart's `domain` and `range` properties).
 Rule: keep big initialisers and chart modifiers free of nested closures and ternaries over literals; check with
 `-Xswiftc -Xfrontend -Xswiftc -warn-long-expression-type-checking=500` when a build gets slow.
+
+## A form opened right after another closed vanished (found in S-065)
+
+Symptom: the document form (or any form) opened while the side panel of the form before was still closing disappeared
+at once; on a busy Mac it happened when filing from Insurance.
+Cause: `NSSplitViewController` reports "collapsed" when its closing animation ends. SwiftUI passes that to the
+inspector's `isPresented` binding as `false`, which called `closeForms()` and closed the new form.
+Fix: `ContentView.inspectorShown` ignores a `false` within a second of a form opening (`AppModel.formOpenedAt`) and
+opens the now collapsed panel again by reading as closed for 50 ms (`reopeningPanel`). The self-test forces the race
+and checks the panel is expanded on screen, not only that the model has a form.
+Rule: a binding SwiftUI writes back (inspector, sheet) must not undo a newer model change; check what is on screen,
+not only the model.

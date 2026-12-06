@@ -1,3 +1,4 @@
+import AppKit
 import Foundation
 import SwiftData
 import KeystoneKit
@@ -14,6 +15,66 @@ extension SelfTest {
         runCardLayout(model)
         runWidget(model)
         await runRecordPapers(model)
+        await runFormFromEveryPage(model)
+    }
+
+    /// Whether the window's side panel (the inspector) is expanded on screen, whatever the model says.
+    static var inspectorPanelShown: Bool {
+        func splitViews(_ view: NSView) -> [NSSplitView] { ((view as? NSSplitView).map { [$0] } ?? []) + view.subviews.flatMap(splitViews) }
+        let views = NSApp.windows.filter { $0.canBecomeMain }.compactMap(\.contentView).flatMap(splitViews)
+        let items = views.compactMap { $0.delegate as? NSSplitViewController }.flatMap(\.splitViewItems).filter { $0.behavior == .inspector }
+        return items.contains { !$0.isCollapsed }
+    }
+
+    /// A paper opened from any page keeps its form open on Documents (found while testing S-065).
+    static func runFormFromEveryPage(_ model: AppModel) async {
+        let url = FileManager.default.temporaryDirectory.appending(path: "Selftest form \(UUID().uuidString.prefix(6)).txt")
+        try? Data("Selftest form \(UUID())".utf8).write(to: url)
+        defer { try? FileManager.default.removeItem(at: url) }
+        var closed: [String] = []
+        let wasOn = model.settings.aiOn
+        model.settings.aiOn = true
+        model.aiOverride = CannedAI(reply: CannedAI.dentist)
+        defer { model.settings.aiOn = wasOn; model.aiOverride = nil }
+        for page in SidebarItem.allCases where page != .documents {
+            model.closeForms()
+            model.sidebar = page
+            try? await Task.sleep(for: .seconds(0.6))
+            model.newDocument(file: url)
+            await model.aiTask?.value
+            try? await Task.sleep(for: .seconds(0.6))
+            if model.documentForm?.file != url || !inspectorPanelShown { closed.append(page.rawValue) }
+        }
+        model.closeForms()
+        check("S-065 a document opened from any page keeps its form open (closed from: \(closed.joined(separator: ", ")))", closed.isEmpty)
+        // As after filing a policy: the form closes and the page changes at the same moment, then a paper is opened.
+        var after: [String] = []
+        for page in SidebarItem.allCases where page != .documents {
+            model.sidebar = .documents
+            model.newDocument(file: url)
+            try? await Task.sleep(for: .seconds(0.6))
+            model.closeForms()
+            model.sidebar = page
+            try? await Task.sleep(for: .seconds(0.6))
+            model.newDocument(file: url)
+            try? await Task.sleep(for: .seconds(0.6))
+            if model.documentForm?.file != url || !inspectorPanelShown { after.append(page.rawValue) }
+        }
+        // The race itself: a form opens while the panel of the one before is still closing.
+        var raced = 0
+        for _ in 0..<3 {
+            model.sidebar = .documents
+            model.newDocument(file: url)
+            try? await Task.sleep(for: .seconds(0.8))
+            model.closeForms()
+            try? await Task.sleep(for: .seconds(0.05))
+            model.newEntry()
+            try? await Task.sleep(for: .seconds(1.2))
+            if model.entryForm == nil || !inspectorPanelShown { raced += 1 }
+        }
+        check("S-065 a form opened while the last one's panel is closing stays open and shown (\(raced) of 3 lost)", raced == 0)
+        model.closeForms()
+        check("S-065 a paper opened after a form closed with a page change keeps its form (closed from: \(after.joined(separator: ", ")))", after.isEmpty)
     }
 
     /// S-065 A filed contract, ID or receipt opens its Contracts & Dates form, filled in from the paper.
@@ -22,10 +83,6 @@ extension SelfTest {
         model.settings.aiOn = true
         model.save()
         let next = Day.today.year + 1
-        // Start on Documents, where filing happens. Opening the form while leaving Insurance can close it again at
-        // once (a SwiftUI inspector timing quirk seen only in the self-test so far).
-        model.sidebar = .documents
-        try? await Task.sleep(for: .seconds(0.5))
         func file(_ reply: String?, _ name: String, kind: DocumentKind = .other) async -> Document? {
             model.aiOverride = reply.map { CannedAI(reply: $0) }
             if reply == nil { model.settings.aiOn = false }
@@ -43,6 +100,8 @@ extension SelfTest {
         check("S-065 a filed contract opens the contract form, filled in", contract?.editing == nil && contract?.provider == "Selftestcom AG"
               && contract?.kind == .mobile && contract?.costText == Money.number(Decimal(string: "45.5")!)
               && contract?.termEnd == Day(next, 10, 31).date() && contract?.noticeMonths == 2 && contract?.customerNumber == "CU-4471")
+        try? await Task.sleep(for: .seconds(1.2))
+        check("S-065 the filled-in form shows in the side panel", model.contractForm != nil && inspectorPanelShown)
         let saved = model.saveContractForm()
         check("S-065 saving it adds the contract", saved?.provider == "Selftestcom AG" && contractPaper != nil)
 
