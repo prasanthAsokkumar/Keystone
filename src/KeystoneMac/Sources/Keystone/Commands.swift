@@ -11,93 +11,120 @@ struct KeystoneCommands: Commands {
         InspectorCommands()
 
         CommandGroup(replacing: .newItem) {
-            Button("New Entry") { model.newEntry() }
-                .keyboardShortcut("n")
-            Button(model.mainNewThing.newTitle) { model.create(model.mainNewThing) }
-                .keyboardShortcut("n", modifiers: [.command, .shift])
-                .disabled(!model.canCreate(model.mainNewThing))
-            Menu("New") {
-                ForEach(Array(NewThing.menuGroups.enumerated()), id: \.offset) { index, group in
-                    if index > 0 { Divider() }
-                    ForEach(group, id: \.self) { thing in
-                        Button(thing.menuTitle) { model.create(thing) }
-                            .disabled(!model.canCreate(thing))
+            // Nothing acts on the data past the lock (S-051).
+            Group {
+                Button("New Entry") { model.newEntry() }
+                    .keyboardShortcut("n")
+                Button(model.mainNewThing.newTitle) { model.create(model.mainNewThing) }
+                    .keyboardShortcut("n", modifiers: [.command, .shift])
+                    .disabled(!model.canCreate(model.mainNewThing))
+                Menu("New") {
+                    ForEach(Array(NewThing.menuGroups.enumerated()), id: \.offset) { index, group in
+                        if index > 0 { Divider() }
+                        ForEach(group, id: \.self) { thing in
+                            Button(thing.menuTitle) { model.create(thing) }
+                                .disabled(!model.canCreate(thing))
+                        }
                     }
                 }
+                Button("Add Documents…") { model.pickingDocuments = true }
+                    .keyboardShortcut("o")
+                Button("Import Bank Statement…") { model.importStatement() }
+                    .keyboardShortcut("i", modifiers: [.command, .shift])
+                Button("Sync with Calendar Now") { model.syncCalendar() }
+                    .keyboardShortcut("s", modifiers: [.command, .control])
+                    .disabled(model.syncCalendarID == nil)
+                Divider()
+                Button("Import from Earlier Keystone…") { model.showImport = true }
+                Divider()
+                Button("Export Year as CSV…") { model.exportYear(asPDF: false) }
+                    .keyboardShortcut("e", modifiers: [.command, .shift])
+                Button("Export Year Summary as PDF…") { model.exportYear(asPDF: true) }
             }
-            Button("Add Documents…") { model.pickingDocuments = true }
-                .keyboardShortcut("o")
-            Button("Import Bank Statement…") { model.importStatement() }
-                .keyboardShortcut("i", modifiers: [.command, .shift])
-            Button("Sync with Calendar Now") { model.syncCalendar() }
-                .keyboardShortcut("s", modifiers: [.command, .control])
-                .disabled(model.syncCalendarID == nil)
-            Divider()
-            Button("Import from Earlier Keystone…") { model.showImport = true }
-            Divider()
-            Button("Export Year as CSV…") { model.exportYear(asPDF: false) }
-                .keyboardShortcut("e", modifiers: [.command, .shift])
-            Button("Export Year Summary as PDF…") { model.exportYear(asPDF: true) }
+            .disabled(model.isLocked)
         }
 
         CommandGroup(after: .pasteboard) {
-            Divider()
-            Button("Search Everything") { model.focusSearch() }
-                .keyboardShortcut("f")
-            Divider()
-            Button("Copy Tax Summary") { model.copyTaxSummary() }
-                .keyboardShortcut("c", modifiers: [.command, .shift])
-                .disabled(model.sidebar != .taxes)
+            // Nothing acts on the data past the lock (S-051).
+            Group {
+                Divider()
+                Button("Search Everything") { model.focusSearch() }
+                    .keyboardShortcut("f")
+                Divider()
+                Button("Copy Tax Summary") { model.copyTaxSummary() }
+                    .keyboardShortcut("c", modifiers: [.command, .shift])
+                    .disabled(model.sidebar != .taxes)
+            }
+            .disabled(model.isLocked)
         }
 
         CommandGroup(after: .sidebar) {
-            Divider()
-            Button("Previous Tab") { model.stepTab(by: -1) }
-                .keyboardShortcut("[")
-                .disabled(!model.hasTabs)
-            Button("Next Tab") { model.stepTab(by: 1) }
-                .keyboardShortcut("]")
-                .disabled(!model.hasTabs)
-            Button("Previous Year") { model.stepYear(by: -1) }
-                .keyboardShortcut("[", modifiers: [.command, .option])
-                .disabled(!model.hasYears)
-            Button("Next Year") { model.stepYear(by: 1) }
-                .keyboardShortcut("]", modifiers: [.command, .option])
-                .disabled(!model.hasYears)
-            Divider()
-            Menu("Show") {
-                Toggle("Everyone", isOn: Binding { model.personView == nil } set: { if $0 { model.show(person: nil) } })
-                    .keyboardShortcut("0", modifiers: [.command, .option])
-                ForEach(Array(model.members.prefix(9).enumerated()), id: \.element.id) { index, member in
-                    Toggle(member.name, isOn: Binding { model.personView == member.persistentModelID } set: { if $0 { model.show(person: member) } })
-                        .keyboardShortcut(KeyEquivalent(Character("\(index + 1)")), modifiers: [.command, .option])
+            // Nothing acts on the data past the lock (S-051).
+            Group {
+                Divider()
+                Button("Previous Tab") { model.stepTab(by: -1) }
+                    .keyboardShortcut("[")
+                    .disabled(!model.hasTabs)
+                Button("Next Tab") { model.stepTab(by: 1) }
+                    .keyboardShortcut("]")
+                    .disabled(!model.hasTabs)
+                Button("Previous Year") { model.stepYear(by: -1) }
+                    .keyboardShortcut("[", modifiers: [.command, .option])
+                    .disabled(!model.hasYears)
+                Button("Next Year") { model.stepYear(by: 1) }
+                    .keyboardShortcut("]", modifiers: [.command, .option])
+                    .disabled(!model.hasYears)
+                Divider()
+                Menu("Show") {
+                    Toggle("Everyone", isOn: Binding { model.personView == nil } set: { if $0 { model.show(person: nil) } })
+                        .keyboardShortcut("0", modifiers: [.command, .option])
+                    ForEach(Array(model.members.prefix(9).enumerated()), id: \.element.id) { index, member in
+                        Toggle(member.name, isOn: Binding { model.personView == member.persistentModelID } set: { if $0 { model.show(person: member) } })
+                            .keyboardShortcut(KeyEquivalent(Character("\(index + 1)")), modifiers: [.command, .option])
+                    }
                 }
+                .disabled(model.members.isEmpty)
             }
-            .disabled(model.members.isEmpty)
+            .disabled(model.isLocked)
+        }
+
+        CommandGroup(after: .windowArrangement) {
+            Divider()
+            Button("Lock Keystone") { model.lock() }
+                .keyboardShortcut("l")
+                .disabled(!model.isLockOn || model.isLocked)
         }
 
         CommandMenu("Go") {
-            ForEach(SidebarSection.allCases, id: \.self) { section in
-                ForEach(section.places) { place in
-                    Button(String(localized: place.title)) { model.sidebar = place }
-                        .keyboardShortcut(place.shortcut)
+            // Nothing acts on the data past the lock (S-051).
+            Group {
+                ForEach(SidebarSection.allCases, id: \.self) { section in
+                    ForEach(section.places) { place in
+                        Button(String(localized: place.title)) { model.sidebar = place }
+                            .keyboardShortcut(place.shortcut)
+                    }
+                    if section != .home { Divider() }
                 }
-                if section != .home { Divider() }
             }
+            .disabled(model.isLocked)
         }
 
         CommandMenu("Item") {
-            Button("Edit") { model.editSelection() }
-                .keyboardShortcut("e")
-                .disabled(model.currentSelection.count != 1)
-            Button("Change One Time…") { if let entry = model.selectedRepeatingEntry { model.changeOneTime(entry) } }
-                .disabled(model.selectedRepeatingEntry == nil)
-            Button("Mark Paid") { model.markPaid(model.documentSelection.compactMap(model.document)) }
-                .keyboardShortcut("k")
-                .disabled(model.sidebar != .documents || !model.documentSelection.compactMap(model.document).contains(where: \.isOpenBill))
-            Button("Delete") { model.deleteSelection() }
-                .keyboardShortcut(.delete)
-                .disabled(model.currentSelection.isEmpty)
+            // Nothing acts on the data past the lock (S-051).
+            Group {
+                Button("Edit") { model.editSelection() }
+                    .keyboardShortcut("e")
+                    .disabled(model.currentSelection.count != 1)
+                Button("Change One Time…") { if let entry = model.selectedRepeatingEntry { model.changeOneTime(entry) } }
+                    .disabled(model.selectedRepeatingEntry == nil)
+                Button("Mark Paid") { model.markPaid(model.documentSelection.compactMap(model.document)) }
+                    .keyboardShortcut("k")
+                    .disabled(model.sidebar != .documents || !model.documentSelection.compactMap(model.document).contains(where: \.isOpenBill))
+                Button("Delete") { model.deleteSelection() }
+                    .keyboardShortcut(.delete)
+                    .disabled(model.currentSelection.isEmpty)
+            }
+            .disabled(model.isLocked)
         }
     }
 }

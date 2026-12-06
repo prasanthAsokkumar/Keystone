@@ -139,6 +139,8 @@ final class HouseholdSettings {
     var hiddenCover: [String] = []
     /// "Needs your attention" kinds switched off with its filter (S-039), by `AttentionKind` raw value.
     var hiddenAttention: [String] = []
+    /// Ask for Touch ID or the Mac's password to open Keystone (S-051).
+    var lockOn: Bool = false
     /// How each list is sorted (S-049), "list=column+" each; kept with the data so it survives a restart.
     var listSorts: [String] = []
     /// The Calendar app calendar appointments sync with (S-044); empty while sync is off.

@@ -38,6 +38,17 @@ enum Snapshot {
                     capture(to: "\(dir)/\(page.rawValue)-\(mode).png")
                 }
             }
+            // S-051: the lock screen ("locked").
+            for mode in ["light", "dark"] where only == nil || only?.contains("locked") == true {
+                NSApp.appearance = NSAppearance(named: mode == "light" ? .aqua : .darkAqua)
+                model.sidebar = .overview
+                model.settings.lockOn = true
+                model.lock()
+                try? await Task.sleep(for: .seconds(1))
+                capture(to: "\(dir)/locked-\(mode).png")
+                model.isLocked = false
+                model.settings.lockOn = false
+            }
             // S-046: search everything, as in reference 48 ("search").
             for mode in ["light", "dark"] where only == nil || only?.contains("search") == true {
                 NSApp.appearance = NSAppearance(named: mode == "light" ? .aqua : .darkAqua)

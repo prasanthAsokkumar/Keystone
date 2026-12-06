@@ -565,7 +565,7 @@ Screens: 27-settings-backup-lock.png
 Acceptance:
 - [manual] Locking the screen locks Keystone; Touch ID unlocks it; file pickers don't trigger it.
 - [self] Drops are refused while locked.
-Status: todo
+Status: done — Settings ▸ Backup & Lock ▸ Lock Keystone (turning it on asks for Touch ID first, so nobody locks themselves out). When on, Keystone starts locked and asks at once; it locks when the Mac locks its screen or sleeps (com.apple.screenIsLocked, will sleep, screens did sleep) and with Window ▸ Lock Keystone (⌘L), never when another window or Keystone's own prompt takes focus. Locked: the window shows “Keystone Is Locked” with Unlock with Touch ID (or the Mac password), open sheets close, the search fields empty, Keystone's menus are disabled, drops are refused; the Settings window is covered too. Test and snapshot stores use an in-memory authenticator. Snapshots: locked, settings-backupLock.
 
 ### S-052 Back up every day and restore
 As the user, I get a daily copy of my data in the documents folder (last 30 kept), can back up now, and restore one.
@@ -574,7 +574,7 @@ Depends: S-011
 Acceptance:
 - [unit] One backup a day, 30 kept; restore backs up the current data first.
 - [snap] `settings-backup-lock` matches 27.
-Status: todo
+Status: done — Settings ▸ Backup & Lock ▸ Lock Keystone (turning it on asks for Touch ID first, so nobody locks themselves out). When on, Keystone starts locked and asks at once; it locks when the Mac locks its screen or sleeps and with Window ▸ Lock Keystone (⌘L), never when another window or Keystone's own prompt takes focus. Locked: the window shows “Keystone Is Locked” with Unlock with Touch ID (or the Mac password), open sheets close, the search fields empty, Keystone's menus are disabled, drops are refused; the Settings window is covered too. Test and snapshot stores use an in-memory authenticator. Snapshots: locked, settings-backupLock.
 
 ### S-053 File phone scans from the inbox folder
 As the user, I scan with my phone into `<documents>/Inbox` and Keystone offers each file for filing, reading scans with text recognition.

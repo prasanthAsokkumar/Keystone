@@ -23,6 +23,8 @@ Keystone (app, SwiftUI, @MainActor)  ──depends on──▶  KeystoneKit (pur
   so tests and snapshots never touch real calendars. The sync rules are pure (`KeystoneKit/CalendarSync.swift`).
 - **Notifications** (`NotificationScheduler` in `MacNotifications.swift`): UserNotifications, or `MemoryNotifications`
   for stores in /tmp. When things are reminded is pure (`KeystoneKit/Reminders.swift`); `AppModel+Reminders` words it.
+- **App lock** (`Authenticator` in `AppLock.swift`): `MacAuthenticator` is LocalAuthentication (Touch ID or the Mac
+  password); stores in /tmp get `MemoryAuthenticator`, so tests and snapshots never show a prompt.
 - **Snapshot mode** (`APP_SNAPSHOT`) and **self-test** (`APP_SELFTEST`) run inside the real app on a seeded /tmp store.
 
 ## The inspector

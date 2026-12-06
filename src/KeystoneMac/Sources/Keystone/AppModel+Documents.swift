@@ -350,6 +350,8 @@ extension AppModel {
 
     /// Files dropped on the window or picked with Add Documents… One opens the form; several open the list (S-014).
     func receive(files: [URL]) {
+        // Nothing comes in past the lock (S-051).
+        guard !isLocked else { return }
         let files = files.filter { !$0.hasDirectoryPath }
         guard let first = files.first else { return }
         if files.count == 1 {

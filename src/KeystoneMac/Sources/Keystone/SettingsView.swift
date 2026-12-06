@@ -27,10 +27,12 @@ struct SettingsView: View {
             case .accounts: AccountsSettings()
             case .documents: DocumentsSettings()
             case .reminders: RemindersSettings()
+            case .backupLock: BackupLockSettings()
             case .appearance: AppearanceSettings()
             }
         }
         .formStyle(.grouped)
+        .lockable(model)
         .fitsContent()
         .frame(width: 520)
     }
@@ -38,7 +40,7 @@ struct SettingsView: View {
 
 /// The Settings tabs. Snapshot mode walks through every case.
 enum SettingsTab: String, CaseIterable, Identifiable {
-    case general, accounts, documents, reminders, appearance
+    case general, accounts, documents, reminders, backupLock, appearance
 
     var id: String { rawValue }
 
@@ -48,6 +50,7 @@ enum SettingsTab: String, CaseIterable, Identifiable {
         case .accounts: "Accounts"
         case .documents: "Documents"
         case .reminders: "Reminders & Calendar"
+        case .backupLock: "Backup & Lock"
         case .appearance: "Appearance"
         }
     }
@@ -58,6 +61,7 @@ enum SettingsTab: String, CaseIterable, Identifiable {
         case .accounts: "building.columns"
         case .documents: "doc.text"
         case .reminders: "bell.badge"
+        case .backupLock: "lock.shield"
         case .appearance: "paintpalette"
         }
     }

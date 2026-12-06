@@ -72,6 +72,11 @@ final class AppModel {
     /// What is scheduled now, soonest first, for Settings.
     var plannedReminders: [PlannedNotification] = []
     var reminderTask: Task<Void, Never>?
+    /// The app lock (S-051). Test and snapshot stores never show a Touch ID prompt.
+    var isLocked = false
+    var isUnlocking = false
+    var authenticator: any Authenticator = Store.isOverridden ? MemoryAuthenticator() : MacAuthenticator()
+    var lockObservers: [NSObjectProtocol] = []
     /// Bumped after every save (ours, Undo's, the calendar sync's). Views that compute from the whole household read
     /// it to redraw, instead of holding queries they don't use.
     private(set) var dataVersion = 0

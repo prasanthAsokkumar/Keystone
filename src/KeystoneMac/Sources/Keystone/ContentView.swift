@@ -20,10 +20,11 @@ struct ContentView: View {
                 }
         }
         .overlay(alignment: .bottom) { NoticeView() }
+        .lockable(model)
         // Files dropped anywhere on the window are filed as documents (S-011).
         .dropDestination(for: URL.self) { urls, _ in
             let files = urls.filter(\.isFileURL)
-            guard !files.isEmpty else { return false }
+            guard !files.isEmpty, !model.isLocked else { return false }
             model.receive(files: files)
             return true
         }
@@ -46,6 +47,10 @@ struct ContentView: View {
             if !SelfTest.requested { model.watchCalendar() }
             model.scheduleReminders(after: .zero)
             model.saveNotesWhenQuitting()
+            if !Store.isOverridden {
+                model.watchForScreenLock()
+                model.lockAtLaunch()
+            }
             SelfTest.runIfRequested(model: model)
             Snapshot.runIfRequested(model: model, openSettings: openSettings)
         }
