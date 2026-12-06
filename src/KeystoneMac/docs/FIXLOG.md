@@ -83,3 +83,12 @@ Cause: `Text(c ? "Turns 65 in \(y)…" : String(localized: "…"))`: the plain `
 too, so it was neither extracted nor translated.
 Fix: both branches `String(localized:)`.
 Rule: in a ternary inside `Text`, `Button` or `Section`, keep both branches literals or both `String(localized:)`.
+
+## Undoing a filed policy crashed the Insurance page (S-061, found in S-062)
+
+Symptom: Undo after a paper added a policy, with Insurance open, stopped Keystone ("backing data was detached from a
+context without resolving attribute faults", in `InsurancePolicy.kind`).
+Cause: the row of the deleted policy redrew before the page's `@Query` dropped it, and read a property of a model
+that no longer had a context.
+Fix: `PolicyRow` draws nothing for a policy without a context or marked deleted.
+Rule: a row view for a model that Undo can delete checks `modelContext != nil && !isDeleted` before reading it.

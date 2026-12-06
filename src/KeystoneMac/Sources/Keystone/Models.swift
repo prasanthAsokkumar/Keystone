@@ -147,6 +147,8 @@ final class HouseholdSettings {
     var scenario: String = ""
     /// Read papers with a local model in Ollama (S-060); off until the user turns it on.
     var aiOn: Bool = false
+    /// Value shares, funds and crypto at today's price (S-062); off until the user turns it on, as it goes online.
+    var livePrices: Bool = false
     var aiModel: String = "qwen2.5vl:7b"
     var aiEndpoint: String = "http://localhost:11434"
     /// Papers "Check Filed Papers" has read (S-061), by uuid: read again, an old premium letter would bring back an old premium.
@@ -432,6 +434,11 @@ final class Asset {
     var institution: String = ""
     /// Ticker or coin, for shares and crypto.
     var symbol: String = ""
+    /// The last live price (S-062): as quoted, its currency, in francs, and when it was quoted.
+    var lastPrice: Decimal?
+    var priceCurrency: String = ""
+    var lastPriceCHF: Decimal?
+    var priceUpdatedAt: Date?
     var soldOn: Day?
     var notes: String = ""
     var order: Int = 0

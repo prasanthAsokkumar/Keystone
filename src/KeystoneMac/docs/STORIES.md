@@ -658,7 +658,11 @@ Status: done (File ▸ Check Filed Insurance Papers ⇧⌘K; without the AI only
 ### S-062 Follow share and crypto prices
 As the user, with live prices on, shares and crypto with a symbol are valued at today's price in CHF.
 Screens: 08-assets.png
-Status: todo
+Acceptance:
+- [unit] Yahoo and CoinGecko answers are read; foreign prices become francs; a failing source doesn't stop the other; no connection fails the round.
+- [selftest] With a fake feed: units held today × price is today's value; a symbol without a price is named; no units keeps the hand value; no fetch while off or within 10 minutes.
+- [snap] `debtsAndAssets-assets-live` shows Live Prices on, the note about a symbol, and "Price 13:27" on priced rows.
+Status: done (off by default; fetched on start, every 30 minutes, when Assets opens, and by Update Now / File ▸ Update Prices Now ⌃⌘P)
 
 ### S-063 Move and fold Overview and Insurance cards
 As the user, I move cards up and down and fold them; the layout is remembered.

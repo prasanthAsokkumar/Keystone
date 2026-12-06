@@ -24,6 +24,8 @@ struct AssetsTab: View {
                 VStack(alignment: .leading, spacing: Space.xl) {
                     tiles(held, today: today)
                         .gridProbe("tiles", area: "assets")
+                    LivePricesBar()
+                        .gridProbe("prices", area: "assets")
                     DashboardCard("Your Assets") {
                         if ordered.count > 1 { SortMenu(list: .assets, options: SortOptions.assets(today: today)) }
                     } content: {
@@ -42,6 +44,8 @@ struct AssetsTab: View {
                 .padding(Space.margin)
                 .gridArea("assets")
             }
+            // Opening the tab brings the prices up to date (at most every 10 minutes).
+            .task { await model.updatePrices(force: false) }
         }
     }
 
@@ -51,7 +55,7 @@ struct AssetsTab: View {
         let yearAgoDay = today.adding(years: -1)
         let comparable = held.filter { AssetValues.value(on: yearAgoDay, in: $0.valueLines) != nil }
         let change = comparable.reduce(Decimal(0)) { $0 + $1.value(on: today) - $1.value(on: yearAgoDay) }
-        let stale = held.filter { AssetValues.isStale(lastDate: $0.latest?.date, today: today) }
+        let stale = held.filter { !model.followsPrice($0) && AssetValues.isStale(lastDate: $0.latest?.date, today: today) }
         return TileGrid {
             Tile(title: "Assets Today", value: Money.text(now), negative: false, action: nil) {
                 if !comparable.isEmpty { Text("\(Money.signed(change)) in 12 months") }
@@ -96,7 +100,11 @@ private struct AssetRow: View {
                     if let change, !sold {
                         Text(Money.signed(change)).foregroundStyle(change < 0 ? Tone.negative : Tone.income)
                     }
-                    if let latest {
+                    if model.followsPrice(asset), !sold, let at = asset.priceUpdatedAt {
+                        Text(Self.priceTime(at, today: today))
+                            .foregroundStyle(.secondary)
+                            .help(asset.lastPrice.map { "\(Money.number($0)) \(asset.priceCurrency)" } ?? "")
+                    } else if let latest {
                         let stale = AssetValues.isStale(lastDate: latest.date, today: today)
                         Label(Formats.date(latest.date), systemImage: "exclamationmark.triangle")
                             .labelStyle(StaleLabelStyle(stale: stale && !sold))
@@ -119,6 +127,48 @@ private struct AssetRow: View {
         }
         .accessibilityElement(children: .combine)
         .accessibilityAction(named: "Edit") { model.edit(asset) }
+    }
+}
+
+extension AssetRow {
+    /// "Price 17:30" today, "Price 4 Dec 2026" before.
+    static func priceTime(_ at: Date, today: Day) -> String {
+        Day(at) == today ? String(localized: "Price \(at.formatted(date: .omitted, time: .shortened))")
+            : String(localized: "Price \(Formats.date(Day(at)))")
+    }
+}
+
+/// Live prices: the switch, what the last fetch said, and Update Now.
+private struct LivePricesBar: View {
+    @Environment(AppModel.self) private var model
+    @Query private var settings: [HouseholdSettings]
+
+    var body: some View {
+        let on = settings.first?.livePrices ?? false
+        HStack(alignment: .firstTextBaseline, spacing: Space.md) {
+            Toggle("Live Prices", isOn: Binding { on } set: { model.setLivePrices($0) })
+                .toggleStyle(.switch)
+                .controlSize(.small)
+                .help("Value shares, funds and crypto with a symbol at today’s price, from Yahoo Finance and CoinGecko. Only the symbols are sent.")
+            if on {
+                if model.fetchingPrices {
+                    ProgressView().controlSize(.small)
+                    Text("Updating prices…").foregroundStyle(.secondary)
+                } else if let status = model.priceStatus {
+                    Label(status, systemImage: model.priceProblem ? "exclamationmark.triangle" : "checkmark.circle")
+                        .foregroundStyle(model.priceProblem ? Tone.warning : .secondary)
+                        .fixedSize(horizontal: false, vertical: true)
+                }
+                Spacer(minLength: Space.sm)
+                Button("Update Now") { Task { await model.updatePrices(force: true) } }
+                    .disabled(model.fetchingPrices)
+                    .help("Fetch today’s prices now")
+            } else {
+                Text("Off: values are what you enter.").foregroundStyle(.secondary)
+                Spacer(minLength: 0)
+            }
+        }
+        .font(.callout)
     }
 }
 

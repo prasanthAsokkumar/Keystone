@@ -10,6 +10,62 @@ extension SelfTest {
         runScenario(model)
         await runLocalAI(model)
         await runPolicyPapers(model)
+        await runLivePrices(model)
+    }
+
+    /// S-062 With live prices on, shares and crypto with a symbol are valued at today's price in francs.
+    static func runLivePrices(_ model: AppModel) async {
+        let today = Day.today
+        let wasOn = model.settings.livePrices
+        let share = Asset(name: "Selftest Shares", kind: .shares)
+        share.symbol = "SELF.SW"
+        let coin = Asset(name: "Selftest Coin", kind: .crypto)
+        coin.symbol = "BTC"
+        let odd = Asset(name: "Selftest Unknown", kind: .shares)
+        odd.symbol = "NOPE"
+        for (asset, units) in [(share, Decimal(10)), (coin, Decimal(string: "0.5")!), (odd, Decimal(1))] {
+            model.context.insert(asset)
+            let line = AssetUnit(date: today.adding(days: -30), units: units)
+            model.context.insert(line)
+            line.asset = asset
+            // Units still to vest don't count yet.
+            let later = AssetUnit(date: today.adding(days: 30), units: 100)
+            model.context.insert(later)
+            later.asset = asset
+        }
+        let unitless = Asset(name: "Selftest Coin Without Units", kind: .crypto)
+        unitless.symbol = "ETH"
+        model.context.insert(unitless)
+        model.record(1_234, on: today.adding(days: -3), for: unitless)
+        model.save()
+        model.priceFeedOverride = SelfTestPrices()
+        defer { model.priceFeedOverride = nil }
+
+        model.settings.livePrices = false
+        await model.updatePrices(force: true)
+        check("S-062 nothing is fetched while live prices are off", share.values.isEmpty && model.lastPriceFetch == nil)
+        model.settings.livePrices = true
+        await model.updatePrices(force: true)
+        check("S-062 a share is valued at units held today × the price in francs",
+              share.value(on: today) == 900 && share.lastPrice == 100 && share.priceCurrency == "USD" && share.lastPriceCHF == 90)
+        check("S-062 crypto is valued at its price in francs", coin.value(on: today) == 25_000)
+        check("S-062 a symbol without a price is named and keeps its value", odd.values.isEmpty
+              && model.priceProblem && (model.priceStatus ?? "").contains("NOPE"))
+        check("S-062 without units the value entered by hand stays", unitless.value(on: today) == 1_234 && unitless.values.count == 1)
+        check("S-062 each fetch writes one value for today", share.values.filter { $0.date == today }.count == 1)
+        await model.updatePrices(force: true)
+        check("S-062 fetching again replaces today's value", share.values.filter { $0.date == today }.count == 1)
+        let fetched = model.lastPriceFetch
+        await model.updatePrices(force: false)
+        check("S-062 opening the page again within 10 minutes doesn't fetch", model.lastPriceFetch == fetched)
+        check("S-062 assets at a live price count in net worth", model.assetsWorth(on: today) >= 25_900)
+
+        for asset in [share, coin, odd, unitless] { model.context.delete(asset) }
+        model.settings.livePrices = wasOn
+        model.priceStatus = nil
+        model.priceProblem = false
+        model.lastPriceFetch = nil
+        model.save()
     }
 
     /// S-057 Choosing another documents folder counts the filed papers it lacks and moves nothing.
@@ -252,6 +308,19 @@ extension SelfTest {
         model.settings.aiOn = wasOn
         model.save()
     }
+}
+
+/// Prices like Yahoo and CoinGecko would give, offline: SELF.SW at 100 USD (0.90 francs each), bitcoin at 50'000.
+private struct SelfTestPrices: PriceFeed {
+    func share(_ symbol: String) async throws -> Quote? {
+        symbol == "SELF.SW" ? Quote(price: 100, currency: "USD", at: .now) : nil
+    }
+
+    func crypto(_ ids: [String]) async throws -> [String: Quote] {
+        ids.contains("bitcoin") ? ["bitcoin": Quote(price: 50_000, currency: "CHF", at: .now)] : [:]
+    }
+
+    func toCHF(_ currency: String) async throws -> Decimal? { currency == "USD" ? Decimal(string: "0.9") : 1 }
 }
 
 /// Answers like the model would, without Ollama.

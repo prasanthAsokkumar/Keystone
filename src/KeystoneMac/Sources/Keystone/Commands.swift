@@ -40,6 +40,9 @@ struct KeystoneCommands: Commands {
                 Button("Sync with Calendar Now") { model.syncCalendar() }
                     .keyboardShortcut("s", modifiers: [.command, .control])
                     .disabled(model.syncCalendarID == nil)
+                Button("Update Prices Now") { Task { await model.updatePrices(force: true) } }
+                    .keyboardShortcut("p", modifiers: [.command, .control])
+                    .disabled(!model.livePricesOn || model.fetchingPrices)
                 Divider()
                 Button("Import from Earlier Keystone…") { model.showImport = true }
                 Divider()

@@ -104,8 +104,13 @@ private struct PolicyRow: View {
     let today: Day
 
     var body: some View {
+        // Undo can delete a policy a paper added while its row is still on screen; the list drops it a moment later.
+        if policy.modelContext != nil, !policy.isDeleted { row }
+    }
+
+    private var row: some View {
         let deadline = policy.nextDeadline(today: today)
-        HStack(alignment: .firstTextBaseline, spacing: Space.md) {
+        return HStack(alignment: .firstTextBaseline, spacing: Space.md) {
             Image(systemName: policy.kind.symbol)
                 .foregroundStyle(.secondary)
                 .frame(width: Layout.rowIconWidth)

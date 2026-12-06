@@ -29,6 +29,8 @@ extension AppModel {
             watchBackups()
             watchInbox()
         }
+        // Snapshots never go online; the self-test fetches from a fake feed itself.
+        if mode == .normal { watchPrices() }
         // The lock follows the real Mac only for the real store: test and snapshot stores never ask for Touch ID.
         if !Store.isOverridden {
             watchForScreenLock()

@@ -2348,6 +2348,16 @@
         }
       }
     },
+    "Add shares or crypto with their symbol to follow their price.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Füge Aktien oder Krypto mit ihrem Symbol hinzu, um ihrem Kurs zu folgen."
+          }
+        }
+      }
+    },
     "Add shares, property or something else of value": {
       "localizations": {
         "de": {
@@ -4216,6 +4226,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "In dieser Datei wurden keine Spalten für Datum und Betrag gefunden."
+          }
+        }
+      }
+    },
+    "Couldn’t update prices: %@": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Die Kurse konnten nicht aktualisiert werden: %@"
           }
         }
       }
@@ -6318,6 +6338,16 @@
         }
       }
     },
+    "Fetch today’s prices now": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Die heutigen Kurse jetzt abrufen"
+          }
+        }
+      }
+    },
     "Figures come from your yearly letters. Projections assume you keep working until 65. A guide, not advice.": {
       "localizations": {
         "de": {
@@ -8222,6 +8252,26 @@
         }
       }
     },
+    "Live Prices": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aktuelle Kurse"
+          }
+        }
+      }
+    },
+    "Live price": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aktueller Kurs"
+          }
+        }
+      }
+    },
     "Loans count in your net worth and in how long the money lasts.": {
       "localizations": {
         "de": {
@@ -9540,6 +9590,16 @@
         }
       }
     },
+    "No price found for %@. Check the symbol: Yahoo Finance’s for shares (NESN.SW), the ticker for crypto (BTC).": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kein Kurs gefunden für %@. Prüfe das Symbol: das von Yahoo Finance für Aktien (NESN.SW), das Kürzel für Krypto (BTC)."
+          }
+        }
+      }
+    },
     "No project": {
       "localizations": {
         "de": {
@@ -9938,6 +9998,16 @@
           "stringUnit": {
             "state": "new",
             "value": "Off ill since %1$@ · day %2$lld"
+          }
+        }
+      }
+    },
+    "Off: values are what you enter.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aus: Es gelten die Werte, die du eingibst."
           }
         }
       }
@@ -11276,6 +11346,26 @@
           "stringUnit": {
             "state": "translated",
             "value": "Preis"
+          }
+        }
+      }
+    },
+    "Price %@": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kurs %@"
+          }
+        }
+      }
+    },
+    "Prices updated at %@.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kurse um %@ aktualisiert."
           }
         }
       }
@@ -13932,6 +14022,26 @@
         }
       }
     },
+    "Update Now": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Jetzt aktualisieren"
+          }
+        }
+      }
+    },
+    "Update Prices Now": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kurse jetzt aktualisieren"
+          }
+        }
+      }
+    },
     "Update what you've saved by hand.": {
       "localizations": {
         "de": {
@@ -13948,6 +14058,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "%@ bei den Versicherungen aktualisiert"
+          }
+        }
+      }
+    },
+    "Updating prices…": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kurse werden aktualisiert …"
           }
         }
       }
@@ -14084,6 +14204,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Wert"
+          }
+        }
+      }
+    },
+    "Value shares, funds and crypto with a symbol at today’s price, from Yahoo Finance and CoinGecko. Only the symbols are sent.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aktien, Fonds und Krypto mit Symbol zum heutigen Kurs bewerten, von Yahoo Finance und CoinGecko. Gesendet werden nur die Symbole."
           }
         }
       }

@@ -192,6 +192,15 @@ enum Snapshot {
             try await Task.sleep(for: .seconds(0.8))
             capture(to: "\(dir)/debtsAndAssets-\(tab.rawValue)-\(mode).png")
         }
+        // Live prices on, from made-up prices: snapshots never go online.
+        model.priceFeedOverride = SnapshotPrices()
+        model.settings.livePrices = true
+        model.show(.assets)
+        await model.updatePrices(force: true)
+        try await Task.sleep(for: .seconds(0.8))
+        capture(to: "\(dir)/debtsAndAssets-assets-live-\(mode).png")
+        model.settings.livePrices = false
+        model.priceFeedOverride = nil
         model.show(.debts)
         if let fund = model.pensionAccounts.first(where: { $0.pillar == .pensionFund }) {
             model.edit(fund)
@@ -352,4 +361,17 @@ enum Snapshot {
             print("SNAPSHOT \(path) (fallback: no Screen Recording permission, sidebars and glass are blank)")
         }
     }
+}
+
+/// Made-up prices for the live-prices snapshot; "MADE" has none, to show the note about a symbol.
+private struct SnapshotPrices: PriceFeed {
+    func share(_ symbol: String) async throws -> Quote? {
+        symbol == "VT" ? Quote(price: Decimal(string: "131.40")!, currency: "USD", at: .now) : nil
+    }
+
+    func crypto(_ ids: [String]) async throws -> [String: Quote] {
+        ["bitcoin": Quote(price: 71_250, currency: "CHF", at: .now)]
+    }
+
+    func toCHF(_ currency: String) async throws -> Decimal? { currency == "USD" ? Decimal(string: "0.80") : 1 }
 }

@@ -53,6 +53,13 @@ final class AppModel {
     var paperCheckTask: Task<Void, Never>?
     /// A stand-in model for the self-test, so it never needs Ollama.
     var aiOverride: (any AIModel)?
+    /// Live prices (S-062): fetching now, what the last round said, when it ran, and a fake feed for the self-test.
+    var fetchingPrices = false
+    var priceStatus: String?
+    var priceProblem = false
+    var lastPriceFetch: Date?
+    var priceTask: Task<Void, Never>?
+    var priceFeedOverride: (any PriceFeed)?
     /// Reading the words of filed documents (S-016).
     var textReading: Task<Void, Never>?
     var accountSheet: AccountDraft?

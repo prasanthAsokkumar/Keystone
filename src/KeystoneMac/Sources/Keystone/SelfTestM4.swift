@@ -21,7 +21,8 @@ extension SelfTest {
         check("S-050 quitting mid-sentence saves what was typed", waiting != "Half a sentence" && onDisk() == "Half a sentence")
         note.body = "Half a sentence, and the rest"
         model.noteChanged(note)
-        try? await Task.sleep(for: .seconds(0.8))
+        // The save waits half a second after the last key; on a busy Mac it can take a little longer to run.
+        for _ in 0..<30 where onDisk() != "Half a sentence, and the rest" { try? await Task.sleep(for: .seconds(0.1)) }
         check("S-050 typing saves by itself a moment later", onDisk() == "Half a sentence, and the rest")
         note.project = "Selftest garden"
         model.noteChanged(note)
