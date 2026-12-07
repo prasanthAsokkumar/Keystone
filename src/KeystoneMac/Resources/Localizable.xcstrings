@@ -7096,6 +7096,16 @@
         }
       }
     },
+    "Hide Inspector": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Informationen ausblenden"
+          }
+        }
+      }
+    },
     "Hide the Ones That Don’t Apply": {
       "localizations": {
         "de": {
@@ -12696,6 +12706,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Eingang anzeigen"
+          }
+        }
+      }
+    },
+    "Show Inspector": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Informationen einblenden"
           }
         }
       }

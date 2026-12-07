@@ -8,7 +8,8 @@ struct KeystoneCommands: Commands {
     var body: some Commands {
         SidebarCommands()
         ToolbarCommands()
-        InspectorCommands()
+        // Keystone's own Show/Hide Inspector (below), so a hide from the menu closes the form directly and the panel's
+        // own "collapsed" reports can be told apart from it (`AppModel.panelReported`).
 
         CommandGroup(replacing: .newItem) {
             // Nothing acts on the data past the lock (S-051).
@@ -70,6 +71,10 @@ struct KeystoneCommands: Commands {
         CommandGroup(after: .sidebar) {
             // Nothing acts on the data past the lock (S-051).
             Group {
+                Button(model.isFormOpen ? String(localized: "Hide Inspector") : String(localized: "Show Inspector")) {
+                    model.toggleInspector()
+                }
+                .keyboardShortcut("i", modifiers: [.command, .control])
                 Divider()
                 Button("Previous Tab") { model.stepTab(by: -1) }
                     .keyboardShortcut("[")

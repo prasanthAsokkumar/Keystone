@@ -114,3 +114,20 @@ opens the now collapsed panel again by reading as closed for 50 ms (`reopeningPa
 and checks the panel is expanded on screen, not only that the model has a form.
 Rule: a binding SwiftUI writes back (inspector, sheet) must not undo a newer model change; check what is on screen,
 not only the model.
+
+## The form-panel fix above still failed at random on a busy Mac
+
+Symptom: the S-065 self-test checks failed now and then: a form closed by itself ("no form"), or the form stayed
+open with its side panel shut ("panel hidden"). It showed only while other heavy work (a build) ran.
+Cause: both parts of the earlier fix were timing guesses. The late "collapsed" report arrived 0.3–0.5 s after the
+next form opened on a quiet Mac, and past the 1 s limit on a busy one. And closing the binding for 50 ms to reopen the
+panel was lost while the panel was still animating.
+Fix: Keystone has its own View ▸ Show/Hide Inspector (⌃⌘I, `AppModel.toggleInspector`) instead of SwiftUI's
+`InspectorCommands`, so the binding's `false` only ever comes from the panel. `AppModel.panelReported` treats it as a
+request only while the mouse button is down (dragging the panel shut); otherwise the form stays and
+`InspectorPanel.show()` expands the panel through AppKit. Each opened form also checks once, 0.7 s later, that its
+panel really is expanded (`checkPanelShown`). The panel is opened again at most twice per form, so macOS shutting it
+for good (a window too narrow for it) can't make the two take turns forever. The self-test now waits up to 2 s for the panel to settle, and sends a
+late report on purpose.
+Rule: don't tell a system report from a user request by how late it comes; route the user's request through your own
+command, and fix what is on screen by asking AppKit directly.

@@ -19,11 +19,13 @@ extension SelfTest {
     }
 
     /// Whether the window's side panel (the inspector) is expanded on screen, whatever the model says.
-    static var inspectorPanelShown: Bool {
-        func splitViews(_ view: NSView) -> [NSSplitView] { ((view as? NSSplitView).map { [$0] } ?? []) + view.subviews.flatMap(splitViews) }
-        let views = NSApp.windows.filter { $0.canBecomeMain }.compactMap(\.contentView).flatMap(splitViews)
-        let items = views.compactMap { $0.delegate as? NSSplitViewController }.flatMap(\.splitViewItems).filter { $0.behavior == .inspector }
-        return items.contains { !$0.isCollapsed }
+    static var inspectorPanelShown: Bool { InspectorPanel.isShown }
+
+    /// Whether the side panel is expanded once it has settled: on a busy Mac the panel of the form before can report
+    /// "collapsed" late, and Keystone then opens it again, so one early look could catch it in between.
+    static func panelSettlesShown() async -> Bool {
+        for _ in 0..<20 where !inspectorPanelShown { try? await Task.sleep(for: .milliseconds(100)) }
+        return inspectorPanelShown
     }
 
     /// A paper opened from any page keeps its form open on Documents (found while testing S-065).
@@ -43,7 +45,7 @@ extension SelfTest {
             model.newDocument(file: url)
             await model.aiTask?.value
             try? await Task.sleep(for: .seconds(0.6))
-            if model.documentForm?.file != url || !inspectorPanelShown { closed.append(page.rawValue) }
+            if model.documentForm?.file != url { closed.append("\(page.rawValue) (no form)") } else if !(await panelSettlesShown()) { closed.append("\(page.rawValue) (panel hidden)") }
         }
         model.closeForms()
         check("S-065 a document opened from any page keeps its form open (closed from: \(closed.joined(separator: ", ")))", closed.isEmpty)
@@ -58,7 +60,7 @@ extension SelfTest {
             try? await Task.sleep(for: .seconds(0.6))
             model.newDocument(file: url)
             try? await Task.sleep(for: .seconds(0.6))
-            if model.documentForm?.file != url { after.append("\(page.rawValue) (no form)") } else if !inspectorPanelShown { after.append("\(page.rawValue) (panel hidden)") }
+            if model.documentForm?.file != url { after.append("\(page.rawValue) (no form)") } else if !(await panelSettlesShown()) { after.append("\(page.rawValue) (panel hidden)") }
         }
         // The race itself: a form opens while the panel of the one before is still closing.
         var raced = 0
@@ -70,11 +72,20 @@ extension SelfTest {
             try? await Task.sleep(for: .seconds(0.05))
             model.newEntry()
             try? await Task.sleep(for: .seconds(1.2))
-            if model.entryForm == nil || !inspectorPanelShown { raced += 1 }
+            if model.entryForm == nil { raced += 1 } else if !(await panelSettlesShown()) { raced += 1 }
         }
         check("S-065 a form opened while the last one's panel is closing stays open and shown (\(raced) of 3 lost)", raced == 0)
         model.closeForms()
         check("S-065 a paper opened after a form closed with a page change keeps its form (closed from: \(after.joined(separator: ", ")))", after.isEmpty)
+        // A busy Mac: the panel's report for the form before arrives 1.5 s after the next form opened.
+        model.newEntry()
+        try? await Task.sleep(for: .seconds(1.5))
+        model.panelReported(shown: false)
+        try? await Task.sleep(for: .seconds(0.8))
+        let lateShown = await panelSettlesShown()
+        check("S-065 a late report from the panel of the form before keeps the form open and shown", model.entryForm != nil && lateShown)
+        model.toggleInspector()
+        check("S-065 Hide Inspector still closes the form", model.entryForm == nil)
     }
 
     /// S-065 A filed contract, ID or receipt opens its Contracts & Dates form, filled in from the paper.

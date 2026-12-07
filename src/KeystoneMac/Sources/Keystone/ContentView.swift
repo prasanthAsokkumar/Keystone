@@ -41,29 +41,8 @@ struct ContentView: View {
         .task { model.start(openSettings: openSettings) }
     }
 
-    /// How long after a form opens a "collapsed" report from the panel is taken as left over from the form before.
-    static let staleCollapse: TimeInterval = 1
-
     private var inspectorShown: Binding<Bool> {
-        Binding { model.isFormOpen && !model.reopeningPanel } set: { shown in
-            if !shown {
-                // The panel reports "collapsed" when its closing animation ends. When Keystone is busy, that report can
-                // come after the next form opened and would close it at once; people close forms with Cancel, Save or
-                // Escape, which don't come this way, so a report that soon after opening is stale. The form stays, and
-                // the panel, now collapsed, is opened again: closed for a moment, so SwiftUI sees it change.
-                guard Date.now.timeIntervalSince(model.formOpenedAt) > Self.staleCollapse else {
-                    model.reopeningPanel = true
-                    Task { @MainActor in
-                        try? await Task.sleep(for: .milliseconds(50))
-                        model.reopeningPanel = false
-                    }
-                    return
-                }
-                model.closeForms()
-            } else if !model.isFormOpen {
-                model.newEntry()
-            }
-        }
+        Binding { model.isFormOpen } set: { model.panelReported(shown: $0) }
     }
 
     @ViewBuilder

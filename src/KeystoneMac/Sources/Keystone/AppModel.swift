@@ -16,12 +16,10 @@ final class AppModel {
     var placeTabs: [SidebarItem: PlaceTab] = AppModel.savedTabs() { didSet { saveTabs() } }
     /// The form in the inspector; nil when the inspector is closed. Each form's own property is in InspectorForm.swift.
     var inspector: InspectorForm? {
-        didSet { if oldValue == nil, inspector != nil { formOpenedAt = .now } }
+        didSet { if oldValue == nil, inspector != nil { panelReopens = 0; checkPanelShown() } }
     }
-    /// When a form last opened, so a late "collapsed" from the closing panel of the form before can't close it.
-    @ObservationIgnored var formOpenedAt = Date.distantPast
-    /// True for a moment after a stale "collapsed": the panel reads as closed, then opens again around the form.
-    var reopeningPanel = false
+    /// How often the open form's panel was opened again after a "collapsed" report (see `panelReported`).
+    @ObservationIgnored var panelReopens = 0
     var documentSelection: Set<PersistentIdentifier> = []
     /// The person view (S-037): every page shows only this member's items; nil shows everyone.
     var personView: PersistentIdentifier? {

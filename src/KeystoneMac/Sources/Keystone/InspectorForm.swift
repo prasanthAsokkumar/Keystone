@@ -1,3 +1,4 @@
+import AppKit
 import Foundation
 
 /// The one form the inspector shows (architecture review 2026-12-05). One stored value instead of an optional draft
@@ -167,4 +168,38 @@ extension AppModel {
     var isFormOpen: Bool { inspector != nil }
 
     func closeForms() { inspector = nil }
+
+    /// View ▸ Show/Hide Inspector: closes the open form, or opens a new entry.
+    func toggleInspector() {
+        if isFormOpen { closeForms() } else { newEntry() }
+    }
+
+    /// Once a form's panel has had time to open, makes sure it did: SwiftUI can miss a "show" that comes while the
+    /// panel of the form before is still closing.
+    func checkPanelShown() {
+        Task { @MainActor in
+            try? await Task.sleep(for: .milliseconds(700))
+            if isFormOpen, !InspectorPanel.isShown { InspectorPanel.show() }
+        }
+    }
+
+    /// The side panel reports it was shown or collapsed. Every form Keystone closes (Save, Cancel, Escape, Hide
+    /// Inspector, a page change) makes the panel report "collapsed" once its closing animation ends, which on a busy
+    /// Mac can be well after the next form opened. That report is not a request: the form stays and its panel opens
+    /// again. The one collapse that is a request is dragging the panel shut, which happens with the mouse button down.
+    func panelReported(shown: Bool) {
+        if shown {
+            if !isFormOpen { newEntry() }
+            return
+        }
+        guard isFormOpen else { return }
+        // At most twice per form: if macOS keeps shutting the panel (a window too narrow for it), the two would
+        // take turns forever, so then the collapse stands and the form closes as asked.
+        if NSEvent.pressedMouseButtons & 1 == 0, panelReopens < 2 {
+            panelReopens += 1
+            InspectorPanel.show()
+        } else {
+            closeForms()
+        }
+    }
 }
