@@ -131,3 +131,15 @@ for good (a window too narrow for it) can't make the two take turns forever. The
 late report on purpose.
 Rule: don't tell a system report from a user request by how late it comes; route the user's request through your own
 command, and fix what is on screen by asking AppKit directly.
+
+## A self-test run hung for half an hour
+
+Symptom: one self-test run never finished; the app sat mostly idle but redrew all the time, and the loop of runs
+waited on it forever.
+Cause: most likely the form-panel fix above before it had its cap: Keystone expanding the panel and SwiftUI shutting
+it again took turns without end. Lifting the cap again brought back panel failures in 3 of 10 busy runs; with the cap,
+35 busy runs passed and none hung. The hang itself didn't come back, so this is not proven.
+Fix: the cap (two reopens per form), and `tools/selftest.sh` now stops a run still going after 5 minutes
+(`SELFTEST_LIMIT`), prints "SELFTEST STUCK" after the last check that passed, writes the main thread's stack to
+`/tmp/Keystone-selftest-hang.txt`, and exits 2.
+Rule: anything that answers a system report by changing the same state again needs a limit; a test loop needs a timeout.

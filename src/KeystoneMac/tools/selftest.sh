@@ -13,4 +13,19 @@ docs=/tmp/Keystone-earlier-docs
 rm -rf $docs && mkdir -p "$docs/Lukas Meier/2026/Bill"
 print "Selftest bill for the earlier app" > "$docs/Lukas Meier/2026/Bill/2026-11-01 Selftest bill.txt"
 sqlite3 $earlier "UPDATE Documents SET RelativePath = 'Lukas Meier/2026/Bill/2026-11-01 Selftest bill.txt' WHERE Id = 1"
-APP_STORE=$store APP_EARLIER_DB=$earlier APP_EARLIER_DOCS=$docs ~/Applications/Keystone.app/Contents/MacOS/Keystone --selftest
+APP_STORE=$store APP_EARLIER_DB=$earlier APP_EARLIER_DOCS=$docs ~/Applications/Keystone.app/Contents/MacOS/Keystone --selftest &
+app=$!
+# A run takes under a minute, more on a busy Mac. One that is still going after 5 has hung: record where, then stop it, so a loop of runs
+# never waits forever. The last PASS line printed shows the check it was in.
+{
+  for _ in {1..${SELFTEST_LIMIT:-300}}; do kill -0 $app 2>/dev/null || exit 0; sleep 1; done
+  if kill -0 $app 2>/dev/null; then
+    print "SELFTEST STUCK after ${SELFTEST_LIMIT:-300} s; main thread in /tmp/Keystone-selftest-hang.txt"
+    sample $app 3 -file /tmp/Keystone-selftest-hang.txt >/dev/null 2>&1
+    kill $app
+  fi
+} &
+wait $app
+code=$?
+(( code > 128 )) && exit 2
+exit $code
