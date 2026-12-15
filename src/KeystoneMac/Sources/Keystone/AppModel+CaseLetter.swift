@@ -71,7 +71,7 @@ extension AppModel {
     func caseGuide(_ draft: CaseDraft) -> LocalizedStringKey {
         switch draft.kind {
         case .cancelPolicy:
-            let policy = draft.policy.flatMap { context.model(for: $0) as? InsurancePolicy }
+            let policy = (live(draft.policy) as InsurancePolicy?)
             return policy?.kind == .healthBasic
                 ? "Basic insurance ends on 31 December if the letter arrives by 30 November, open premiums are paid and a new insurer has taken you on. A guide, not advice."
                 : "Send it registered: the day it arrives counts. After a claim or a higher premium you can often leave earlier. A guide, not advice."

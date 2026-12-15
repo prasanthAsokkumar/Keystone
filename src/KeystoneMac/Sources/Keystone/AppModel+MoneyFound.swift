@@ -197,7 +197,7 @@ extension AppModel {
     func act(on found: MoneyFinding) {
         switch found.action {
         case .cancelPolicy(let id):
-            if let policy = context.model(for: id) as? InsurancePolicy { cancel(policy, finding: found.id) }
+            if let policy: InsurancePolicy = live(id) { cancel(policy, finding: found.id) }
         case .cancelContract(let id):
             if let contract = contract(id) { cancel(contract, finding: found.id) }
         case .cancelUnknown(let name):
@@ -205,7 +205,7 @@ extension AppModel {
         case .refund(let amount, let recipient, let day):
             askForMoneyBack(amount, from: recipient, about: recipient, paidOn: day, member: found.member, finding: found.id)
         case .claim(let id, let paid, let day):
-            if let warranty = context.model(for: id) as? Warranty { claim(on: warranty, paid: paid, paidOn: day, finding: found.id) }
+            if let warranty: Warranty = live(id) { claim(on: warranty, paid: paid, paidOn: day, finding: found.id) }
         case .move(let id, let category):
             guard let entry = entry(id) else { return }
             let old = entry.category

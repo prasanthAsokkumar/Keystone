@@ -70,7 +70,7 @@ struct ContractDraft: Equatable {
 extension AppModel {
     var contracts: [Contract] { fetch(Contract.self).sorted { ($0.order, $0.createdAt) < ($1.order, $1.createdAt) } }
 
-    func contract(_ id: PersistentIdentifier?) -> Contract? { id.flatMap { context.model(for: $0) as? Contract } }
+    func contract(_ id: PersistentIdentifier?) -> Contract? { live(id) }
 
     func newContract(kind: ContractKind = .mobile) {
         closeForms()

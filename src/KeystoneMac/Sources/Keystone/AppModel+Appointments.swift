@@ -101,7 +101,7 @@ enum AppointmentFilter: String, CaseIterable, Identifiable {
 }
 
 extension AppModel {
-    func appointment(_ id: PersistentIdentifier?) -> Appointment? { id.flatMap { context.model(for: $0) as? Appointment } }
+    func appointment(_ id: PersistentIdentifier?) -> Appointment? { live(id) }
 
     /// Upcoming appointments that haven't ended, soonest first.
     func upcomingAppointments(now: Date = .now) -> [Appointment] {

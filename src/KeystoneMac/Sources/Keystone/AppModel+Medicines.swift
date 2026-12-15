@@ -82,7 +82,7 @@ struct MedicineDraft: Equatable {
 }
 
 extension AppModel {
-    func medicine(_ id: PersistentIdentifier?) -> Medicine? { id.flatMap { context.model(for: $0) as? Medicine } }
+    func medicine(_ id: PersistentIdentifier?) -> Medicine? { live(id) }
 
     func newMedicine(for member: Member? = nil) {
         closeForms()

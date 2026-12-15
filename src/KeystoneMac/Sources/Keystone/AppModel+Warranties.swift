@@ -41,7 +41,7 @@ struct WarrantyDraft: Equatable {
 extension AppModel {
     var warranties: [Warranty] { fetch(Warranty.self).sorted { $0.until < $1.until } }
 
-    func warranty(_ id: PersistentIdentifier?) -> Warranty? { id.flatMap { context.model(for: $0) as? Warranty } }
+    func warranty(_ id: PersistentIdentifier?) -> Warranty? { live(id) }
 
     /// Opens the form; from a filed receipt, with what it already says.
     func newWarranty(receipt: Document? = nil) {

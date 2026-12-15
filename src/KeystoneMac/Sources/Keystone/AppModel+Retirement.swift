@@ -77,8 +77,8 @@ struct StatementDraft: Equatable {
 extension AppModel {
     var pensionAccounts: [PensionAccount] { fetch(PensionAccount.self).sorted { ($0.order, $0.createdAt) < ($1.order, $1.createdAt) } }
 
-    func pensionAccount(_ id: PersistentIdentifier?) -> PensionAccount? { id.flatMap { context.model(for: $0) as? PensionAccount } }
-    func statement(_ id: PersistentIdentifier?) -> PensionStatement? { id.flatMap { context.model(for: $0) as? PensionStatement } }
+    func pensionAccount(_ id: PersistentIdentifier?) -> PensionAccount? { live(id) }
+    func statement(_ id: PersistentIdentifier?) -> PensionStatement? { live(id) }
 
     func newPensionAccount(pillar: PensionPillar = .pillar3a, member: PersistentIdentifier? = nil) {
         closeForms()

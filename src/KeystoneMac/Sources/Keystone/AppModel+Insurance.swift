@@ -70,7 +70,7 @@ struct InsuranceDraft: Equatable {
 extension AppModel {
     var policies: [InsurancePolicy] { fetch(InsurancePolicy.self).sorted { ($0.order, $0.createdAt) < ($1.order, $1.createdAt) } }
 
-    func policy(_ id: PersistentIdentifier?) -> InsurancePolicy? { id.flatMap { context.model(for: $0) as? InsurancePolicy } }
+    func policy(_ id: PersistentIdentifier?) -> InsurancePolicy? { live(id) }
 
     func newPolicy(kind: InsuranceKind = .healthBasic, member: PersistentIdentifier? = nil) {
         closeForms()

@@ -51,7 +51,7 @@ extension AppModel {
         return fetch(ImportantDate.self).sorted { $0.next(today: today) < $1.next(today: today) }
     }
 
-    func importantDate(_ id: PersistentIdentifier?) -> ImportantDate? { id.flatMap { context.model(for: $0) as? ImportantDate } }
+    func importantDate(_ id: PersistentIdentifier?) -> ImportantDate? { live(id) }
 
     func newDate(kind: ImportantDateKind = .passport) {
         closeForms()

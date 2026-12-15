@@ -4,7 +4,7 @@ import SwiftData
 import KeystoneKit
 
 extension AppModel {
-    func note(_ id: PersistentIdentifier?) -> Note? { id.flatMap { context.model(for: $0) as? Note } }
+    func note(_ id: PersistentIdentifier?) -> Note? { live(id) }
 
     /// Pinned first, then the latest change first.
     nonisolated static func orderedNotes(_ notes: [Note]) -> [Note] {

@@ -82,7 +82,7 @@ enum TaskFilter: String, CaseIterable, Identifiable {
 }
 
 extension AppModel {
-    func task(_ id: PersistentIdentifier?) -> TaskItem? { id.flatMap { context.model(for: $0) as? TaskItem } }
+    func task(_ id: PersistentIdentifier?) -> TaskItem? { live(id) }
 
     /// Open tasks first by due date (no date last), done ones newest first.
     nonisolated static func ordered(_ tasks: [TaskItem]) -> [TaskItem] {

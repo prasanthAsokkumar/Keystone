@@ -47,7 +47,7 @@ struct GoalDraft: Equatable {
 extension AppModel {
     var goals: [SavingsGoal] { fetch(SavingsGoal.self).sorted { ($0.order, $0.createdAt) < ($1.order, $1.createdAt) } }
 
-    func goal(_ id: PersistentIdentifier?) -> SavingsGoal? { id.flatMap { context.model(for: $0) as? SavingsGoal } }
+    func goal(_ id: PersistentIdentifier?) -> SavingsGoal? { live(id) }
 
     /// The goal's account balance today, or what was saved by hand.
     func saved(for goal: SavingsGoal, ledger: Ledger? = nil) -> Decimal {

@@ -87,7 +87,7 @@ private struct HandleButton: View {
     var body: some View {
         switch target {
         case .policy(let id):
-            if let policy = model.context.model(for: id) as? InsurancePolicy, model.canCancel(policy) {
+            if let policy: InsurancePolicy = model.live(id), model.canCancel(policy) {
                 Button("Handle It") { model.cancel(policy) }.help("Write the cancellation letter")
             }
         case .contract(let id):
@@ -103,13 +103,13 @@ private struct HandleButton: View {
                 .fixedSize()
             }
         case .warranty(let id):
-            if let warranty = model.context.model(for: id) as? Warranty {
+            if let warranty: Warranty = model.live(id) {
                 Button("Handle It") { model.claim(on: warranty) }.help("Write a claim if something is wrong with it")
             }
         case .task(let id):
             if let task = model.task(id), !task.isDone { Button("Mark Done") { model.toggle(task) } }
         case .medicine(let id):
-            if let medicine = model.context.model(for: id) as? Medicine, (medicine.packSize ?? 0) > 0 {
+            if let medicine: Medicine = model.live(id), (medicine.packSize ?? 0) > 0 {
                 Button("Refilled") { model.refill(medicine) }.help("Add one new pack to the stock")
             }
         case .handled(let id):

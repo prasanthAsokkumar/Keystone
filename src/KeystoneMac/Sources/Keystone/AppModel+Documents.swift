@@ -130,7 +130,7 @@ extension AppModel {
     var documentsRoot: URL { Store.documentsRoot(setting: settings.documentsFolder) }
     var filer: DocumentFiler { DocumentFiler(root: documentsRoot) }
 
-    func document(_ id: PersistentIdentifier?) -> Document? { id.flatMap { context.model(for: $0) as? Document } }
+    func document(_ id: PersistentIdentifier?) -> Document? { live(id) }
 
     /// Opens the document form, with a file when one was dropped or picked.
     func newDocument(file: URL? = nil) {
@@ -319,7 +319,7 @@ extension AppModel {
         }
         registerUndo(String(localized: "Mark Paid"), notice: text) { model in
             ids.compactMap(model.document).forEach { $0.paidOn = nil }
-            partIDs.compactMap { model.context.model(for: $0) as? Instalment }.forEach { $0.paidOn = nil }
+            partIDs.compactMap { model.live($0) as Instalment? }.forEach { $0.paidOn = nil }
             model.save()
             model.notice = nil
         }

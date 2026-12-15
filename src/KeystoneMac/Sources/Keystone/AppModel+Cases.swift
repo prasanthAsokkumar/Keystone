@@ -11,12 +11,6 @@ extension AppModel {
     /// For undo: a deleted case that was brought back has a new identifier but keeps its uuid.
     private func handledCase(uuid: UUID) -> HandledCase? { fetch(HandledCase.self).first { $0.uuid == uuid } }
 
-    /// The stored model, or nil once it is deleted. `context.model(for:)` hands out a deleted one too, and touching
-    /// that one ends the app; undo steps and open sheets can hold such identifiers.
-    func live<T: PersistentModel>(_ id: PersistentIdentifier?) -> T? {
-        id.flatMap { id in fetch(T.self).first { $0.persistentModelID == id } }
-    }
-
     func openCase(for policy: InsurancePolicy) -> HandledCase? {
         handledCases.first { $0.isOpen && $0.kind.isCancellation && $0.policy === policy }
     }
@@ -181,7 +175,7 @@ extension AppModel {
 
     private func caseName(_ draft: CaseDraft, in language: LetterLanguage) -> String? {
         guard draft.kind.isCancellation else { return nil }
-        if let policy = draft.policy.flatMap({ context.model(for: $0) as? InsurancePolicy }) { return Letters.name(of: policy.kind, in: language) }
+        if let policy: InsurancePolicy = live(draft.policy) { return Letters.name(of: policy.kind, in: language) }
         return Letters.name(of: contract(draft.contract)?.kind ?? .other, in: language)
     }
 
@@ -206,10 +200,10 @@ extension AppModel {
         }()
         draft.save(to: handled)
         handled.member = member(draft.member)
-        handled.policy = draft.policy.flatMap { context.model(for: $0) as? InsurancePolicy }
+        handled.policy = (live(draft.policy) as InsurancePolicy?)
         handled.contract = contract(draft.contract)
         handled.bill = document(draft.bill)
-        handled.warranty = draft.warranty.flatMap { context.model(for: $0) as? Warranty }
+        handled.warranty = (live(draft.warranty) as Warranty?)
         if !handled.senderAddress.isEmpty { settings.letterAddress = handled.senderAddress }
         if !handled.senderName.isEmpty { settings.letterName = handled.senderName }
         return handled

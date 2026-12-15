@@ -128,6 +128,18 @@ final class AppModel {
         (try? context.fetch(FetchDescriptor<T>())) ?? []
     }
 
+    /// The stored model, or nil once it is deleted: the only way to turn an identifier back into a model.
+    /// `context.model(for:)` hands out a deleted one too, and touching that one ends the app; undo steps and open
+    /// forms can hold such identifiers.
+    func live<T: PersistentModel>(_ id: PersistentIdentifier?) -> T? {
+        guard let id else { return nil }
+        var one = FetchDescriptor<T>(predicate: #Predicate { $0.persistentModelID == id })
+        one.fetchLimit = 1
+        if let found = try? context.fetch(one).first { return found }
+        // A model not saved yet has a temporary identifier, which a predicate doesn't find.
+        return fetch(T.self).first { $0.persistentModelID == id }
+    }
+
     var accounts: [Account] { fetch(Account.self).sorted { ($0.order, $0.createdAt) < ($1.order, $1.createdAt) } }
 
     var settings: HouseholdSettings {
@@ -142,9 +154,9 @@ final class AppModel {
                financialYearStartMonth: settings.financialYearStartMonth)
     }
 
-    func entry(_ id: PersistentIdentifier) -> Entry? { context.model(for: id) as? Entry }
-    func account(_ id: PersistentIdentifier?) -> Account? { id.flatMap { context.model(for: $0) as? Account } }
-    func member(_ id: PersistentIdentifier?) -> Member? { id.flatMap { context.model(for: $0) as? Member } }
+    func entry(_ id: PersistentIdentifier) -> Entry? { live(id) }
+    func account(_ id: PersistentIdentifier?) -> Account? { live(id) }
+    func member(_ id: PersistentIdentifier?) -> Member? { live(id) }
 
     // MARK: Entries
 

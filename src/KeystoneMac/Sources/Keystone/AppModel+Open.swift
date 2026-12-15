@@ -20,7 +20,7 @@ extension AppModel {
         switch link {
         case .document(let id):
             sidebar = .documents
-            if let document = context.model(for: id) as? Document { edit(document) }
+            if let document: Document = live(id) { edit(document) }
         case .bills:
             sidebar = .documents
         case .inbox:
@@ -37,23 +37,23 @@ extension AppModel {
             if let appointment = appointment(id) { edit(appointment) }
         case .policy(let id):
             sidebar = .insurance
-            if let policy = context.model(for: id) as? InsurancePolicy { edit(policy) }
+            if let policy: InsurancePolicy = live(id) { edit(policy) }
         case .contract(let id):
             show(.contracts)
-            if let contract = context.model(for: id) as? Contract { edit(contract) }
+            if let contract: Contract = live(id) { edit(contract) }
         case .date(let id):
             show(.dates)
-            if let date = context.model(for: id) as? ImportantDate { edit(date) }
+            if let date: ImportantDate = live(id) { edit(date) }
         case .warranty(let id):
             show(.warranties)
-            if let warranty = context.model(for: id) as? Warranty { edit(warranty) }
+            if let warranty: Warranty = live(id) { edit(warranty) }
         case .medicine(let id):
-            guard let medicine = context.model(for: id) as? Medicine else { return }
+            guard let medicine: Medicine = live(id) else { return }
             householdMember = medicine.member?.persistentModelID
             sidebar = .household
             edit(medicine)
         case .sickLeave(let id):
-            guard let leave = context.model(for: id) as? SickLeave else { return }
+            guard let leave: SickLeave = live(id) else { return }
             householdMember = leave.member?.persistentModelID
             sidebar = .household
             edit(leave)
@@ -76,10 +76,10 @@ extension AppModel {
             sidebar = .household
         case .debt(let id):
             show(.debts)
-            if let debt = context.model(for: id) as? Debt { edit(debt) }
+            if let debt: Debt = live(id) { edit(debt) }
         case .asset(let id):
             show(.assets)
-            if let asset = context.model(for: id) as? Asset { edit(asset) }
+            if let asset: Asset = live(id) { edit(asset) }
         }
     }
 }

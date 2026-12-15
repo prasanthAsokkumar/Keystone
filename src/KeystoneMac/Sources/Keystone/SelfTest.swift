@@ -194,6 +194,7 @@ enum SelfTest {
         await runM4(model)
         await runM5(model)
         await runM6(model)
+        await runUndo(model)
         await runM7(model)
     }
 

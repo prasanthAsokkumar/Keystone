@@ -69,7 +69,7 @@ struct DebtDraft: Equatable {
 extension AppModel {
     var debts: [Debt] { fetch(Debt.self).sorted { ($0.order, $0.createdAt) < ($1.order, $1.createdAt) } }
 
-    func debt(_ id: PersistentIdentifier?) -> Debt? { id.flatMap { context.model(for: $0) as? Debt } }
+    func debt(_ id: PersistentIdentifier?) -> Debt? { live(id) }
 
     func newDebt() {
         closeForms()

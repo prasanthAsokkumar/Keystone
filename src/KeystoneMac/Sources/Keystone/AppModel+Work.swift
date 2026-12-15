@@ -122,8 +122,8 @@ struct SickStep: Identifiable, Equatable {
 }
 
 extension AppModel {
-    func job(_ id: PersistentIdentifier?) -> Employment? { id.flatMap { context.model(for: $0) as? Employment } }
-    func sickLeave(_ id: PersistentIdentifier?) -> SickLeave? { id.flatMap { context.model(for: $0) as? SickLeave } }
+    func job(_ id: PersistentIdentifier?) -> Employment? { live(id) }
+    func sickLeave(_ id: PersistentIdentifier?) -> SickLeave? { live(id) }
 
     /// A member's jobs, current ones first.
     func jobs(of member: Member, today: Day = .today) -> [Employment] {

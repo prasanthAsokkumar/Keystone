@@ -59,7 +59,7 @@ struct AssetDraft: Equatable {
 extension AppModel {
     var assets: [Asset] { fetch(Asset.self).sorted { ($0.order, $0.createdAt) < ($1.order, $1.createdAt) } }
 
-    func asset(_ id: PersistentIdentifier?) -> Asset? { id.flatMap { context.model(for: $0) as? Asset } }
+    func asset(_ id: PersistentIdentifier?) -> Asset? { live(id) }
 
     func newAsset(kind: AssetKind = .shares) {
         closeForms()

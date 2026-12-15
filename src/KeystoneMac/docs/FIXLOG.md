@@ -152,3 +152,11 @@ Cause: the brought-back case is a new model, but the older undo step still held 
 Fix: undo steps of cases look the case up by its uuid and everything else through `AppModel.live(_:)`, which answers
 nil once a model is gone; the linked models declare the inverse relationship.
 Rule: in undo steps use `live(_:)`, never `context.model(for:)`; give every link to a deletable model its inverse.
+
+## Undoing past a delete ended the app, everywhere
+
+Symptom: mark a bill paid, delete it, undo twice: the app quits ("This model instance was invalidated").
+Cause: the same as for cases, in every older area: their lookups (`document(_:)`, `policy(_:)`, …) used `context.model(for:)`.
+Fix: all of them go through `AppModel.live(_:)`, which fetches and answers nil for a deleted model. The self-test undoes
+past a deleted bill.
+Rule: `context.model(for:)` never appears in the app; `live(_:)` is the only way from an identifier to a model.
