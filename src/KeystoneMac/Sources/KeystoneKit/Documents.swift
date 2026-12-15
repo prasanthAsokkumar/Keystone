@@ -122,7 +122,7 @@ public struct DocumentFiler: Sendable {
     }
 
     /// The planned path, or "name (2).pdf" and so on when a file already has it.
-    func freePath(_ planned: String, current: String?) -> String {
+    public func freePath(_ planned: String, current: String?) -> String {
         let directory = (planned as NSString).deletingLastPathComponent
         let ext = (planned as NSString).pathExtension
         let name = ((planned as NSString).lastPathComponent as NSString).deletingPathExtension

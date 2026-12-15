@@ -24,8 +24,7 @@ extension AppModel {
         case .bills:
             sidebar = .documents
         case .inbox:
-            sidebar = .documents
-            fileInbox()
+            reviewInbox()
         case .task(let id):
             show(.tasks)
             if let task = task(id) { edit(task) }

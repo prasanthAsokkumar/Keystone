@@ -9,7 +9,7 @@ extension AppModel {
 
     func handledCase(_ id: PersistentIdentifier?) -> HandledCase? { live(id) }
     /// For undo: a deleted case that was brought back has a new identifier but keeps its uuid.
-    private func handledCase(uuid: UUID) -> HandledCase? { fetch(HandledCase.self).first { $0.uuid == uuid } }
+    func handledCase(uuid: UUID) -> HandledCase? { fetch(HandledCase.self).first { $0.uuid == uuid } }
 
     func openCase(for policy: InsurancePolicy) -> HandledCase? {
         handledCases.first { $0.isOpen && $0.kind.isCancellation && $0.policy === policy }

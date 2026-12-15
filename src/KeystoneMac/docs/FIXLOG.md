@@ -160,3 +160,11 @@ Cause: the same as for cases, in every older area: their lookups (`document(_:)`
 Fix: all of them go through `AppModel.live(_:)`, which fetches and answers nil for a deleted model. The self-test undoes
 past a deleted bill.
 Rule: `context.model(for:)` never appears in the app; `live(_:)` is the only way from an identifier to a model.
+
+## The local AI saw contracts in invoices and confirmations
+
+Symptom: with the real model, a bike shop's invoice became a monthly leasing contract, a gym's confirmation that a
+contract ended became a new one, and "Velo Basel" matched a case with "Fitnesspark Basel".
+Cause: the canned answers in the self-test were all correct ones; names matched on any shared word, a town too.
+Fix: `MailRules.record` wants the paper's type to fit and nothing from an answer to a case; towns don't identify a company.
+Rule: try every new question to the model on the real one, with made-up papers, and turn its mistakes into tests.

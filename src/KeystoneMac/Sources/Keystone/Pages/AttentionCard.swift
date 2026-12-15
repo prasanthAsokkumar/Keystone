@@ -113,7 +113,7 @@ private struct HandleButton: View {
                 Button("Refilled") { model.refill(medicine) }.help("Add one new pack to the stock")
             }
         case .handled(let id):
-            if let handled = model.handledCase(id), handled.stage(today: .today) == .followUp, model.possibleAnswer(to: handled) == nil {
+            if let handled = model.handledCase(id), handled.stage(today: .today) == .followUp, handled.answer == nil, model.possibleAnswer(to: handled) == nil {
                 Button("Write a Reminder…") { model.chase(handled) }
             }
         default: EmptyView()

@@ -91,6 +91,15 @@ extension AppModel {
             contractForm = draft
             return nil
         }
+        let contract = store(draft)
+        show(.contracts)
+        highlighted = contract.persistentModelID
+        contractForm = nil
+        return contract
+    }
+
+    /// Adds or updates the contract, with its cost in the expenses.
+    func store(_ draft: ContractDraft) -> Contract {
         let contract = contract(draft.editing) ?? {
             let created = Contract(provider: "", kind: draft.kind)
             created.order = (contracts.map(\.order).max() ?? -1) + 1
@@ -109,9 +118,6 @@ extension AppModel {
         contract.notes = draft.notes
         syncCost(of: contract, add: draft.addCost, from: Day(draft.costStart))
         save()
-        show(.contracts)
-        highlighted = contract.persistentModelID
-        contractForm = nil
         return contract
     }
 

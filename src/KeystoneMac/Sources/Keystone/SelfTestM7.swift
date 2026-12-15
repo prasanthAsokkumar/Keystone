@@ -11,6 +11,7 @@ extension SelfTest {
         await cases(model, today: today)
         billsAndOthers(model, today: today)
         moneyFound(model, today: today)
+        await inbox(model, today: today)
         for handled in model.handledCases { model.context.delete(handled) }
         model.documentSelection = []
         model.settings.dismissedFindings = []

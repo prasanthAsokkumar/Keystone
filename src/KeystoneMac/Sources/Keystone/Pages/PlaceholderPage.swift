@@ -18,6 +18,7 @@ struct PlaceholderPage: View {
 
     private var empty: (title: LocalizedStringResource, text: LocalizedStringResource) {
         switch tab {
+        case .inbox: return ("Nothing to Approve", "Scan letters into the inbox folder, or drop files here. Keystone reads each one and prepares what to do with it.")
         case .cases: return ("No Cases", "Cancel a contract, query a bill or claim on a warranty. Keystone writes the letter and reminds you to chase the answer.")
         case .moneyFound: return ("Nothing Found", "Keystone looks for price rises, double charges, double cover and missed deductions. Bank statements show it the most.")
         case .debts: return ("No Debts", "Loans count in your net worth and in how long the money lasts.")

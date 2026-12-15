@@ -111,3 +111,13 @@ app's database run in `Task.detached` and hand plain values back.
   (`isCancelling`) in attention, week, coming up and reminders.
 - The models a case links to carry the inverse relationship, so deleting them clears the link.
 - `AppModel+MoneyFound.swift` words the findings. Their ids are stable: Not a Problem and a case both hide by id.
+
+## The inbox reads itself (S-068)
+
+- `checkInbox` (every 5 s) hands the scans to `readInbox` (`AppModel+Mail.swift`), which reads them one at a time: the
+  QR-bill, the words (`DocumentText`), then two questions to the local AI (`PaperAI.describe`, `PaperAI.ask`). The
+  `MailReading` is kept by file hash in the settings until the paper is approved, so nothing is read twice.
+- `prepare` turns a reading into a `MailItem`: how it is filed plus ticked steps. `KeystoneKit/Mail.swift` decides what
+  may be trusted: figures and dates must stand in the paper's text, a case is matched by sender or number only, and a
+  yes needs the letter's own words.
+- `approve` uses the forms' own saving, split from the forms as `store(_:)`, and `saveRecord`, `savePolicy`, `settle`.

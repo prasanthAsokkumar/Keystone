@@ -143,7 +143,7 @@ private struct SidebarRow: View {
 
     var body: some View {
         let label = Label(place.title, systemImage: place.symbol)
-            .badge(place == .handleIt ? model.casesNeedingYou : 0)
+            .badge(place == .handleIt ? model.casesNeedingYou + model.mail.count : 0)
         if place.takesDrops {
             label
                 .frame(maxWidth: .infinity, alignment: .leading)

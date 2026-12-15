@@ -28,10 +28,18 @@ public enum InsurancePapers {
         "assicurazioni", "krankenkasse", "krankenversicherung", "ag", "sa", "gmbh", "die", "la", "le", "group", "gruppe",
         "schweiz", "suisse", "svizzera", "switzerland"]
 
+    /// Places in company names. "Velo Basel" and "Fitnesspark Basel" share a town, not an owner.
+    static let places: Set<String> = ["basel", "stadt", "landschaft", "zurich", "bern", "luzern", "winterthur", "gallen", "genf", "geneve",
+        "lausanne", "lugano", "biel", "bienne", "thun", "fribourg", "freiburg", "chur", "aarau", "solothurn", "olten", "zug", "schaffhausen",
+        "sion", "sitten", "neuchatel", "neuenburg", "kanton", "canton"]
+
     /// Whether a text names the insurer by one of its own words: "Helsana" of "Helsana Versicherungen AG".
     public static func names(_ text: String, insurer: String) -> Bool {
         let words = Set(People.tokens(text))
-        return People.tokens(insurer).contains { $0.count >= 3 && !genericWords.contains($0) && words.contains($0) }
+        let own = People.tokens(insurer).filter { $0.count >= 3 && !genericWords.contains($0) }
+        // A town counts only when the name has nothing else, as in "Zürich Versicherung".
+        let telling = own.filter { !places.contains($0) }
+        return (telling.isEmpty ? own : telling).contains(where: words.contains)
     }
 
     /// Policy and customer numbers compare without spaces, dots and dashes.

@@ -1,7 +1,7 @@
 import Foundation
 
 /// What the model suggests for a paper being filed (S-060); every field may be missing.
-public struct PaperDetails: Equatable, Sendable {
+public struct PaperDetails: Equatable, Sendable, Codable {
     public var kind: DocumentKind?
     public var title: String
     public var sender: String
@@ -27,8 +27,8 @@ public struct PaperDetails: Equatable, Sendable {
 }
 
 /// The insurance policy, contract, important date or purchase a paper describes; every detail may be missing.
-public struct PaperRecord: Equatable, Sendable {
-    public enum Kind: String, Sendable { case insurance, contract, date, warranty }
+public struct PaperRecord: Equatable, Sendable, Codable {
+    public enum Kind: String, Sendable, Codable { case insurance, contract, date, warranty }
     public var kind: Kind
     /// The model's word for the type, like "health_basic" or "mobile"; empty when it didn't say.
     public var subkind: String

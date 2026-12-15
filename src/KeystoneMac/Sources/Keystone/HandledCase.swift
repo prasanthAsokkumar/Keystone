@@ -62,6 +62,7 @@ final class HandledCase {
         switch stage(today: today) {
         case .draft: return String(localized: "Not sent yet")
         case .waiting, .followUp:
+            if let answer { return String(localized: "Answered on \(Formats.date(answer.date))") }
             let sent = sentOn.map { String(localized: "Sent \(Formats.date($0))") } ?? ""
             guard let followUpOn else { return sent }
             return sent + " · " + (followUpOn <= today ? String(localized: "time to follow up")

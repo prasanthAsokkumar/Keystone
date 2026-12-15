@@ -2,7 +2,7 @@ import Foundation
 
 /// The payment part of a Swiss QR-bill, read from its QR code (Swiss Payments Code, SPC 0200) (S-015).
 /// The data is exact: no guessing of amounts or account numbers, so it wins over any other reading.
-public struct QrBill: Equatable, Sendable {
+public struct QrBill: Equatable, Sendable, Codable {
     /// The account to pay to, without spaces (an IBAN or a QR-IBAN).
     public var iban: String
     public var creditor: String

@@ -72,6 +72,14 @@ extension AppModel {
             warrantyForm = draft
             return nil
         }
+        let warranty = store(draft)
+        show(.warranties)
+        highlighted = warranty.persistentModelID
+        warrantyForm = nil
+        return warranty
+    }
+
+    func store(_ draft: WarrantyDraft) -> Warranty {
         let warranty = warranty(draft.editing) ?? {
             let created = Warranty(item: "", purchased: Day(draft.purchased))
             context.insert(created)
@@ -86,9 +94,6 @@ extension AppModel {
         warranty.receipt = document(draft.receipt)
         warranty.notes = draft.notes
         save()
-        show(.warranties)
-        highlighted = warranty.persistentModelID
-        warrantyForm = nil
         return warranty
     }
 

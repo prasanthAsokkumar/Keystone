@@ -178,6 +178,8 @@ final class HouseholdSettings {
     var letterAddress: String = ""
     /// The name last signed with.
     var letterName: String = ""
+    /// What was read from the scans still in the inbox (S-068), as JSON by file hash, so each is read only once.
+    var mailReadings: Data?
     /// Money Found results marked "Not a Problem" (S-067), by their key.
     var dismissedFindings: [String] = []
     /// Plan for 65: the share of today's living costs needed in retirement (S-029).

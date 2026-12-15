@@ -59,6 +59,9 @@ enum Layout {
     static let caseSheetWidth: CGFloat = 920
     static let caseSheetHeight: CGFloat = 720
     static let letterScale: CGFloat = 0.64
+    /// A scan's small picture on the Inbox tab, A4 upright (S-068).
+    static let paperThumbWidth: CGFloat = 72
+    static let paperThumbHeight: CGFloat = 100
     /// The button column of Money Found, so the amounts before it line up.
     static let actionColumnWidth: CGFloat = 176
 }

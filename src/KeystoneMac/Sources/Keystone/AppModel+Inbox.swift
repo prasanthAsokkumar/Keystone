@@ -20,6 +20,7 @@ extension AppModel {
                 : String(localized: "\(discarded.count) files in the inbox are already filed. They’re in the Deleted folder."))
         }
         if inboxFiles != sorted.offer { inboxFiles = sorted.offer }
+        readInbox()
     }
 
     /// Checks the inbox every few seconds; a directory listing is cheap, and a scan synced from the phone shows up
@@ -34,11 +35,25 @@ extension AppModel {
         }
     }
 
-    /// Opens the filing form for one scan, or the list for several, like files dropped on the window.
-    func fileInbox() {
+    /// Shows the scans with what Keystone prepared for each (S-068).
+    func reviewInbox() {
+        closeForms()
+        show(.inbox)
         checkInbox()
-        guard !inboxFiles.isEmpty else { return }
-        receive(files: inboxFiles)
+    }
+
+    /// Files dropped on the Inbox tab join the scans: copied, so the originals stay where they are.
+    func addToInbox(_ files: [URL]) {
+        try? FileManager.default.createDirectory(at: inboxFolder, withIntermediateDirectories: true)
+        for file in files {
+            let access = file.startAccessingSecurityScopedResource()
+            defer { if access { file.stopAccessingSecurityScopedResource() } }
+            let path = filer.freePath("\(Inbox.folderName)/\(file.lastPathComponent)", current: nil)
+            do { try FileManager.default.copyItem(at: file, to: filer.url(path)) } catch {
+                notice = Notice(text: String(localized: "Keystone could not add “\(file.lastPathComponent)” to the inbox: \(error.localizedDescription)"))
+            }
+        }
+        checkInbox()
     }
 
     /// After a scan is filed, the copy in the documents folder is the one kept.
@@ -46,6 +61,7 @@ extension AppModel {
         guard Inbox.contains(file, root: documentsRoot) else { return }
         Inbox.remove(file, root: documentsRoot)
         inboxFiles.removeAll { $0 == file }
+        mail.removeAll { $0.file == file }
     }
 
     func showInboxInFinder() {

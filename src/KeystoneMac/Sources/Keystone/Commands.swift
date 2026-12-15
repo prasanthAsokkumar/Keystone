@@ -30,9 +30,11 @@ struct KeystoneCommands: Commands {
                 }
                 Button("Add Documents…") { model.pickingDocuments = true }
                     .keyboardShortcut("o")
-                Button("File Inbox Scans…") { model.fileInbox() }
+                Button("Review Inbox") { model.reviewInbox() }
                     .keyboardShortcut("o", modifiers: [.command, .shift])
-                    .disabled(model.inboxFiles.isEmpty)
+                Button("Approve All Ready Papers") { model.approve(model.readyMail) }
+                    .keyboardShortcut("o", modifiers: [.command, .option])
+                    .disabled(model.readyMail.isEmpty)
                 Button("Import Bank Statement…") { model.importStatement() }
                     .keyboardShortcut("i", modifiers: [.command, .shift])
                 Button("Check Filed Insurance Papers") { model.checkFiledPapers() }

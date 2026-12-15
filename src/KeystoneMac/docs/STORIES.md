@@ -717,6 +717,19 @@ Acceptance:
 - [snap] `handleIt-moneyFound` lists the findings with the yearly total.
 Status: done (also on the Overview; double charges and unknown regular charges need an imported bank statement)
 
+UX (S-068): Handle It gets a first tab, **Inbox**. Each scan is one row: the paper's small picture (opens it), what it is,
+and what approving does, as ticks the person can take off. Two cards: **Ready**, with Approve All, and **Needs a Look**,
+where the reason is said in words. Nothing is filed, paid, sent or settled before Approve. Approving is one Undo.
+
+### S-068 Approve the day's mail
+As the user, I scan my letters; Keystone reads each one, prepares the bill, policy, contract, date, task or case answer, and I approve them in one list.
+Depends: S-053, S-060, S-061, S-065, S-066
+Acceptance:
+- [unit] An amount or date the AI gives that the paper's text doesn't show is flagged; a letter is matched to a case only by its sender or number; a refusal is never taken for a confirmation.
+- [selftest] A bill, a letter with a task and a confirmation are read from the inbox; Approve All does the ready ones and leaves the doubtful one; the confirmation settles the case and ends its contract; one Undo brings everything, the scans too, back.
+- [snap] `handleIt` shows papers ready and one that needs a look.
+Status: done (without the AI only QR-bills and known companies are recognised; appointments in letters aren't read yet)
+
 ## Dropped
 
 - 25-settings-reminders-calendar.png: the member list in Settings repeats the Household page; members are added only there (S-034).

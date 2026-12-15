@@ -7,10 +7,11 @@ struct HandleItPage: View {
     @Environment(AppModel.self) private var model
 
     var body: some View {
-        let tab = model.tab(of: .handleIt) ?? .cases
+        let tab = model.tab(of: .handleIt) ?? .inbox
         Group {
             switch tab {
             case .moneyFound: MoneyFoundTab()
+            case .inbox: InboxTab()
             default: CasesTab()
             }
         }
@@ -99,7 +100,7 @@ private struct CaseRow: View {
                     Text("Must arrive by \(Formats.date(arriveBy))").font(.callout).foregroundStyle(.secondary)
                 }
             }
-            Button(stage == .followUp ? "Follow Up" : "Open") { model.open(handled) }
+            Button(stage == .followUp && handled.answer == nil ? "Follow Up" : "Open") { model.open(handled) }
         }
         .padding(.vertical, Space.sm)
         .contentShape(.rect)

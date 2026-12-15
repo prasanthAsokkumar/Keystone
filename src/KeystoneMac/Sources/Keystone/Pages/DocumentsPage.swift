@@ -326,9 +326,9 @@ private struct InboxBar: View {
                 .truncationMode(.middle)
             Spacer(minLength: Space.sm)
             Button("Show in Finder") { model.showInboxInFinder() }
-            Button("File Scans…") { model.fileInbox() }
+            Button("Review Inbox") { model.reviewInbox() }
                 .buttonStyle(.borderedProminent)
-                .help("File the scans in the inbox folder (Shift-Command-O)")
+                .help("See what Keystone prepared for each scan (Shift-Command-O)")
         }
         .gridProbe("inbox", area: "inbox")
         .padding(.horizontal, Space.margin)

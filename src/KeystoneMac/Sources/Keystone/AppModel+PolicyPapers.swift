@@ -90,14 +90,19 @@ extension AppModel {
 
         let what = existing == nil ? String(localized: "Added \(policy.insurer) to Insurance") : String(localized: "Updated \(policy.insurer) in Insurance")
         let text = "\(what) · \(premiumText)"
+        save()
+        // By identifier: any of them may be deleted before this is undone.
+        let ids = (policy: policy.persistentModelID, added: added?.persistentModelID, document: document.persistentModelID)
+        let ended = stopped.map { (id: $0.entry.persistentModelID, end: $0.end) }
         let undo: (AppModel) -> Void = { model in
-            if let added {
-                if policy.premiumEntry == added { policy.premiumEntry = nil }
+            let policy = model.policy(ids.policy)
+            if let added: Entry = model.live(ids.added) {
+                if policy?.premiumEntry == added { policy?.premiumEntry = nil }
                 model.context.delete(added)
             }
-            if let stopped { stopped.entry.endDate = stopped.end }
-            if let before { before.restore(policy) } else { model.context.delete(policy) }
-            document.section = section
+            if let ended, let entry: Entry = model.live(ended.id) { entry.endDate = ended.end }
+            if let policy { if let before { before.restore(policy) } else { model.context.delete(policy) } }
+            model.document(ids.document)?.section = section
         }
         return (policy, text, undo)
     }

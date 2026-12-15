@@ -123,7 +123,8 @@ extension AppModel {
                 guard late || paper != nil else { continue }
                 lines.append(AttentionLine(kind: .followUp,
                                            title: paper.map { String(localized: "Is “\($0.title)” the answer from \(handled.recipient)?") }
-                                               ?? String(localized: "No answer from \(handled.recipient) yet"),
+                                               ?? (handled.answer != nil ? String(localized: "\(handled.recipient) answered. Decide what comes next")
+                                                   : String(localized: "No answer from \(handled.recipient) yet")),
                                            detail: joined([handled.kind.title, handled.stageText(today: today)]),
                                            isUrgent: late && paper == nil, target: .handled(handled.persistentModelID)))
             default: break
@@ -150,7 +151,7 @@ extension AppModel {
         // Phone scans waiting in the inbox folder (S-053).
         if !inboxFiles.isEmpty {
             lines.append(AttentionLine(kind: .inbox, title: inboxTitle,
-                                       detail: inboxFiles.prefix(3).map(\.lastPathComponent).joined(separator: ", "),
+                                       detail: inboxDetail,
                                        isUrgent: false, target: .inbox))
         }
 

@@ -159,6 +159,38 @@ extension AppModel {
             documentForm = draft
             return nil
         }
+        // A scan from the inbox: filing it also does what else was prepared for it (S-068).
+        if let file = draft.file, var item = mailItem(file) {
+            item.draft = draft
+            guard let document = approve([item]).first else { return nil }
+            documentForm = nil
+            return document
+        }
+        let document: Document
+        do {
+            document = try store(draft)
+        } catch {
+            draft.showErrors = true
+            documentForm = draft
+            notice = Notice(text: Self.filingProblem(draft, error))
+            return nil
+        }
+        readTexts()
+        sidebar = .documents
+        highlighted = document.persistentModelID
+        documentSelection = [document.persistentModelID]
+        documentForm = nil
+        if draft.editing == nil { followUp(document, record: draft.record) }
+        return document
+    }
+
+    static func filingProblem(_ draft: DocumentDraft, _ error: Error) -> String {
+        let title = draft.title.trimmingCharacters(in: .whitespaces)
+        return String(localized: "Keystone could not file “\(title.isEmpty ? String(localized: draft.kind.title) : title)”: \(error.localizedDescription)")
+    }
+
+    /// Files a new document (copying its file into the folder) or saves changes, with its expense and parts. Opens nothing.
+    func store(_ draft: DocumentDraft) throws -> Document {
         let member = member(draft.member)
         let title = draft.title.trimmingCharacters(in: .whitespaces)
         let document = document(draft.editing) ?? Document(title: title, kind: draft.kind, date: Day(draft.date))
@@ -188,19 +220,13 @@ extension AppModel {
                                                  date: document.date, person: member?.name)
             }
         } catch {
-            if draft.editing == nil { context.delete(document) }
-            draft.showErrors = true
-            documentForm = draft
-            notice = Notice(text: String(localized: "Keystone could not file “\(document.title)”: \(error.localizedDescription)"))
-            return nil
+            if draft.editing == nil {
+                if let expense = document.expense { context.delete(expense) }
+                context.delete(document)
+            }
+            throw error
         }
         save()
-        readTexts()
-        sidebar = .documents
-        highlighted = document.persistentModelID
-        documentSelection = [document.persistentModelID]
-        documentForm = nil
-        if draft.editing == nil { followUp(document, record: draft.record) }
         return document
     }
 
@@ -361,6 +387,10 @@ extension AppModel {
         guard !isLocked else { return }
         let files = files.filter { !$0.hasDirectoryPath }
         guard let first = files.first else { return }
+        // On the Inbox tab, files from elsewhere join the scans and are read like them (S-068).
+        if sidebar == .handleIt, tab(of: .handleIt) == .inbox, !files.contains(where: { Inbox.contains($0, root: documentsRoot) }) {
+            return addToInbox(files)
+        }
         if files.count == 1 {
             newDocument(file: first)
         } else {

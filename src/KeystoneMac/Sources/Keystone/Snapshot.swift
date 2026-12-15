@@ -72,6 +72,8 @@ enum Snapshot {
                 try? await Task.sleep(for: .seconds(0.8))
                 capture(to: "\(dir)/handleIt-moneyFound-\(mode).png")
                 model.show(.cases)
+                try? await Task.sleep(for: .seconds(0.8))
+                capture(to: "\(dir)/handleIt-cases-\(mode).png")
                 if let policy = model.policies.first(where: { $0.kind == .householdLiability }) { model.cancel(policy) }
                 model.caseSheet?.recipientAddress = "Musterstrasse 1\n3001 Bern"
                 try? await Task.sleep(for: .seconds(1))

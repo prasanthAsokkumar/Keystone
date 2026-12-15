@@ -67,7 +67,7 @@ enum SidebarItem: String, CaseIterable, Identifiable {
     /// The tabs under the title. Transactions has its own (`TransactionsTab`); one tab or none shows no picker.
     var tabs: [PlaceTab] {
         switch self {
-        case .handleIt: [.cases, .moneyFound]
+        case .handleIt: [.inbox, .cases, .moneyFound]
         case .debtsAndAssets: [.debts, .assets, .netWorth]
         case .retirement: [.pensionAccounts, .planFor65]
         case .contracts: [.contracts, .dates, .warranties]
@@ -95,7 +95,7 @@ enum SidebarSection: CaseIterable {
 
 /// The tabs of every place but Transactions.
 enum PlaceTab: String, CaseIterable, Identifiable {
-    case cases, moneyFound
+    case inbox, cases, moneyFound
     case debts, assets, netWorth
     case pensionAccounts, planFor65
     case contracts, dates, warranties
@@ -106,6 +106,7 @@ enum PlaceTab: String, CaseIterable, Identifiable {
 
     var title: LocalizedStringResource {
         switch self {
+        case .inbox: "Inbox"
         case .cases: "Cases"
         case .moneyFound: "Money Found"
         case .debts: "Debts"

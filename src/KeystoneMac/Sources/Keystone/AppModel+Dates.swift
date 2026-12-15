@@ -72,6 +72,14 @@ extension AppModel {
             dateForm = draft
             return nil
         }
+        let item = store(draft)
+        show(.dates)
+        highlighted = item.persistentModelID
+        dateForm = nil
+        return item
+    }
+
+    func store(_ draft: DateDraft) -> ImportantDate {
         let item = importantDate(draft.editing) ?? {
             let created = ImportantDate(title: "", kind: draft.kind, date: Day(draft.date))
             context.insert(created)
@@ -86,9 +94,6 @@ extension AppModel {
         item.repeatMonths = draft.repeatMonths
         item.notes = draft.notes
         save()
-        show(.dates)
-        highlighted = item.persistentModelID
-        dateForm = nil
         return item
     }
 

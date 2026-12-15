@@ -101,6 +101,9 @@ final class AppModel {
     /// Scans in the documents folder's Inbox waiting to be filed (S-053).
     var inboxFiles: [URL] = []
     var inboxTask: Task<Void, Never>?
+    /// The same scans, read and prepared for approval (S-068), and the reading going on; the self-test waits for it.
+    var mail: [MailItem] = []
+    var mailTask: Task<Void, Never>?
     /// The app lock (S-051). Test and snapshot stores never show a Touch ID prompt.
     var isLocked = false
     var isUnlocking = false
