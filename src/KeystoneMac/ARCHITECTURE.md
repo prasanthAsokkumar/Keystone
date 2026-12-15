@@ -100,3 +100,14 @@ app's database run in `Task.detached` and hand plain values back.
   `~/Library/Application Support/KeystoneMac/`. Keystone writes `widget.json` there with every reminder update
   (`AppModel+Widget.swift`); test and snapshot stores write next to their /tmp store. Titles are left out while the
   app lock is on. The widget reads it again every 15 minutes and at midnight.
+
+## Cases and money found (S-066, S-067)
+
+- `KeystoneKit/Cases.swift` (stages, follow-up dates), `Letters.swift` + `LetterNames.swift` (letters in German, French
+  and English from `LetterFacts`; a letter speaks the recipient's language, so its words are not in the string catalog)
+  and `MoneyFinder.swift` (one pure rule per finding) hold the logic.
+- `HandledCase` is the stored case, `CaseDraft` the sheet's fields. `AppModel+Cases.swift` starts, sends and settles;
+  `AppModel+CaseLetter.swift` makes the PDF from `LetterPage`. A case whose letter is out silences its deadline
+  (`isCancelling`) in attention, week, coming up and reminders.
+- The models a case links to carry the inverse relationship, so deleting them clears the link.
+- `AppModel+MoneyFound.swift` words the findings. Their ids are stable: Not a Problem and a case both hide by id.

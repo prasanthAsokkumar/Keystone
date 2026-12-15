@@ -143,3 +143,12 @@ Fix: the cap (two reopens per form), and `tools/selftest.sh` now stops a run sti
 (`SELFTEST_LIMIT`), prints "SELFTEST STUCK" after the last check that passed, writes the main thread's stack to
 `/tmp/Keystone-selftest-hang.txt`, and exits 2.
 Rule: anything that answers a system report by changing the same state again needs a limit; a test loop needs a timeout.
+
+## Undo after deleting a case ended the app
+
+Symptom: settle a case, delete it, undo twice: "This model instance was invalidated" (found by the self-test).
+Cause: the brought-back case is a new model, but the older undo step still held the deleted one's identifier, and
+`context.model(for:)` hands out deleted models too. A case also kept its link to a deleted warranty.
+Fix: undo steps of cases look the case up by its uuid and everything else through `AppModel.live(_:)`, which answers
+nil once a model is gone; the linked models declare the inverse relationship.
+Rule: in undo steps use `live(_:)`, never `context.model(for:)`; give every link to a deletable model its inverse.

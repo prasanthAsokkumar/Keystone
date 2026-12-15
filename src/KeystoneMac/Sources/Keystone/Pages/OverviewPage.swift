@@ -38,6 +38,11 @@ struct OverviewPage: View {
         switch key {
         case "week": return AnyView(WeekCard().gridProbe("week", area: "overview"))
         case "attention": return AnyView(AttentionCard().gridProbe("attention", area: "overview"))
+        case "moneyFound":
+            _ = model.dataVersion
+            let found = model.moneyFound()
+            guard !found.isEmpty else { return nil }
+            return AnyView(MoneyFoundCard(found: found).gridProbe("money-found", area: "overview"))
         case "money":
             if accounts.isEmpty {
                 return AnyView(DashboardCard("Money") {

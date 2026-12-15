@@ -71,6 +71,8 @@ final class AppModel {
     var pickingStatement = false
     var statementReview: StatementReview?
     var showImport = false
+    /// The case being written or followed (S-066); nil when its sheet is closed.
+    var caseSheet: CaseDraft?
     /// The open panel of Add Documents… (⌘O).
     var pickingDocuments = false
     var notice: Notice?

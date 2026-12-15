@@ -65,6 +65,28 @@ enum Snapshot {
                 model.writeWidget()
                 for mode in ["light", "dark"] { renderWidgets(model.widgetData(), dark: mode == "dark", to: "\(dir)/widget-\(mode).png") }
             }
+            // S-066, S-067: the second tab of Handle It, the letter sheet before and after sending ("handleIt").
+            for mode in ["light", "dark"] where only == nil || only?.contains("handleIt") == true {
+                NSApp.appearance = NSAppearance(named: mode == "light" ? .aqua : .darkAqua)
+                model.show(.moneyFound)
+                try? await Task.sleep(for: .seconds(0.8))
+                capture(to: "\(dir)/handleIt-moneyFound-\(mode).png")
+                model.show(.cases)
+                if let policy = model.policies.first(where: { $0.kind == .householdLiability }) { model.cancel(policy) }
+                model.caseSheet?.recipientAddress = "Musterstrasse 1\n3001 Bern"
+                try? await Task.sleep(for: .seconds(1))
+                capture(to: "\(dir)/form-case-\(mode).png", window: NSApp.windows.first { $0.isSheet && $0.isVisible })
+                if mode == "light", let draft = model.caseSheet {
+                    try? model.letterPDF(draft).write(to: URL(fileURLWithPath: "\(dir)/letter.pdf"))
+                }
+                model.caseSheet = nil
+                try? await Task.sleep(for: .seconds(0.5))
+                if let sent = model.handledCases.first(where: { $0.isOpen && $0.sentOn != nil }) { model.open(sent) }
+                try? await Task.sleep(for: .seconds(1))
+                capture(to: "\(dir)/form-case-sent-\(mode).png", window: NSApp.windows.first { $0.isSheet && $0.isVisible })
+                model.caseSheet = nil
+                try? await Task.sleep(for: .seconds(0.5))
+            }
             // Each Transactions tab, then the entry form and the sheets ("forms").
             for mode in ["light", "dark"] where only == nil || only?.contains("forms") == true {
                 NSApp.appearance = NSAppearance(named: mode == "light" ? .aqua : .darkAqua)

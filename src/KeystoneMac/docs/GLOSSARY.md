@@ -25,6 +25,10 @@ sentence case), German keeps normal German capitalisation.
 | Money Lasts | The date cash would run out at today's pace, or "Indefinitely" [Geld reicht] | runway (code only), burn |
 | Saving This Year | Income minus spending since the financial year began [Sparen <Jahr>] | profit, surplus |
 | Financial Year | The 12 months the app's yearly figures use; any start month [Geschäftsjahr] | fiscal year |
+| Handle It | The place for cases and money found [Erledigen] | to-dos, actions |
+| Case | One matter with a company or office, from letter to answer [Fall] | ticket, dispute, claim |
+| Follow-Up | The day to chase an answer that hasn't come [Nachfassen] | reminder (that's the notification), deadline |
+| Money Found | Things in the household's figures worth checking [Geld gefunden] | savings, insights, losses |
 | Earlier Keystone | The current .NET Keystone and its database [Bisheriges Keystone] | old app, legacy, Runway |
 
 ## Actions
@@ -38,3 +42,5 @@ sentence case), German keeps normal German capitalisation.
 | Undo | Bring back what was just deleted or changed [Rückgängig] | Revert, Restore |
 | Match Bank Balance | Set an account's Balance Today to what the bank shows [An Bankstand anpassen] | reconcile, adjust, correct |
 | Import | Bring entries or data in from a file or the Earlier Keystone [Importieren] | load, migrate, sync |
+| Mark as Sent | Say the letter was posted; files a copy [Als verschickt markieren] | Send (Keystone never sends) |
+| Not a Problem | Hide one finding for good [Kein Problem] | Ignore, Dismiss |

@@ -21,6 +21,9 @@ final class Member {
     /// Jobs and sick days go with the member too (S-036).
     @Relationship(deleteRule: .cascade, inverse: \Employment.member) var jobs: [Employment] = []
     @Relationship(deleteRule: .cascade, inverse: \SickLeave.member) var sickLeaves: [SickLeave] = []
+    /// Cases stay and become shared (S-066). These inverses make a delete clear the case's link at once; without them
+    /// the case would still hold the deleted thing, and reading that ends the app.
+    @Relationship(deleteRule: .nullify, inverse: \HandledCase.member) var cases: [HandledCase] = []
     var createdAt: Date = Date.now
     var uuid: UUID = UUID()
 
@@ -171,6 +174,12 @@ final class HouseholdSettings {
     var taxAssessments: [TaxAssessment] = []
     /// A tax rate in percent, entered by hand for when there is no assessment yet.
     var taxRate: Decimal?
+    /// Your address on letters (S-066), street and town on their own lines.
+    var letterAddress: String = ""
+    /// The name last signed with.
+    var letterName: String = ""
+    /// Money Found results marked "Not a Problem" (S-067), by their key.
+    var dismissedFindings: [String] = []
     /// Plan for 65: the share of today's living costs needed in retirement (S-029).
     var retirementNeedPercent: Int = 80
 
@@ -208,6 +217,11 @@ final class Document {
     @Relationship(deleteRule: .cascade, inverse: \Instalment.document) var instalments: [Instalment] = []
     /// Where the user put it by drag (S-058); `auto` lists it by its type, title and sender.
     var section: PaperSection = PaperSection.auto
+    /// Cases about this bill, and those it is the letter, reminder or answer of (S-066; see `Member.cases`).
+    @Relationship(deleteRule: .nullify, inverse: \HandledCase.bill) var billCases: [HandledCase] = []
+    @Relationship(deleteRule: .nullify, inverse: \HandledCase.letter) var letterCases: [HandledCase] = []
+    @Relationship(deleteRule: .nullify, inverse: \HandledCase.reminder) var reminderCases: [HandledCase] = []
+    @Relationship(deleteRule: .nullify, inverse: \HandledCase.answer) var answerCases: [HandledCase] = []
     var createdAt: Date = Date.now
     var uuid: UUID = UUID()
 
@@ -276,6 +290,7 @@ final class InsurancePolicy {
     @Relationship(deleteRule: .nullify) var premiumEntry: Entry?
     /// The paper the policy was last saved from (S-061), so "Check Filed Papers" skips it.
     @Relationship(deleteRule: .nullify) var paper: Document?
+    @Relationship(deleteRule: .nullify, inverse: \HandledCase.policy) var cases: [HandledCase] = []
     var order: Int = 0
     var createdAt: Date = Date.now
     var uuid: UUID = UUID()
@@ -309,6 +324,7 @@ final class Contract {
     var notes: String = ""
     /// The repeating expense that pays it.
     @Relationship(deleteRule: .nullify) var costEntry: Entry?
+    @Relationship(deleteRule: .nullify, inverse: \HandledCase.contract) var cases: [HandledCase] = []
     var order: Int = 0
     var createdAt: Date = Date.now
     var uuid: UUID = UUID()
@@ -360,6 +376,7 @@ final class Warranty {
     @Relationship(deleteRule: .nullify) var member: Member?
     /// The receipt among the filed documents.
     @Relationship(deleteRule: .nullify) var receipt: Document?
+    @Relationship(deleteRule: .nullify, inverse: \HandledCase.warranty) var cases: [HandledCase] = []
     var notes: String = ""
     var createdAt: Date = Date.now
     var uuid: UUID = UUID()

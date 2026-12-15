@@ -129,6 +129,8 @@ struct KeystoneCommands: Commands {
         CommandMenu("Item") {
             // Nothing acts on the data past the lock (S-051).
             Group {
+                Menu("Handle It") { HandleMenu(given: model) }
+                Divider()
                 Button("Edit") { model.editSelection() }
                     .keyboardShortcut("e")
                     .disabled(model.currentSelection.count != 1)

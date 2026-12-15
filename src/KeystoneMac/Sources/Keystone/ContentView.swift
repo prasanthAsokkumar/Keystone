@@ -35,6 +35,7 @@ struct ContentView: View {
         .sheet(isPresented: $model.showImport) { ImportSheet() }
         .sheet(item: $model.bulkImport) { _ in BulkImportSheet() }
         .sheet(item: $model.statementReview) { _ in StatementSheet() }
+        .sheet(item: $model.caseSheet) { _ in CaseSheet() }
         .onAppear { model.undoManager = undoManager }
         .onChange(of: undoManager) { model.undoManager = undoManager }
         .noInitialFocus()
@@ -103,6 +104,7 @@ struct ContentView: View {
             } else {
             switch place {
             case .overview: OverviewPage()
+            case .handleIt: HandleItPage()
             case .transactions: TransactionsPage()
             case .documents: DocumentsPage()
             case .insurance: InsurancePage()
@@ -141,6 +143,7 @@ private struct SidebarRow: View {
 
     var body: some View {
         let label = Label(place.title, systemImage: place.symbol)
+            .badge(place == .handleIt ? model.casesNeedingYou : 0)
         if place.takesDrops {
             label
                 .frame(maxWidth: .infinity, alignment: .leading)

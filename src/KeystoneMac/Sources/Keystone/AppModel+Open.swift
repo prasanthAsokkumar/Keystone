@@ -10,7 +10,7 @@ enum ItemLink: Equatable {
     case policy(PersistentIdentifier), contract(PersistentIdentifier), date(PersistentIdentifier)
     case warranty(PersistentIdentifier), debt(PersistentIdentifier), asset(PersistentIdentifier)
     case member(PersistentIdentifier), medicine(PersistentIdentifier), sickLeave(PersistentIdentifier)
-    case note(PersistentIdentifier)
+    case note(PersistentIdentifier), handled(PersistentIdentifier)
 }
 
 extension AppModel {
@@ -68,6 +68,9 @@ extension AppModel {
             noteProject = nil
             sidebar = .notes
             noteSelection = id
+        case .handled(let id):
+            show(.cases)
+            if let handled = handledCase(id) { open(handled) }
         case .member(let id):
             householdMember = id
             sidebar = .household

@@ -88,7 +88,7 @@ extension AppModel {
         }
 
         // Notice deadlines within 60 days: cancel now or it renews.
-        for policy in policies where inView(policy.member) && !policy.hasEnded(today: today) {
+        for policy in policies where openCase(for: policy) == nil && inView(policy.member) && !policy.hasEnded(today: today) {
             guard let next = policy.nextDeadline(today: today), AttentionWindow.notice(cancelBy: next.cancelBy, today: today) else { continue }
             lines.append(AttentionLine(kind: .deadline,
                                        title: String(localized: "Cancel \(policy.insurer) by \(Formats.date(next.cancelBy))"),
@@ -96,13 +96,38 @@ extension AppModel {
                                        isUrgent: next.cancelBy.dayNumber - today.dayNumber <= AttentionWindow.urgentNoticeDays,
                                        target: .policy(policy.persistentModelID)))
         }
-        for contract in contracts where inView(contract.member) && !contract.hasEnded(today: today) {
+        for contract in contracts where openCase(for: contract) == nil && inView(contract.member) && !contract.hasEnded(today: today) {
             guard let next = contract.nextDeadline(today: today), AttentionWindow.notice(cancelBy: next.cancelBy, today: today) else { continue }
             lines.append(AttentionLine(kind: .deadline,
                                        title: String(localized: "Cancel \(contract.provider) by \(Formats.date(next.cancelBy))"),
                                        detail: joined([String(localized: contract.kind.title), left(next.cancelBy)]),
                                        isUrgent: next.cancelBy.dayNumber - today.dayNumber <= AttentionWindow.urgentNoticeDays,
                                        target: .contract(contract.persistentModelID)))
+        }
+
+        // Letters to send, and answers to chase (S-066).
+        for handled in handledCases where inView(handled.member) {
+            switch handled.stage(today: today) {
+            case .draft where CaseDates.draftNeedsAttention(arriveBy: handled.arriveBy, today: today):
+                let postBy = handled.arriveBy.map(CaseDates.postBy(arriveBy:))
+                lines.append(AttentionLine(kind: .followUp,
+                                           title: handled.recipient.isEmpty ? String(localized: "Your letter isn’t sent yet")
+                                               : String(localized: "Your letter to \(handled.recipient) isn’t sent yet"),
+                                           detail: joined([handled.kind.title, postBy.map { $0 < today ? String(localized: "Post it today")
+                                               : String(localized: "Post it by \(Formats.date($0))") } ?? ""]),
+                                           isUrgent: postBy.map { $0.dayNumber - today.dayNumber <= 7 } ?? false,
+                                           target: .handled(handled.persistentModelID)))
+            case .waiting, .followUp:
+                let late = handled.stage(today: today) == .followUp
+                let paper = possibleAnswer(to: handled)
+                guard late || paper != nil else { continue }
+                lines.append(AttentionLine(kind: .followUp,
+                                           title: paper.map { String(localized: "Is “\($0.title)” the answer from \(handled.recipient)?") }
+                                               ?? String(localized: "No answer from \(handled.recipient) yet"),
+                                           detail: joined([handled.kind.title, handled.stageText(today: today)]),
+                                           isUrgent: late && paper == nil, target: .handled(handled.persistentModelID)))
+            default: break
+            }
         }
 
         // Important dates inside their own lead time.
@@ -156,6 +181,7 @@ extension AttentionKind {
         case .appointment: String(localized: "Today’s Appointments")
         case .medicine: String(localized: "Medicines")
         case .deadline: String(localized: "Notice Deadlines")
+        case .followUp: String(localized: "Cases")
         case .date: String(localized: "Important Dates")
         case .warranty: String(localized: "Warranties")
         }
@@ -170,6 +196,7 @@ extension AttentionKind {
         case .appointment: "calendar"
         case .medicine: "pills"
         case .deadline: "bell"
+        case .followUp: "envelope"
         case .date: "calendar.badge.clock"
         case .warranty: "checkmark.seal"
         }

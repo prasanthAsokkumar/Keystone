@@ -691,6 +691,32 @@ Acceptance:
 - [selftest] A filed contract opens the contract form filled in (provider, kind, cost, term end, notice, customer number) and saves; an ID opens the date form with its expiry; a receipt opens the warranty form with item, store, price and receipt; without the AI, a paper filed as a contract opens the contract form.
 Status: done (a contract or date the household already has opens for editing; bulk import doesn't ask the AI yet, so it offers nothing)
 
+## M7 From telling to doing
+
+UX (both stories): one new place, **Handle It** (⌘0, right under Overview), with the tabs **Cases** and **Money Found**.
+A case is one matter with one letter, from draft to answer. Its sheet shows the fields on the left and the letter as it
+prints on the right. Keystone never sends anything: the person prints, saves or copies the letter, posts it, then
+chooses Mark as Sent. Money Found names things worth checking, never "you are losing"; each has one button and
+Not a Problem. Words: GLOSSARY.md.
+
+### S-066 Handle a matter from letter to answer
+As the user, I start a case from a deadline, bill, warranty or the menu; Keystone writes the letter, keeps a copy, and reminds me to chase the answer.
+Depends: S-011, S-013, S-017, S-020, S-022
+Acceptance:
+- [unit] Letters in German, French and English for cancelling, querying a bill, instalments, a warranty claim, money back and more time for the tax return; the follow-up day leaves time to write again before the deadline.
+- [selftest] A cancellation is written with policy number and term end; Mark as Sent files a PDF and stops the deadline reminders; a due follow-up needs attention; the confirmation ends the policy and its premium entry; Undo reverts each.
+- [snap] `handleIt` lists the cases; `form-case` shows the letter next to its fields.
+Status: done (one letter per case plus a reminder letter; the company's address is typed once and remembered; nothing reads the answer itself yet, the user says what it said)
+
+### S-067 See money worth checking
+As the user, I see price rises, double cover, double charges, unknown regular charges, missed deductions and repairs a warranty covered, each with what it's worth and a way to act.
+Depends: S-066
+Acceptance:
+- [unit] One rule per finding, with the cases that must not be found (groceries that vary, two cars, monthly bills of the same amount).
+- [selftest] Findings appear for made-up entries; acting opens a filled-in case or fixes the entry; Not a Problem hides one for good, with Undo.
+- [snap] `handleIt-moneyFound` lists the findings with the yearly total.
+Status: done (also on the Overview; double charges and unknown regular charges need an imported bank statement)
+
 ## Dropped
 
 - 25-settings-reminders-calendar.png: the member list in Settings repeats the Household page; members are added only there (S-034).

@@ -3,7 +3,7 @@ import Foundation
 /// One notification to schedule (S-045). `Payload` is whatever the app needs to word it.
 public struct ReminderSlot<Payload> {
     /// Stable and prefixed (bill-, task-, insurance-, contract-, date-, warranty-, appointment-, pillar3a-, medicine-,
-    /// sick-), so scheduling again replaces a reminder instead of adding a second one.
+    /// sick-, case-), so scheduling again replaces a reminder instead of adding a second one.
     public var id: String
     public var at: Date
     public var kind: ReminderKind
@@ -17,6 +17,7 @@ public enum ReminderKind: Equatable, Sendable {
     case dateBefore, dateToday, warranty, appointment
     case medicineRefill, prescription, certificate
     case pillar3aMonthEnd, pillar3aDecember
+    case caseFollowUp
 }
 
 /// When each thing is reminded. Pure rules; the app words and schedules them.
@@ -89,6 +90,11 @@ public enum Reminders {
 
     public static func certificate<P>(_ key: String, due: Day, hour: Int, _ payload: P) -> [ReminderSlot<P>] {
         [ReminderSlot(id: "sick-\(key)-certificate-\(stamp(due))", at: at(due, hour: hour), kind: .certificate, payload: payload)]
+    }
+
+    /// On the day an answer to a letter is overdue (S-066).
+    public static func caseFollowUp<P>(_ key: String, on day: Day, hour: Int, _ payload: P) -> [ReminderSlot<P>] {
+        [ReminderSlot(id: "case-\(key)-\(stamp(day))", at: at(day, hour: hour), kind: .caseFollowUp, payload: payload)]
     }
 
     /// Two days before this month's and next month's end (not December's, which has its own), within `year`.

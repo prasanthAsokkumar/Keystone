@@ -70,10 +70,64 @@ private struct AttentionRow: View {
                 }
             }
             Spacer(minLength: Space.md)
+            HandleButton(target: line.target)
             Button("Open") { model.open(line.target) }
                 .help(String(localized: "Open “\(line.title)”"))
         }
         .padding(.vertical, Space.sm)
         .accessibilityElement(children: .combine)
+    }
+}
+
+/// Does most of the job a line asks for (S-066): writes the letter, ticks the bill or task, refills the medicine.
+private struct HandleButton: View {
+    @Environment(AppModel.self) private var model
+    let target: ItemLink
+
+    var body: some View {
+        switch target {
+        case .policy(let id):
+            if let policy = model.context.model(for: id) as? InsurancePolicy, model.canCancel(policy) {
+                Button("Handle It") { model.cancel(policy) }.help("Write the cancellation letter")
+            }
+        case .contract(let id):
+            if let contract = model.contract(id), model.canCancel(contract) {
+                Button("Handle It") { model.cancel(contract) }.help("Write the cancellation letter")
+            }
+        case .document(let id):
+            if let bill = model.document(id), bill.isOpenBill {
+                Menu("Handle It") {
+                    Button("Mark Paid") { model.markPaid([bill]) }
+                    BillActions(bill: bill)
+                }
+                .fixedSize()
+            }
+        case .warranty(let id):
+            if let warranty = model.context.model(for: id) as? Warranty {
+                Button("Handle It") { model.claim(on: warranty) }.help("Write a claim if something is wrong with it")
+            }
+        case .task(let id):
+            if let task = model.task(id), !task.isDone { Button("Mark Done") { model.toggle(task) } }
+        case .medicine(let id):
+            if let medicine = model.context.model(for: id) as? Medicine, (medicine.packSize ?? 0) > 0 {
+                Button("Refilled") { model.refill(medicine) }.help("Add one new pack to the stock")
+            }
+        case .handled(let id):
+            if let handled = model.handledCase(id), handled.stage(today: .today) == .followUp, model.possibleAnswer(to: handled) == nil {
+                Button("Write a Reminder…") { model.chase(handled) }
+            }
+        default: EmptyView()
+        }
+    }
+}
+
+/// The letters a bill can need.
+struct BillActions: View {
+    @Environment(AppModel.self) private var model
+    let bill: Document
+
+    var body: some View {
+        Button("Query the Bill…") { model.handle(bill, as: .disputeBill) }
+        if !bill.hasInstalments { Button("Ask to Pay in Instalments…") { model.handle(bill, as: .instalments) } }
     }
 }

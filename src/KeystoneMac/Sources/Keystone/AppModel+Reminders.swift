@@ -29,7 +29,7 @@ extension AppModel {
                 (String(localized: "Task due today"), joined([task.title, task.member?.name ?? ""]))
             }
         }
-        for policy in policies where !policy.hasEnded(today: today) {
+        for policy in policies where !isCancelling(policy) && !policy.hasEnded(today: today) {
             guard let next = policy.nextDeadline(today: today) else { continue }
             let who = joined([policy.insurer, String(localized: policy.kind.title), policy.member?.name ?? ""])
             slots += Reminders.notice(policy.uuid.uuidString, cancelBy: next.cancelBy, isContract: false, hour: hour) { kind in
@@ -39,7 +39,7 @@ extension AppModel {
                         String(localized: "\(who): to switch, your cancellation must arrive by \(Formats.date(next.cancelBy))."))
             }
         }
-        for contract in contracts where !contract.hasEnded(today: today) {
+        for contract in contracts where !isCancelling(contract) && !contract.hasEnded(today: today) {
             guard let next = contract.nextDeadline(today: today) else { continue }
             let who = joined([contract.provider, String(localized: contract.kind.title), contract.member?.name ?? ""])
             slots += Reminders.notice(contract.uuid.uuidString, cancelBy: next.cancelBy, isContract: true, hour: hour) { kind in
@@ -93,6 +93,13 @@ extension AppModel {
                 (String(localized: "Doctor’s certificate needed today"),
                  employer.isEmpty ? String(localized: "\(who): day \(day) off sick.")
                                   : String(localized: "\(who): day \(day) off sick. Send it to \(employer)."))
+            }
+        }
+        for handled in handledCases where handled.stage(today: today) == .waiting {
+            guard let on = handled.followUpOn, let sent = handled.sentOn else { continue }
+            slots += Reminders.caseFollowUp(handled.uuid.uuidString, on: on, hour: hour) { _ in
+                (String(localized: "No answer from \(handled.recipient) yet?"),
+                 String(localized: "\(handled.kind.title), sent on \(Formats.date(sent)). Keystone can write a reminder letter."))
             }
         }
         let room = pillar3aYear(today: today).filter { $0.roomLeft > 0 }

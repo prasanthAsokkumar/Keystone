@@ -242,6 +242,7 @@ struct DocumentsPage: View {
                 Divider()
                 if document.isOpenBill {
                     Button("Mark Paid") { model.markPaid([document]) }
+                    Menu("Handle It") { BillActions(bill: document) }
                 }
                 Button("Edit") { model.edit(document) }
                 Button("Add Warranty…") { model.newWarranty(receipt: document) }

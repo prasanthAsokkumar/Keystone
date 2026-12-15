@@ -187,12 +187,44 @@
         }
       }
     },
+    "%@ a month, %lld times so far. Still using it?": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ pro Monat, bisher %lld Mal. Brauchst du es noch?"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "new",
+            "value": "%1$@ a month, %2$lld times so far. Still using it?"
+          }
+        }
+      }
+    },
     "%@ a year": {
       "localizations": {
         "de": {
           "stringUnit": {
             "state": "translated",
             "value": "%@ pro Jahr"
+          }
+        }
+      }
+    },
+    "%@ a year and %@ once": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ pro Jahr und %@ einmalig"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "new",
+            "value": "%1$@ a year and %2$@ once"
           }
         }
       }
@@ -209,6 +241,22 @@
           "stringUnit": {
             "state": "new",
             "value": "%1$@ and %2$@"
+          }
+        }
+      }
+    },
+    "%@ and %@ cover the same thing": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ und %@ decken dasselbe ab"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "new",
+            "value": "%1$@ and %2$@ cover the same thing"
           }
         }
       }
@@ -245,6 +293,42 @@
         }
       }
     },
+    "%@ can still pay %@ into pillar 3a": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ kann noch %@ in die Säule 3a einzahlen"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "new",
+            "value": "%1$@ can still pay %2$@ into pillar 3a"
+          }
+        }
+      }
+    },
+    "%@ charges you every month": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ bucht jeden Monat ab"
+          }
+        }
+      }
+    },
+    "%@ costs more": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ kostet mehr"
+          }
+        }
+      }
+    },
     "%@ covered": {
       "localizations": {
         "de": {
@@ -255,12 +339,54 @@
         }
       }
     },
+    "%@ each, on %@": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Je %@, am %@"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "new",
+            "value": "%1$@ each, on %2$@"
+          }
+        }
+      }
+    },
+    "%@ has ended, but its payment goes on": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ ist beendet, die Zahlung läuft aber weiter"
+          }
+        }
+      }
+    },
     "%@ has run out": {
       "localizations": {
         "de": {
           "stringUnit": {
             "state": "translated",
             "value": "%@ ist aufgebraucht"
+          }
+        }
+      }
+    },
+    "%@ in %@, not under %@ yet, so it isn’t in your tax figures": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ im Jahr %@, noch nicht unter %@ und darum nicht in deinen Steuerzahlen"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "new",
+            "value": "%1$@ in %2$@, not under %3$@ yet, so it isn’t in your tax figures"
           }
         }
       }
@@ -347,6 +473,32 @@
         }
       }
     },
+    "%@ may already be in your %@. Compare both policies first.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ ist vielleicht schon in deiner %@ enthalten. Vergleiche zuerst beide Policen."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "new",
+            "value": "%1$@ may already be in your %2$@. Compare both policies first."
+          }
+        }
+      }
+    },
+    "%@ may be deductible": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ ist vielleicht abziehbar"
+          }
+        }
+      }
+    },
     "%@ of %@": {
       "localizations": {
         "de": {
@@ -423,6 +575,16 @@
           "stringUnit": {
             "state": "new",
             "value": "%1$@ on %2$@"
+          }
+        }
+      }
+    },
+    "%@ once": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ einmalig"
           }
         }
       }
@@ -585,12 +747,32 @@
         }
       }
     },
+    "%@ was charged twice": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ wurde doppelt abgebucht"
+          }
+        }
+      }
+    },
     "%@ was paid; only the limit can be deducted.": {
       "localizations": {
         "de": {
           "stringUnit": {
             "state": "translated",
             "value": "Einbezahlt wurden %@; abziehbar ist nur das Maximum."
+          }
+        }
+      }
+    },
+    "%@ was still under warranty": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@: die Garantie lief noch"
           }
         }
       }
@@ -683,6 +865,22 @@
           "stringUnit": {
             "state": "new",
             "value": "%1$@, %2$@"
+          }
+        }
+      }
+    },
+    "%@, sent on %@. Keystone can write a reminder letter.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@, verschickt am %@. Keystone kann eine Erinnerung schreiben."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "new",
+            "value": "%1$@, sent on %2$@. Keystone can write a reminder letter."
           }
         }
       }
@@ -1726,6 +1924,16 @@
         }
       }
     },
+    "About": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Worum es geht"
+          }
+        }
+      }
+    },
     "About %@ back": {
       "localizations": {
         "de": {
@@ -2394,6 +2602,16 @@
         }
       }
     },
+    "Add one new pack to the stock": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Eine neue Packung zum Vorrat hinzufügen"
+          }
+        }
+      }
+    },
     "Add one pack of %@, counted today": {
       "localizations": {
         "de": {
@@ -2622,6 +2840,16 @@
         }
       }
     },
+    "Address": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Adresse"
+          }
+        }
+      }
+    },
     "Adds a one-time Pillar 3a expense today": {
       "localizations": {
         "de": {
@@ -2638,6 +2866,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Agenda"
+          }
+        }
+      }
+    },
+    "Agreeing splits the bill into %lld parts, each with its own due date.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bei Zusage wird die Rechnung in %lld Raten aufgeteilt, jede mit eigenem Fälligkeitsdatum."
           }
         }
       }
@@ -2798,6 +3036,16 @@
         }
       }
     },
+    "Also show what you marked as not a problem": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Auch zeigen, was du als kein Problem markiert hast"
+          }
+        }
+      }
+    },
     "Amount": {
       "localizations": {
         "de": {
@@ -2844,6 +3092,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Ein Eintrag endet"
+          }
+        }
+      }
+    },
+    "Answer": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Antwort"
           }
         }
       }
@@ -3018,6 +3276,36 @@
         }
       }
     },
+    "Ask before the bill is due. The company may refuse or charge a fee. A guide, not advice.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Frag vor dem Fälligkeitsdatum. Die Firma darf ablehnen oder eine Gebühr verlangen. Eine Orientierung, keine Beratung."
+          }
+        }
+      }
+    },
+    "Ask for It Back…": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Zurückfordern …"
+          }
+        }
+      }
+    },
+    "Ask for Money Back…": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Geld zurückfordern …"
+          }
+        }
+      }
+    },
     "Ask for Touch ID or your Mac password when Keystone opens, when the Mac locks or sleeps, and with ⌘L.": {
       "localizations": {
         "de": {
@@ -3034,6 +3322,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Nach dem Mac-Passwort fragen, wenn Keystone öffnet, wenn der Mac sperrt oder schläft, und mit ⌘L."
+          }
+        }
+      }
+    },
+    "Ask to Pay in Instalments…": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Um Ratenzahlung bitten …"
           }
         }
       }
@@ -3244,6 +3542,16 @@
         }
       }
     },
+    "Basic insurance ends on 31 December if the letter arrives by 30 November, open premiums are paid and a new insurer has taken you on. A guide, not advice.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Die Grundversicherung endet am 31. Dezember, wenn der Brief bis 30. November ankommt, offene Prämien bezahlt sind und eine neue Kasse dich aufgenommen hat. Eine Orientierung, keine Beratung."
+          }
+        }
+      }
+    },
     "Before": {
       "localizations": {
         "de": {
@@ -3260,6 +3568,26 @@
           "stringUnit": {
             "state": "translated",
             "value": "Rechnung"
+          }
+        }
+      }
+    },
+    "Bill Date": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Rechnungsdatum"
+          }
+        }
+      }
+    },
+    "Bill Query": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Rückfrage zur Rechnung"
           }
         }
       }
@@ -3668,6 +3996,36 @@
         }
       }
     },
+    "Cancel It…": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kündigen …"
+          }
+        }
+      }
+    },
+    "Cancel a Contract": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vertrag kündigen"
+          }
+        }
+      }
+    },
+    "Cancel a contract, query a bill or claim on a warranty. Keystone writes the letter and reminds you to chase the answer.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kündige einen Vertrag, beanstande eine Rechnung oder melde einen Garantiefall. Keystone schreibt den Brief und erinnert dich, wenn keine Antwort kommt."
+          }
+        }
+      }
+    },
     "Cancel by %@": {
       "localizations": {
         "de": {
@@ -3690,6 +4048,26 @@
           "stringUnit": {
             "state": "new",
             "value": "Cancel by %1$@, for the end of %2$@"
+          }
+        }
+      }
+    },
+    "Cancellation": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kündigung"
+          }
+        }
+      }
+    },
+    "Cancellation Sent": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kündigung verschickt"
           }
         }
       }
@@ -3750,6 +4128,26 @@
           "stringUnit": {
             "state": "translated",
             "value": "Karten wieder in der ursprünglichen Reihenfolge"
+          }
+        }
+      }
+    },
+    "Case": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Fall"
+          }
+        }
+      }
+    },
+    "Cases": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Fälle"
           }
         }
       }
@@ -3834,6 +4232,16 @@
         }
       }
     },
+    "Change Category": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kategorie ändern"
+          }
+        }
+      }
+    },
     "Change Member": {
       "localizations": {
         "de": {
@@ -3874,6 +4282,16 @@
         }
       }
     },
+    "Change the Text Yourself": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Text selbst ändern"
+          }
+        }
+      }
+    },
     "Changes": {
       "localizations": {
         "de": {
@@ -3910,6 +4328,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Abgelegte Papiere prüfen"
+          }
+        }
+      }
+    },
+    "Check the letter, sign it and post it. Keystone never sends anything itself.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Prüfe den Brief, unterschreibe ihn und gib ihn auf. Keystone verschickt nie selbst etwas."
           }
         }
       }
@@ -3996,6 +4424,16 @@
         }
       }
     },
+    "Choose this once you have posted the letter: Keystone files a copy and waits for the answer": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Wähle das, sobald du den Brief aufgegeben hast: Keystone legt eine Kopie ab und wartet auf die Antwort"
+          }
+        }
+      }
+    },
     "Choose two different accounts.": {
       "localizations": {
         "de": {
@@ -4022,6 +4460,26 @@
           "stringUnit": {
             "state": "translated",
             "value": "Auswählen …"
+          }
+        }
+      }
+    },
+    "Claim on It…": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Garantiefall melden …"
+          }
+        }
+      }
+    },
+    "Claim on a Warranty": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Garantiefall melden"
           }
         }
       }
@@ -4066,6 +4524,56 @@
         }
       }
     },
+    "Close Case": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Fall schliessen"
+          }
+        }
+      }
+    },
+    "Close Without Result": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ohne Ergebnis schliessen"
+          }
+        }
+      }
+    },
+    "Closed": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Geschlossen"
+          }
+        }
+      }
+    },
+    "Closed on %@": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Geschlossen am %@"
+          }
+        }
+      }
+    },
+    "Closed the case with %@": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Fall mit %@ geschlossen"
+          }
+        }
+      }
+    },
     "Coming Up": {
       "localizations": {
         "de": {
@@ -4082,6 +4590,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Demnächst: %@"
+          }
+        }
+      }
+    },
+    "Company or Office": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Firma oder Amt"
           }
         }
       }
@@ -4112,6 +4630,26 @@
           "stringUnit": {
             "state": "translated",
             "value": "Erkrankungen"
+          }
+        }
+      }
+    },
+    "Confirming ends the contract and its cost in your expenses on that day.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mit der Bestätigung enden der Vertrag und seine Kosten in deinen Ausgaben an diesem Tag."
+          }
+        }
+      }
+    },
+    "Confirming ends the policy and its premium in your expenses on that day.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mit der Bestätigung enden die Police und ihre Prämie in deinen Ausgaben an diesem Tag."
           }
         }
       }
@@ -4186,6 +4724,16 @@
         }
       }
     },
+    "Copied the letter": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Brief kopiert"
+          }
+        }
+      }
+    },
     "Copied. Paste it wherever you prepare your tax return.": {
       "localizations": {
         "de": {
@@ -4242,6 +4790,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Steuerübersicht kopieren"
+          }
+        }
+      }
+    },
+    "Copy Text": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Text kopieren"
           }
         }
       }
@@ -4636,6 +5194,16 @@
         }
       }
     },
+    "Delete Case": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Fall löschen"
+          }
+        }
+      }
+    },
     "Delete Contract": {
       "localizations": {
         "de": {
@@ -4922,6 +5490,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "%lld Garantien gelöscht"
+          }
+        }
+      }
+    },
+    "Deleted the case with %@": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Fall mit %@ gelöscht"
           }
         }
       }
@@ -5708,6 +6286,36 @@
         }
       }
     },
+    "End On a Date": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Auf ein Datum beenden"
+          }
+        }
+      }
+    },
+    "End Payment": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Zahlung beenden"
+          }
+        }
+      }
+    },
+    "End the Payment": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Zahlung beenden"
+          }
+        }
+      }
+    },
     "End the time off today": {
       "localizations": {
         "de": {
@@ -5738,6 +6346,16 @@
         }
       }
     },
+    "Ended on %@. Check that the bank no longer pays it.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Beendet am %@. Prüfe, dass die Bank nicht mehr zahlt."
+          }
+        }
+      }
+    },
     "Ends %@": {
       "localizations": {
         "de": {
@@ -5764,6 +6382,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Endet am (optional)"
+          }
+        }
+      }
+    },
+    "English": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Englisch"
           }
         }
       }
@@ -5914,6 +6542,16 @@
         }
       }
     },
+    "Enter the amount to get back.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Gib den Betrag ein, den du zurückwillst."
+          }
+        }
+      }
+    },
     "Enter the amount you want to save.": {
       "localizations": {
         "de": {
@@ -6004,6 +6642,16 @@
         }
       }
     },
+    "Enter the name that signs.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Gib den Namen ein, der unterschreibt."
+          }
+        }
+      }
+    },
     "Enter the premium, or leave it empty.": {
       "localizations": {
         "de": {
@@ -6084,6 +6732,16 @@
         }
       }
     },
+    "Enter what the letter is about.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Gib ein, worum es im Brief geht."
+          }
+        }
+      }
+    },
     "Enter what you bought.": {
       "localizations": {
         "de": {
@@ -6120,6 +6778,26 @@
           "stringUnit": {
             "state": "translated",
             "value": "Gib ein, mit wem der Vertrag ist."
+          }
+        }
+      }
+    },
+    "Enter who the letter goes to.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Gib ein, an wen der Brief geht."
+          }
+        }
+      }
+    },
+    "Enter your street and town.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Gib deine Strasse und deinen Ort ein."
           }
         }
       }
@@ -6310,6 +6988,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Alle"
+          }
+        }
+      }
+    },
+    "Everything found shows again": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Alles Gefundene wird wieder gezeigt"
           }
         }
       }
@@ -6534,6 +7222,16 @@
         }
       }
     },
+    "File their letter under Documents and Keystone suggests it here.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Leg ihren Brief unter Dokumente ab, dann schlägt Keystone ihn hier vor."
+          }
+        }
+      }
+    },
     "Filed %lld documents": {
       "localizations": {
         "de": {
@@ -6556,6 +7254,16 @@
           "stringUnit": {
             "state": "new",
             "value": "Filed %1$lld documents. Keystone could not file %2$@."
+          }
+        }
+      }
+    },
+    "Filed a copy. Keystone reminds you on %@ if no answer comes.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kopie abgelegt. Keystone erinnert dich am %@, falls keine Antwort kommt."
           }
         }
       }
@@ -6620,6 +7328,26 @@
         }
       }
     },
+    "First Letter": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Erster Brief"
+          }
+        }
+      }
+    },
+    "First One On": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Erste Rate am"
+          }
+        }
+      }
+    },
     "First Payment": {
       "localizations": {
         "de": {
@@ -6636,6 +7364,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Erste Zahlung am"
+          }
+        }
+      }
+    },
+    "First and last name": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vor- und Nachname"
           }
         }
       }
@@ -6666,6 +7404,26 @@
           "stringUnit": {
             "state": "translated",
             "value": "Diese Karte auf ihren Titel einklappen"
+          }
+        }
+      }
+    },
+    "Follow Up": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nachfassen"
+          }
+        }
+      }
+    },
+    "Follow Up On": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nachfassen am"
           }
         }
       }
@@ -6710,6 +7468,16 @@
         }
       }
     },
+    "For the family home both spouses must sign, and rent can usually only end on your canton’s moving dates. A guide, not advice.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bei der Familienwohnung müssen beide Eheleute unterschreiben, und die Miete endet meist nur auf die ortsüblichen Termine. Eine Orientierung, keine Beratung."
+          }
+        }
+      }
+    },
     "Found": {
       "localizations": {
         "de": {
@@ -6720,12 +7488,32 @@
         }
       }
     },
+    "Found in your entries, policies and contracts on this Mac. Tax amounts use your average rate. A guide, not advice.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Gefunden in deinen Einträgen, Policen und Verträgen auf diesem Mac. Steuerbeträge rechnen mit deinem Durchschnittssatz. Eine Orientierung, keine Beratung."
+          }
+        }
+      }
+    },
     "Freelance": {
       "localizations": {
         "de": {
           "stringUnit": {
             "state": "translated",
             "value": "Selbständig"
+          }
+        }
+      }
+    },
+    "French": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Französisch"
           }
         }
       }
@@ -6752,6 +7540,22 @@
           "stringUnit": {
             "state": "new",
             "value": "From %1$@ to %2$@"
+          }
+        }
+      }
+    },
+    "From %@ to %@ since %@": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Von %@ auf %@ seit %@"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "new",
+            "value": "From %1$@ to %2$@ since %3$@"
           }
         }
       }
@@ -6842,6 +7646,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Allgemein"
+          }
+        }
+      }
+    },
+    "German": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Deutsch"
           }
         }
       }
@@ -6952,6 +7766,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Telefon HR"
+          }
+        }
+      }
+    },
+    "Handle It": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Erledigen"
           }
         }
       }
@@ -7366,6 +8190,16 @@
         }
       }
     },
+    "In Your Words": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "In deinen Worten"
+          }
+        }
+      }
+    },
     "In a Month": {
       "localizations": {
         "de": {
@@ -7522,6 +8356,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Unbegrenzt"
+          }
+        }
+      }
+    },
+    "Instalments": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Raten"
           }
         }
       }
@@ -7686,6 +8530,42 @@
         }
       }
     },
+    "Invoice Number": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Rechnungsnummer"
+          }
+        }
+      }
+    },
+    "Is “%@” the answer from %@?": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ist «%@» die Antwort von %@?"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "new",
+            "value": "Is “%1$@” the answer from %2$@?"
+          }
+        }
+      }
+    },
+    "Is “%@” the answer?": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ist «%@» die Antwort?"
+          }
+        }
+      }
+    },
     "It Was an Accident": {
       "localizations": {
         "de": {
@@ -7702,6 +8582,26 @@
           "stringUnit": {
             "state": "translated",
             "value": "Es muss nach dem Beginn enden."
+          }
+        }
+      }
+    },
+    "It lowers this year’s tax if it arrives by 31 December": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Senkt die Steuern dieses Jahres, wenn es bis 31. Dezember ankommt"
+          }
+        }
+      }
+    },
+    "It no longer switches on…": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Lässt sich nicht mehr einschalten …"
           }
         }
       }
@@ -7756,12 +8656,32 @@
         }
       }
     },
+    "Keep the proof of both payments: the company will ask for it. A guide, not advice.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Behalte die Belege beider Zahlungen: Die Firma wird danach fragen. Eine Orientierung, keine Beratung."
+          }
+        }
+      }
+    },
     "Kept In": {
       "localizations": {
         "de": {
           "stringUnit": {
             "state": "translated",
             "value": "Liegt auf"
+          }
+        }
+      }
+    },
+    "Kept for your next letters.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Wird für deine nächsten Briefe gemerkt."
           }
         }
       }
@@ -7842,6 +8762,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Keystone kopiert die Datei in deinen Dokumentenordner als Mitglied/Jahr/Art/Datum Titel."
+          }
+        }
+      }
+    },
+    "Keystone could not file the letter: %@": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Keystone konnte den Brief nicht ablegen: %@"
           }
         }
       }
@@ -7938,6 +8868,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Keystone darf deine Kalender nicht verwenden. Erlaube es in Systemeinstellungen ▸ Datenschutz & Sicherheit ▸ Kalender."
+          }
+        }
+      }
+    },
+    "Keystone looks for price rises, double charges, double cover and missed deductions. Bank statements show it the most.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Keystone sucht nach Preiserhöhungen, doppelten Abbuchungen, doppeltem Schutz und verpassten Abzügen. Am meisten zeigen Kontoauszüge."
           }
         }
       }
@@ -8588,6 +9528,16 @@
         }
       }
     },
+    "Mark as Sent": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Als verschickt markieren"
+          }
+        }
+      }
+    },
     "Mark as done": {
       "localizations": {
         "de": {
@@ -8804,6 +9754,26 @@
         }
       }
     },
+    "Money Back": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Rückforderung"
+          }
+        }
+      }
+    },
+    "Money Found": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Geld gefunden"
+          }
+        }
+      }
+    },
     "Money Lasts": {
       "localizations": {
         "de": {
@@ -8874,12 +9844,52 @@
         }
       }
     },
+    "More": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mehr"
+          }
+        }
+      }
+    },
     "More Details": {
       "localizations": {
         "de": {
           "stringUnit": {
             "state": "translated",
             "value": "Weitere Angaben"
+          }
+        }
+      }
+    },
+    "More Time Until": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Verlängern bis"
+          }
+        }
+      }
+    },
+    "More Time for the Tax Return": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Fristverlängerung für die Steuererklärung"
+          }
+        }
+      }
+    },
+    "More Time for the Tax Return…": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Fristverlängerung für die Steuererklärung …"
           }
         }
       }
@@ -8954,6 +9964,16 @@
         }
       }
     },
+    "Move to %@": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Zu %@ verschieben"
+          }
+        }
+      }
+    },
     "Moved %lld entries to %@.": {
       "localizations": {
         "de": {
@@ -8982,6 +10002,22 @@
         }
       }
     },
+    "Moved “%@” to %@": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "«%@» zu %@ verschoben"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "new",
+            "value": "Moved “%1$@” to %2$@"
+          }
+        }
+      }
+    },
     "Moved “%@” to %@.": {
       "localizations": {
         "de": {
@@ -8994,6 +10030,32 @@
           "stringUnit": {
             "state": "new",
             "value": "Moved “%1$@” to %2$@."
+          }
+        }
+      }
+    },
+    "Must arrive by %@": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Muss bis %@ ankommen"
+          }
+        }
+      }
+    },
+    "Must arrive by %@: post it by %@.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Muss bis %@ ankommen: Gib ihn bis %@ auf."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "new",
+            "value": "Must arrive by %1$@: post it by %2$@."
           }
         }
       }
@@ -9160,6 +10222,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Neuer Termin"
+          }
+        }
+      }
+    },
+    "New Case": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Neuer Fall"
           }
         }
       }
@@ -9352,6 +10424,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Keine Vermögenswerte"
+          }
+        }
+      }
+    },
+    "No Cases": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Keine Fälle"
           }
         }
       }
@@ -9646,6 +10728,26 @@
         }
       }
     },
+    "No answer from %@ yet": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Noch keine Antwort von %@"
+          }
+        }
+      }
+    },
+    "No answer from %@ yet?": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Noch keine Antwort von %@?"
+          }
+        }
+      }
+    },
     "No appointments match the search or filter.": {
       "localizations": {
         "de": {
@@ -9896,6 +10998,16 @@
         }
       }
     },
+    "Not a Problem": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kein Problem"
+          }
+        }
+      }
+    },
     "Not added yet": {
       "localizations": {
         "de": {
@@ -9944,6 +11056,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Nicht bezahlt"
+          }
+        }
+      }
+    },
+    "Not sent yet": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Noch nicht verschickt"
           }
         }
       }
@@ -10004,6 +11126,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Notizen werden beim Tippen gesichert."
+          }
+        }
+      }
+    },
+    "Nothing Found": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nichts gefunden"
           }
         }
       }
@@ -10188,6 +11320,16 @@
         }
       }
     },
+    "Object before the bill is due, and pay the part you agree with. A guide, not advice.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Melde dich vor dem Fälligkeitsdatum und bezahle den Teil, der stimmt. Eine Orientierung, keine Beratung."
+          }
+        }
+      }
+    },
     "Off Sick": {
       "localizations": {
         "de": {
@@ -10356,6 +11498,16 @@
         }
       }
     },
+    "Only if it isn’t you": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nur wenn es nicht um dich geht"
+          }
+        }
+      }
+    },
     "Only the part above 5% of net income can be deducted.": {
       "localizations": {
         "de": {
@@ -10402,6 +11554,26 @@
         }
       }
     },
+    "Open Again": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Wieder öffnen"
+          }
+        }
+      }
+    },
+    "Open Filed Letter": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Abgelegten Brief öffnen"
+          }
+        }
+      }
+    },
     "Open Keystone once to show your tasks, bills and appointments here.": {
       "localizations": {
         "de": {
@@ -10432,6 +11604,16 @@
         }
       }
     },
+    "Open Their Answer": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Antwort öffnen"
+          }
+        }
+      }
+    },
     "Open “%@”": {
       "localizations": {
         "de": {
@@ -10448,6 +11630,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Freiwillig"
+          }
+        }
+      }
+    },
+    "Optional, goes into the letter": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Freiwillig, kommt in den Brief"
           }
         }
       }
@@ -10736,6 +11928,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Bezahlt am"
+          }
+        }
+      }
+    },
+    "Paid Too Much": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Zu viel bezahlt"
           }
         }
       }
@@ -11060,6 +12262,16 @@
         }
       }
     },
+    "Paying in Instalments": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ratenzahlung"
+          }
+        }
+      }
+    },
     "Payments Next Month": {
       "localizations": {
         "de": {
@@ -11212,6 +12424,26 @@
           "stringUnit": {
             "state": "translated",
             "value": "Renten und Erspartes decken es"
+          }
+        }
+      }
+    },
+    "Person It Concerns": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Betroffene Person"
+          }
+        }
+      }
+    },
+    "Person Number": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Personennummer"
           }
         }
       }
@@ -11452,6 +12684,26 @@
         }
       }
     },
+    "Post it by %@": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bis %@ aufgeben"
+          }
+        }
+      }
+    },
+    "Post it today": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Heute aufgeben"
+          }
+        }
+      }
+    },
     "Premium": {
       "localizations": {
         "de": {
@@ -11618,6 +12870,16 @@
         }
       }
     },
+    "Print…": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Drucken …"
+          }
+        }
+      }
+    },
     "Private Liability": {
       "localizations": {
         "de": {
@@ -11704,6 +12966,26 @@
           "stringUnit": {
             "state": "translated",
             "value": "Vierteljährlich"
+          }
+        }
+      }
+    },
+    "Query a Bill": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Rechnung beanstanden"
+          }
+        }
+      }
+    },
+    "Query the Bill…": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Rechnung beanstanden …"
           }
         }
       }
@@ -11824,6 +13106,16 @@
         }
       }
     },
+    "Recipient": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Empfänger"
+          }
+        }
+      }
+    },
     "Recurring": {
       "localizations": {
         "de": {
@@ -11896,6 +13188,26 @@
           "stringUnit": {
             "state": "translated",
             "value": "Erinnerung"
+          }
+        }
+      }
+    },
+    "Reminder Letter": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Erinnerungsbrief"
+          }
+        }
+      }
+    },
+    "Reminder Sent": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Erinnerung verschickt"
           }
         }
       }
@@ -12070,6 +13382,16 @@
         }
       }
     },
+    "Repair You Paid": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Selbst bezahlte Reparatur"
+          }
+        }
+      }
+    },
     "Repayment": {
       "localizations": {
         "de": {
@@ -12086,6 +13408,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Wiederholt sich"
+          }
+        }
+      }
+    },
+    "Report a defect as soon as you find it. The law gives two years on new goods unless the shop excluded it. A guide, not advice.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Melde einen Mangel, sobald du ihn bemerkst. Auf neue Ware gibt das Gesetz zwei Jahre, ausser der Laden hat es ausgeschlossen. Eine Orientierung, keine Beratung."
           }
         }
       }
@@ -12176,6 +13508,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Wiederherstellen…"
+          }
+        }
+      }
+    },
+    "Result": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ergebnis"
           }
         }
       }
@@ -12300,12 +13642,32 @@
         }
       }
     },
+    "Save as PDF…": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Als PDF sichern …"
+          }
+        }
+      }
+    },
     "Save by a Date": {
       "localizations": {
         "de": {
           "stringUnit": {
             "state": "translated",
             "value": "Bis zu einem Datum sparen"
+          }
+        }
+      }
+    },
+    "Save for Later": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Für später sichern"
           }
         }
       }
@@ -12450,6 +13812,16 @@
         }
       }
     },
+    "Say When You Paid": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Zahlungsdatum nennen"
+          }
+        }
+      }
+    },
     "Say what needs to be done.": {
       "localizations": {
         "de": {
@@ -12570,6 +13942,56 @@
         }
       }
     },
+    "Send it registered: the day it arrives counts. After a claim or a higher premium you can often leave earlier. A guide, not advice.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Schick ihn eingeschrieben: Es zählt der Tag, an dem er ankommt. Nach einem Schadenfall oder einer höheren Prämie kannst du oft früher gehen. Eine Orientierung, keine Beratung."
+          }
+        }
+      }
+    },
+    "Send it registered: the day it arrives counts. Some companies also cancel in your customer account. A guide, not advice.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Schick ihn eingeschrieben: Es zählt der Tag, an dem er ankommt. Bei manchen Firmen kannst du auch im Kundenkonto kündigen. Eine Orientierung, keine Beratung."
+          }
+        }
+      }
+    },
+    "Sender": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Absender"
+          }
+        }
+      }
+    },
+    "Sent %@": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Verschickt am %@"
+          }
+        }
+      }
+    },
+    "Sent On": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Verschickt am"
+          }
+        }
+      }
+    },
     "Serial number, how to claim…": {
       "localizations": {
         "de": {
@@ -12596,6 +14018,66 @@
           "stringUnit": {
             "state": "translated",
             "value": "Dieses Konto auf das setzen, was deine Bank heute zeigt"
+          }
+        }
+      }
+    },
+    "Settle Case": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Fall abschliessen"
+          }
+        }
+      }
+    },
+    "Settled": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Erledigt"
+          }
+        }
+      }
+    },
+    "Settled Cases": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Erledigte Fälle"
+          }
+        }
+      }
+    },
+    "Settled on %@": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Erledigt am %@"
+          }
+        }
+      }
+    },
+    "Settled with %@": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mit %@ erledigt"
+          }
+        }
+      }
+    },
+    "Settling moves the case to Settled Cases.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Der Fall wandert danach zu «Erledigte Fälle»."
           }
         }
       }
@@ -12690,6 +14172,26 @@
         }
       }
     },
+    "Show All": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Alle zeigen"
+          }
+        }
+      }
+    },
+    "Show All Again": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Alles wieder zeigen"
+          }
+        }
+      }
+    },
     "Show Everyone": {
       "localizations": {
         "de": {
@@ -12726,6 +14228,26 @@
           "stringUnit": {
             "state": "translated",
             "value": "Anzeigen"
+          }
+        }
+      }
+    },
+    "Show Pillar 3a": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Säule 3a zeigen"
+          }
+        }
+      }
+    },
+    "Show Where It Comes From": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Zeigen, woher es kommt"
           }
         }
       }
@@ -12776,6 +14298,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Diese Versicherung wieder unter «Deine Deckung» zeigen"
+          }
+        }
+      }
+    },
+    "Show where it comes from, or mark it as not a problem": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Zeigen, woher es kommt, oder als kein Problem markieren"
           }
         }
       }
@@ -12896,6 +14428,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Verkauft am"
+          }
+        }
+      }
+    },
+    "Something Else…": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Etwas anderes …"
           }
         }
       }
@@ -13100,12 +14642,32 @@
         }
       }
     },
+    "Street, postcode and town": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Strasse, PLZ und Ort"
+          }
+        }
+      }
+    },
     "Strength": {
       "localizations": {
         "de": {
           "stringUnit": {
             "state": "translated",
             "value": "Stärke"
+          }
+        }
+      }
+    },
+    "Subject": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Betreff"
           }
         }
       }
@@ -13330,6 +14892,16 @@
         }
       }
     },
+    "Tax Year": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Steuerjahr"
+          }
+        }
+      }
+    },
     "Tax year %@": {
       "localizations": {
         "de": {
@@ -13406,6 +14978,16 @@
         }
       }
     },
+    "The Defect": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Der Mangel"
+          }
+        }
+      }
+    },
     "The Franchise: what you pay yourself each year before the insurer pays.": {
       "localizations": {
         "de": {
@@ -13436,12 +15018,32 @@
         }
       }
     },
+    "The amount doesn’t match the offer…": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Der Betrag stimmt nicht mit der Offerte überein …"
+          }
+        }
+      }
+    },
     "The bill’s amount becomes a one-time expense, so it counts in how long the money lasts.": {
       "localizations": {
         "de": {
           "stringUnit": {
             "state": "translated",
             "value": "Der Rechnungsbetrag wird eine einmalige Ausgabe und zählt so dazu, wie lange das Geld reicht."
+          }
+        }
+      }
+    },
+    "The date and the way to ask differ by canton; many let you ask online. A guide, not advice.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Datum und Weg sind je nach Kanton anders; bei vielen geht es online. Eine Orientierung, keine Beratung."
           }
         }
       }
@@ -13482,6 +15084,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Das Enddatum liegt vor dem Beginn."
+          }
+        }
+      }
+    },
+    "The fields above no longer change the text.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Die Felder oben ändern den Text nicht mehr."
           }
         }
       }
@@ -13688,12 +15300,42 @@
         }
       }
     },
+    "Their Answer": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ihre Antwort"
+          }
+        }
+      }
+    },
     "Their medicines, jobs and sick days are deleted. Their entries, documents and policies stay and become shared.": {
       "localizations": {
         "de": {
           "stringUnit": {
             "state": "translated",
             "value": "Medikamente, Stellen und Krankheitstage werden gelöscht. Einträge, Dokumente und Policen bleiben und gehören dann allen."
+          }
+        }
+      }
+    },
+    "They Agreed": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sie haben zugestimmt"
+          }
+        }
+      }
+    },
+    "They Confirmed": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sie haben bestätigt"
           }
         }
       }
@@ -14380,6 +16022,16 @@
         }
       }
     },
+    "Use Keystone’s Text": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Text von Keystone verwenden"
+          }
+        }
+      }
+    },
     "Use This Folder?": {
       "localizations": {
         "de": {
@@ -14556,6 +16208,36 @@
         }
       }
     },
+    "Waiting for You": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Wartet auf dich"
+          }
+        }
+      }
+    },
+    "Waiting for an Answer": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Wartet auf Antwort"
+          }
+        }
+      }
+    },
+    "Waiting for an answer": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Wartet auf Antwort"
+          }
+        }
+      }
+    },
     "Warranties": {
       "localizations": {
         "de": {
@@ -14572,6 +16254,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Garantie"
+          }
+        }
+      }
+    },
+    "Warranty Claim": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Garantiefall"
           }
         }
       }
@@ -14652,12 +16344,32 @@
         }
       }
     },
+    "What Happened?": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Was ist passiert?"
+          }
+        }
+      }
+    },
     "What If": {
       "localizations": {
         "de": {
           "stringUnit": {
             "state": "translated",
             "value": "Was wäre, wenn"
+          }
+        }
+      }
+    },
+    "What Is Wrong": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Was nicht stimmt"
           }
         }
       }
@@ -14698,6 +16410,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Was die Bank heute zeigt. Den Rest rechnet Keystone aus deinen Einträgen."
+          }
+        }
+      }
+    },
+    "What these could be worth to you if they all turn out right.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "So viel könnte es dir bringen, wenn alles zutrifft."
           }
         }
       }
@@ -14882,6 +16604,16 @@
         }
       }
     },
+    "Won’t show “%@” again": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "«%@» wird nicht mehr gezeigt"
+          }
+        }
+      }
+    },
     "Work": {
       "localizations": {
         "de": {
@@ -14932,12 +16664,82 @@
         }
       }
     },
+    "Worth Checking": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Zu prüfen"
+          }
+        }
+      }
+    },
+    "Worth checking": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Zu prüfen"
+          }
+        }
+      }
+    },
+    "Worth checking: %@": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Zu prüfen: %@"
+          }
+        }
+      }
+    },
+    "Write a Reminder…": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Erinnerung schreiben …"
+          }
+        }
+      }
+    },
+    "Write a claim if something is wrong with it": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Einen Garantiefall melden, wenn etwas nicht stimmt"
+          }
+        }
+      }
+    },
+    "Write a letter: cancel, query a bill, claim on a warranty…": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Einen Brief schreiben: kündigen, Rechnung beanstanden, Garantiefall melden …"
+          }
+        }
+      }
+    },
     "Write down an idea, a plan or what to ask next time.": {
       "localizations": {
         "de": {
           "stringUnit": {
             "state": "translated",
             "value": "Notiere eine Idee, einen Plan oder was du nächstes Mal fragen willst."
+          }
+        }
+      }
+    },
+    "Write the cancellation letter": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Den Kündigungsbrief schreiben"
           }
         }
       }
@@ -14992,12 +16794,38 @@
         }
       }
     },
+    "Yes, Use It": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ja, verwenden"
+          }
+        }
+      }
+    },
     "You have it": {
       "localizations": {
         "de": {
           "stringUnit": {
             "state": "translated",
             "value": "Vorhanden"
+          }
+        }
+      }
+    },
+    "You paid on %@; the warranty ran until %@": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bezahlt am %@; die Garantie lief bis %@"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "new",
+            "value": "You paid on %1$@; the warranty ran until %2$@"
           }
         }
       }
@@ -15048,6 +16876,26 @@
           "stringUnit": {
             "state": "translated",
             "value": "Deine Raten passen ungefähr"
+          }
+        }
+      }
+    },
+    "Your letter isn’t sent yet": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dein Brief ist noch nicht verschickt"
+          }
+        }
+      }
+    },
+    "Your letter to %@ isn’t sent yet": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dein Brief an %@ ist noch nicht verschickt"
           }
         }
       }
@@ -15370,6 +17218,16 @@
         }
       }
     },
+    "a year": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "pro Jahr"
+          }
+        }
+      }
+    },
     "add its premium there": {
       "localizations": {
         "de": {
@@ -15436,6 +17294,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Abends"
+          }
+        }
+      }
+    },
+    "follow up on %@": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "nachfassen am %@"
           }
         }
       }
@@ -15538,6 +17406,16 @@
         }
       }
     },
+    "once": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "einmalig"
+          }
+        }
+      }
+    },
     "open Keystone": {
       "localizations": {
         "de": {
@@ -15590,6 +17468,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Arbeitgeber informieren"
+          }
+        }
+      }
+    },
+    "time to follow up": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Zeit nachzufassen"
           }
         }
       }
@@ -15650,6 +17538,22 @@
           "stringUnit": {
             "state": "translated",
             "value": "deinen Kalender"
+          }
+        }
+      }
+    },
+    "“%@” ends on %@": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "«%@» endet am %@"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "new",
+            "value": "“%1$@” ends on %2$@"
           }
         }
       }

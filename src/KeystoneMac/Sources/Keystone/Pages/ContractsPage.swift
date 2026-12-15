@@ -150,6 +150,9 @@ private struct ContractRow: View {
             VStack(alignment: .trailing, spacing: Space.xs) {
                 if contract.hasEnded(today: today) {
                     Text("Ended").foregroundStyle(.secondary)
+                } else if model.isCancelling(contract) {
+                    Text("Cancellation Sent")
+                    Text("Waiting for an answer").font(.callout).foregroundStyle(.secondary)
                 } else if let deadline = contract.nextDeadline(today: today) {
                     Text("Cancel by \(Formats.date(deadline.cancelBy))")
                         .foregroundStyle(deadline.cancelBy.dayNumber - today.dayNumber <= 60 ? Tone.warning : .primary)
@@ -168,6 +171,7 @@ private struct ContractRow: View {
         .onTapGesture(count: 2) { model.edit(contract) }
         .contextMenu {
             Button("Edit") { model.edit(contract) }
+            if model.canCancel(contract) { Button("Cancel It…") { model.cancel(contract) } }
             Button("Delete", role: .destructive) { model.delete([contract]) }
         }
         .accessibilityElement(children: .combine)
@@ -349,6 +353,7 @@ private struct WarrantyRow: View {
                     .disabled(!model.filer.exists(receipt.path))
                 Divider()
             }
+            if warranty.until >= today { Button("Claim on It…") { model.claim(on: warranty) } }
             Button("Edit") { model.edit(warranty) }
             Button("Delete", role: .destructive) { model.delete([warranty]) }
         }

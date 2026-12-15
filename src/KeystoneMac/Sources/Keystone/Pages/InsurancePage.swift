@@ -139,6 +139,9 @@ private struct PolicyRow: View {
             VStack(alignment: .trailing, spacing: Space.xs) {
                 if policy.hasEnded(today: today) {
                     Text("Ended").foregroundStyle(.secondary)
+                } else if model.isCancelling(policy) {
+                    Text("Cancellation Sent")
+                    Text("Waiting for an answer").font(.callout).foregroundStyle(.secondary)
                 } else if let deadline {
                     let soon = deadline.cancelBy.dayNumber - today.dayNumber <= 60
                     Text("Cancel by \(Formats.date(deadline.cancelBy))")
@@ -157,6 +160,7 @@ private struct PolicyRow: View {
         .onTapGesture(count: 2) { model.edit(policy) }
         .contextMenu {
             Button("Edit") { model.edit(policy) }
+            if model.canCancel(policy) { Button("Cancel It…") { model.cancel(policy) } }
             Button("Delete", role: .destructive) { model.delete([policy]) }
         }
         .accessibilityElement(children: .combine)

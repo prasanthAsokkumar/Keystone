@@ -72,13 +72,15 @@ reverse. Labels follow GLOSSARY.md (Title Case in English).
 | | Search Everything | ⌘F | Focuses the toolbar's search field (S-046) |
 | | Copy Summary | ⇧⌘C | Taxes summary, health summary of a member |
 | View | Show/Hide Sidebar | ⌃⌘S | `SidebarCommands()` |
-| | Show/Hide Inspector | ⌃⌘I | `InspectorCommands()` |
+| | Show/Hide Inspector | ⌃⌘I | Keystone's own (see FIXLOG) |
 | | Show ▸ Everyone, <each member> | ⌥⌘0, ⌥⌘1… | Person view |
 | | Previous Tab / Next Tab | ⌘[ / ⌘] | |
 | | Show/Hide Toolbar, Customize Toolbar…, Enter Full Screen | system | `ToolbarCommands()` |
-| Go | Overview, Transactions, Debts & Assets, Retirement, Planning, Documents, Insurance, Taxes, Contracts & Dates | ⌘1 … ⌘9 | Sidebar order |
+| Go | Handle It | ⌘0 | Keeps ⌘1 … ⌘9 as they were |
+| | Overview, Transactions, Debts & Assets, Retirement, Planning, Documents, Insurance, Taxes, Contracts & Dates | ⌘1 … ⌘9 | Sidebar order |
 | | Household, Agenda, Notes | ⌃⌘1, ⌃⌘2, ⌃⌘3 | |
-| Item | Edit | ⌘E or Return | Acts on the selection on any page |
+| Item | Handle It ▸ Cancel, Query a Bill, Pay in Instalments, Claim on a Warranty, More Time for the Tax Return | | The same menu as New Case on Cases (S-066) |
+| | Edit | ⌘E or Return | Acts on the selection on any page |
 | | Mark Paid / Mark Done | ⌘K | Bills, instalments, tasks |
 | | Change One Time… | | Recurring entries (S-041) |
 | | Match Bank Balance… | | Accounts |

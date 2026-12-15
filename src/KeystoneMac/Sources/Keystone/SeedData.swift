@@ -95,6 +95,8 @@ enum SeedData {
         insertTasks(into: model, today: today, members: [lukas, anna, sofia])
         insertAppointments(into: model, today: today, members: [lukas, anna, sofia])
         insertNotes(into: model)
+        insertMoneyToFind(into: model, today: today, members: [lukas, anna])
+        insertCases(into: model, today: today, members: [lukas, anna])
         // Entries start 14 months back, too short for last year's rate: the Meiers entered one by hand.
         model.settings.taxRate = 14
         // Seed stores live in /tmp and get the in-memory notifications, so reminders can be on for the snapshots.
@@ -134,6 +136,62 @@ enum SeedData {
         let dentist = Appointment(title: "Dentist", start: at(today.adding(days: -26), 14), end: at(today.adding(days: -26), 14, 45))
         dentist.member = anna
         [evening, checkUp, trip, dentist].forEach(model.context.insert)
+        model.save()
+    }
+
+    /// Something for Money Found: a subscription that got dearer, a forgotten one, a double charge and a donation.
+    static func insertMoneyToFind(into model: AppModel, today: Day, members: [Member]) {
+        func add(_ summary: String, _ category: String, _ amount: String, on date: Day, _ recurrence: Recurrence = .oneTime,
+                 until end: Day? = nil, reference: String? = nil) {
+            let entry = Entry(summary: summary, category: category, amount: Decimal(string: amount)!, kind: .expense,
+                              recurrence: recurrence, date: date, endDate: end)
+            entry.bankReference = reference
+            model.context.insert(entry)
+        }
+        let first = today.monthStart.adding(months: -11)
+        add("Streamflix", "Subscriptions", "18.90", on: first, .monthly, until: today.monthStart.adding(months: -4))
+        add("Streamflix", "Subscriptions", "21.90", on: today.monthStart.adding(months: -3), .monthly)
+        for month in 1...4 {
+            add("FITAPP PRO 88\(month)1", "Other", "14.90", on: today.monthStart.adding(months: -month).adding(days: 10), reference: "made-up-fit-\(month)")
+        }
+        add("Velo Basel", "Other", "149.00", on: today.adding(days: -20), reference: "made-up-velo-1")
+        add("Velo Basel", "Other", "149.00", on: today.adding(days: -19), reference: "made-up-velo-2")
+        add("Spende Alpenverein Basel", "Other", "150.00", on: today.adding(days: -33))
+        model.save()
+    }
+
+    /// Anna's gym was cancelled three weeks ago without an answer; Lukas's question about the power bill isn't sent yet.
+    static func insertCases(into model: AppModel, today: Day, members: [Member]) {
+        let (lukas, anna) = (members[0], members[1])
+        model.settings.letterAddress = "Rheingasse 12\n4058 Basel"
+        model.settings.letterName = "Anna Meier"
+        func add(_ kind: CaseKind, _ recipient: String, _ address: String, subject: String, by member: Member) -> HandledCase {
+            let handled = HandledCase(kind: kind)
+            handled.recipient = recipient
+            handled.recipientAddress = address
+            handled.subject = subject
+            handled.member = member
+            handled.senderName = member.name
+            handled.senderAddress = model.settings.letterAddress
+            model.context.insert(handled)
+            return handled
+        }
+        let gym = add(.cancelContract, "Fitnesspark Basel", "Musterstrasse 1\n4051 Basel", subject: "Fitnessabonnement", by: anna)
+        gym.contract = model.contracts.first { $0.provider == "Fitnesspark Basel" }
+        gym.date = gym.contract?.termEnd
+        gym.arriveBy = gym.contract?.nextDeadline(today: today)?.cancelBy
+        gym.sentOn = today.adding(days: -22)
+        gym.followUpOn = today.adding(days: -1)
+        gym.createdAt = today.adding(days: -22).date()
+        let power = add(.disputeBill, "IWB Basel", "Musterweg 5\n4008 Basel", subject: "Electricity Q4", by: lukas)
+        power.bill = model.fetch(Document.self).first { $0.title == "Electricity Q4" }
+        power.date = power.bill?.date
+        power.amount = power.bill?.amount
+        power.details = "Der Zählerstand stimmt nicht mit meiner Ablesung überein."
+        let laptop = add(.warrantyClaim, "Digitec", "Musterplatz 3\n8005 Zürich", subject: "Laptop", by: lukas)
+        laptop.sentOn = today.adding(days: -60)
+        laptop.outcome = .accepted
+        laptop.closedOn = today.adding(days: -45)
         model.save()
     }
 

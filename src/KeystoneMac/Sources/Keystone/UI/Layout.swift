@@ -55,4 +55,10 @@ enum Layout {
     /// A review list in a sheet scrolls inside this height (Add Documents with many files).
     static let reviewSheetHeight: CGFloat = 520
     static let reviewSheetWidth: CGFloat = 880
+    /// The case sheet: its fields beside the letter, an A4 page shown at `letterScale` (S-066).
+    static let caseSheetWidth: CGFloat = 920
+    static let caseSheetHeight: CGFloat = 720
+    static let letterScale: CGFloat = 0.64
+    /// The button column of Money Found, so the amounts before it line up.
+    static let actionColumnWidth: CGFloat = 176
 }

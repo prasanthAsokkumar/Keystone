@@ -39,6 +39,11 @@ extension AppModel {
                                     detail: joined([contract.member?.name, contract.customerNumber]),
                                     fields: [contract.notes], target: .contract(contract.persistentModelID)))
         }
+        for handled in handledCases {
+            items.append(SearchItem(kind: .handled, title: joined([handled.recipient, handled.kind.title]),
+                                    detail: handled.stageText(today: .today), fields: [handled.subject, handled.reference, handled.details],
+                                    date: handled.sentOn, target: .handled(handled.persistentModelID)))
+        }
         for date in importantDates {
             items.append(SearchItem(kind: .date, title: date.title, detail: joined([Formats.date(date.date), date.member?.name]),
                                     fields: [date.notes], target: .date(date.persistentModelID)))
@@ -107,6 +112,7 @@ extension SearchKind {
         case .member: String(localized: "Member")
         case .entry: String(localized: "Entry")
         case .document: String(localized: "Document")
+        case .handled: String(localized: "Case")
         case .policy: String(localized: "Insurance")
         case .contract: String(localized: "Contract")
         case .date: String(localized: "Date")
@@ -124,6 +130,7 @@ extension SearchKind {
         case .member: "person"
         case .entry: "arrow.left.arrow.right"
         case .document: "doc.text"
+        case .handled: "envelope"
         case .policy: "umbrella"
         case .contract: "signature"
         case .date: "calendar.badge.clock"

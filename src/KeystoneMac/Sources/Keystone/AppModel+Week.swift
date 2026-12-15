@@ -34,12 +34,12 @@ extension AppModel {
             guard inView(member) else { continue }
             items.append(WeekItem(kind: .payment, day: time.date, title: time.entry.description))
         }
-        for contract in contracts where inView(contract.member) {
+        for contract in contracts where !isCancelling(contract) && inView(contract.member) {
             if let next = contract.nextDeadline(today: today), next.cancelBy <= last {
                 items.append(WeekItem(kind: .deadline, day: next.cancelBy, title: String(localized: "Cancel \(contract.provider)")))
             }
         }
-        for policy in policies where inView(policy.member) {
+        for policy in policies where !isCancelling(policy) && inView(policy.member) {
             if let next = policy.nextDeadline(today: today), next.cancelBy <= last {
                 items.append(WeekItem(kind: .deadline, day: next.cancelBy, title: String(localized: "Cancel \(policy.insurer)")))
             }
@@ -89,13 +89,13 @@ extension AppModel {
                                       title: document.sender.isEmpty ? document.title : "\(document.sender): \(document.title)",
                                       detail: String(localized: "Bill to pay"), amount: -document.nextAmount))
         }
-        for policy in policies where inView(policy.member) && !policy.hasEnded(today: today) {
+        for policy in policies where !isCancelling(policy) && inView(policy.member) && !policy.hasEnded(today: today) {
             if let next = policy.nextDeadline(today: today) {
                 items.append(ComingUpItem(kind: .deadline, day: next.cancelBy, title: String(localized: "Last day to cancel \(policy.insurer)"),
                                           detail: String(localized: policy.kind.title)))
             }
         }
-        for contract in contracts where inView(contract.member) && !contract.hasEnded(today: today) {
+        for contract in contracts where !isCancelling(contract) && inView(contract.member) && !contract.hasEnded(today: today) {
             if let next = contract.nextDeadline(today: today) {
                 items.append(ComingUpItem(kind: .deadline, day: next.cancelBy, title: String(localized: "Last day to cancel \(contract.provider)"),
                                           detail: String(localized: contract.kind.title)))

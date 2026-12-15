@@ -3,7 +3,7 @@ import SwiftUI
 
 /// The sidebar places, in sidebar order (docs/DESIGN.md §2). Snapshot mode walks through every case.
 enum SidebarItem: String, CaseIterable, Identifiable {
-    case overview
+    case overview, handleIt
     case transactions, debtsAndAssets, retirement, planning
     case documents, insurance, taxes, contracts
     case household, agenda, notes
@@ -13,6 +13,7 @@ enum SidebarItem: String, CaseIterable, Identifiable {
     var title: LocalizedStringResource {
         switch self {
         case .overview: "Overview"
+        case .handleIt: "Handle It"
         case .transactions: "Transactions"
         case .debtsAndAssets: "Debts & Assets"
         case .retirement: "Retirement"
@@ -30,6 +31,7 @@ enum SidebarItem: String, CaseIterable, Identifiable {
     var symbol: String {
         switch self {
         case .overview: "square.grid.2x2"
+        case .handleIt: "envelope"
         case .transactions: "list.bullet.rectangle"
         case .debtsAndAssets: "chart.pie"
         case .retirement: "shield.lefthalf.filled"
@@ -46,16 +48,18 @@ enum SidebarItem: String, CaseIterable, Identifiable {
 
     var section: SidebarSection {
         switch self {
-        case .overview: .top
+        case .overview, .handleIt: .top
         case .transactions, .debtsAndAssets, .retirement, .planning: .money
         case .documents, .insurance, .taxes, .contracts: .paperwork
         case .household, .agenda, .notes: .home
         }
     }
 
-    /// The Go menu: ⌘1…⌘9 in sidebar order, then ⌃⌘1…⌃⌘3 for the Home places.
+    /// The Go menu: ⌘1…⌘9 in sidebar order, then ⌃⌘1…⌃⌘3 for the Home places. Handle It came later and has ⌘0, so
+    /// the others kept theirs.
     var shortcut: KeyboardShortcut {
-        let index = Self.allCases.firstIndex(of: self)!
+        if self == .handleIt { return KeyboardShortcut("0", modifiers: .command) }
+        let index = Self.allCases.filter { $0 != .handleIt }.firstIndex(of: self)!
         if index < 9 { return KeyboardShortcut(KeyEquivalent(Character(String(index + 1))), modifiers: .command) }
         return KeyboardShortcut(KeyEquivalent(Character(String(index - 8))), modifiers: [.command, .control])
     }
@@ -63,6 +67,7 @@ enum SidebarItem: String, CaseIterable, Identifiable {
     /// The tabs under the title. Transactions has its own (`TransactionsTab`); one tab or none shows no picker.
     var tabs: [PlaceTab] {
         switch self {
+        case .handleIt: [.cases, .moneyFound]
         case .debtsAndAssets: [.debts, .assets, .netWorth]
         case .retirement: [.pensionAccounts, .planFor65]
         case .contracts: [.contracts, .dates, .warranties]
@@ -90,6 +95,7 @@ enum SidebarSection: CaseIterable {
 
 /// The tabs of every place but Transactions.
 enum PlaceTab: String, CaseIterable, Identifiable {
+    case cases, moneyFound
     case debts, assets, netWorth
     case pensionAccounts, planFor65
     case contracts, dates, warranties
@@ -100,6 +106,8 @@ enum PlaceTab: String, CaseIterable, Identifiable {
 
     var title: LocalizedStringResource {
         switch self {
+        case .cases: "Cases"
+        case .moneyFound: "Money Found"
         case .debts: "Debts"
         case .assets: "Assets"
         case .netWorth: "Net Worth"

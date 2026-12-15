@@ -7,7 +7,7 @@ public enum LayoutPage: String, CaseIterable, Sendable {
     /// The cards in their first order.
     public var sections: [String] {
         switch self {
-        case .overview: ["week", "attention", "money", "pillar3a", "comingUp", "cash"]
+        case .overview: ["week", "attention", "moneyFound", "money", "pillar3a", "comingUp", "cash"]
         case .insurance: ["policies", "healthCosts", "cover"]
         }
     }
