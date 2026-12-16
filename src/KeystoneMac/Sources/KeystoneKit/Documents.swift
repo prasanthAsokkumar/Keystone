@@ -49,7 +49,7 @@ public struct DocumentFiler: Sendable {
     }
 
     /// `~/Documents/Keystone`, the earlier app's default too.
-    public static func defaultRoot(home: URL = FileManager.default.homeDirectoryForCurrentUser) -> URL {
+    public static func defaultRoot(home: URL = URL.homeDirectory) -> URL {
         home.appending(path: "Documents", directoryHint: .isDirectory).appending(path: defaultFolderName, directoryHint: .isDirectory)
     }
 

@@ -150,6 +150,19 @@ extension AppModel {
         return task
     }
 
+    /// Ticks a task and adds the next one of a repeating task, which is returned. Doesn't save.
+    @discardableResult
+    func finish(_ task: TaskItem, on day: Day) -> TaskItem? {
+        task.completedOn = day
+        guard task.repeatRule.repeats, let due = task.due else { return nil }
+        let next = TaskItem(title: task.title, due: task.repeatRule.next(after: due))
+        context.insert(next)
+        next.member = task.member
+        next.notes = task.notes
+        next.repeatRule = task.repeatRule
+        return next
+    }
+
     /// Ticks a task done, or open again. A repeating task adds its next one when ticked; Undo takes it away.
     func toggle(_ task: TaskItem, today: Day = .today) {
         let id = task.persistentModelID
@@ -164,16 +177,7 @@ extension AppModel {
             }
             return
         }
-        task.completedOn = today
-        var next: TaskItem?
-        if task.repeatRule.repeats, let due = task.due {
-            let created = TaskItem(title: task.title, due: task.repeatRule.next(after: due))
-            created.member = task.member
-            created.notes = task.notes
-            created.repeatRule = task.repeatRule
-            context.insert(created)
-            next = created
-        }
+        let next = finish(task, on: today)
         save()
         let nextID = next?.persistentModelID
         let text = next?.due.map { String(localized: "Done. Next “\(task.title)” is due \(Formats.date($0)).") }

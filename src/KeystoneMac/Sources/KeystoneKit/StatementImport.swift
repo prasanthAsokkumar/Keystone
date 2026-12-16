@@ -1,3 +1,5 @@
+// Read on the Mac only, like `BankStatement`.
+#if os(macOS)
 import Foundation
 
 /// An earlier entry, as category guessing and duplicate checks see it.
@@ -90,3 +92,4 @@ public enum CategoryGuesser {
         return String(lowered.map { $0.isLetter || $0.isNumber || $0 == "." ? $0 : " " })
     }
 }
+#endif

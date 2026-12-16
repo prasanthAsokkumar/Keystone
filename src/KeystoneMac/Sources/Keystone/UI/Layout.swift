@@ -3,7 +3,7 @@ import SwiftUI
 /// Fixed sizes that aren't spacing. Spacing is `Space` in Grid.swift.
 enum Layout {
     /// The Settings window: wide enough for all six tabs in German, the longer language (S-055).
-    static let settingsWidth: CGFloat = 640
+    static let settingsWidth: CGFloat = 700
 
     /// The main window's minimum: sidebar + a page that still shows a table + the inspector.
     static let windowMinWidth: CGFloat = 1120
@@ -58,6 +58,7 @@ enum Layout {
     /// The sign-in fields and the sheet for a new code (S-071).
     static let signInWidth: CGFloat = 260
     static let codeSheetWidth: CGFloat = 400
+    static let qrCodeSize: CGFloat = 240
     /// The case sheet: its fields beside the letter, an A4 page shown at `letterScale` (S-066).
     static let caseSheetWidth: CGFloat = 920
     static let caseSheetHeight: CGFloat = 720

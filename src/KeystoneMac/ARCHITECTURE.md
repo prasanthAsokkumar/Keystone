@@ -29,6 +29,9 @@ Keystone (app, SwiftUI, @MainActor)  ──depends on──▶  KeystoneKit (pur
   allow-list: places, tabs, cards and new things say `isOpenToMembers`, `permitted(_:)` lets a form open or not and sets
   its owner, `mayOpen(_:)` guards links, and `inView`/`mayRead` the lists. New code that fetches data for a page or card
   asks `mayRead(_:)`. Codes are PBKDF2 hashes (`KeystoneKit/Access.swift`).
+- **Phones** (`AppModel+Phones.swift`): `PhoneServer` (Kit) answers paired phones on the Wi-Fi; `scope(of:)` says what a phone's
+  person may see, separately from who is signed in on the Mac. `docs/PHONE-SYNC.md` is the format. The iPhone app
+  (`../KeystonePhone`) builds KeystoneKit and `KindTitles.swift` from here, so both must compile for iOS.
 - **Snapshot mode** (`APP_SNAPSHOT`) and **self-test** (`APP_SELFTEST`) run inside the real app on a seeded /tmp store.
 
 ## The inspector

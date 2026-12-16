@@ -1,3 +1,5 @@
+// Read on the Mac only: iOS has no XMLDocument, and the phone doesn't import statements.
+#if os(macOS)
 import Foundation
 
 /// One booking on a bank statement (S-048). `amount` is negative for money going out.
@@ -389,3 +391,4 @@ public enum BankStatements {
         return String(single.prefix(200))
     }
 }
+#endif

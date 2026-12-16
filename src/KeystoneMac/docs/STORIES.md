@@ -752,13 +752,40 @@ Status: done (Net Worth adds up everything, so it belongs to neither; it has its
 ### S-071 Admins and members
 As the admin, I give each household member a sign-in, so they see and change only their own things while I see everything.
 Depends: S-034, S-037, S-051
-UX: Settings ▸ Sign-Ins turns it on (Touch ID or the Mac's password) and sets each person's role and code. The window then
+UX: Settings ▸ People & Phones turns it on (Touch ID or the Mac's password) and sets each person's role and code. The window then
 asks who is there; ⌘L signs out. A member's sidebar, menus, search, forms and cards hold only what is theirs.
 Acceptance:
 - [unit] Codes are kept as a salted slow hash; wrong codes wait longer and longer; shared things are never a member's.
 - [selftest] With the same things of a member, of someone else and shared: places, tabs, search, links, forms, new items, attention, widget and settings give a member only their own; an admin gets everything back; signing out leaves nothing open or undoable.
 - [snap] `access` shows the sign-in and every place open to a member; `settings-access` the roles.
 Status: done (it hides things inside Keystone; the papers and the database stay files of the one macOS account)
+
+### S-072 Pair a phone with the Mac
+As a household member, I pair my phone with the Mac, so it has my things over our own Wi-Fi.
+Depends: S-071
+UX: Settings ▸ People & Phones ▸ Add a Phone shows a QR code for one person. The list shows each phone, whose it is and its last
+sync; Remove makes the phone delete everything at its next sync. The format: `docs/PHONE-SYNC.md`.
+Acceptance:
+- [unit] A wrong key, a repeated or changed message and a stranger are refused; a real connection carries a large file.
+- [selftest] A member's phone gets only their own things; changes are applied once; scans land in the Inbox; a removed phone gets nothing.
+- [snap] `phones` shows the list, `phones-code` the code.
+Status: done (phones sync only while Keystone is open on the Mac)
+
+### S-073 Keystone on an iPhone
+As a household member, I look things up and capture them on my iPhone, also away from home.
+Depends: S-072
+UX: four tabs: Today, Documents, Contracts (with insurance) and Emergency. "+" scans a letter or adds an expense or a task; a tap ticks
+a task, or a bill after asking. Without the Mac everything shows as last synced, and what's added waits.
+Acceptance:
+- [simulator] With the Mac app on a /tmp store: pair, tick a bill, open a document; add an expense, a task and a letter while the Mac is
+  off and see them arrive once; remove the phone and see it emptied.
+- English and German, light and dark.
+Status: done (in the simulator; the cameras, Face ID and a real Wi-Fi need a real iPhone)
+
+### S-074 Keystone on an Android phone
+As a household member with an Android phone, I have what S-073 gives an iPhone.
+Depends: S-072
+Status: todo
 
 ## Dropped
 

@@ -206,24 +206,3 @@ nonisolated extension EntryKind {
         }
     }
 }
-
-nonisolated extension Recurrence {
-    var title: String {
-        switch self {
-        case .oneTime: String(localized: "One-Time")
-        case .monthly: String(localized: "Monthly")
-        case .quarterly: String(localized: "Quarterly")
-        case .yearly: String(localized: "Yearly")
-        }
-    }
-
-    /// After an amount: "/ mo".
-    var per: String {
-        switch self {
-        case .oneTime: ""
-        case .monthly: String(localized: "/ mo")
-        case .quarterly: String(localized: "/ qtr")
-        case .yearly: String(localized: "/ yr")
-        }
-    }
-}

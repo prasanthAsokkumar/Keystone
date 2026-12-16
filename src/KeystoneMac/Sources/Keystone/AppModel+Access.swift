@@ -185,6 +185,7 @@ extension AppModel {
         paperCheckTask?.cancel()
         paperCheck = nil
         caseSheet = nil
+        endPairing()
         memberToDelete = nil
         notice = nil
         undoManager?.removeAllActions()

@@ -16,5 +16,7 @@
 <key>LSApplicationCategoryType</key><string>public.app-category.productivity</string>
 <key>NSHighResolutionCapable</key><true/>
 <key>NSCalendarsFullAccessUsageDescription</key><string>Keystone keeps your appointments in step with the calendar you choose, in both directions.</string>
+<key>NSLocalNetworkUsageDescription</key><string>Keystone syncs with the phones you pair, over your own Wi-Fi.</string>
+<key>NSBonjourServices</key><array><string>_keystone._tcp</string></array>
 <key>NSPrincipalClass</key><string>NSApplication</string>
 </dict></plist>

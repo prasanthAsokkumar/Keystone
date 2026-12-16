@@ -115,29 +115,3 @@ extension AppModel {
         }
     }
 }
-
-extension ImportantDateKind {
-    nonisolated var title: LocalizedStringResource {
-        switch self {
-        case .passport: "Passport"
-        case .idCard: "ID Card"
-        case .drivingLicence: "Driving Licence"
-        case .mfk: "Vehicle Inspection (MFK)"
-        case .tyres: "Tyre Change"
-        case .vignette: "Motorway Vignette"
-        case .other: "Other"
-        }
-    }
-
-    nonisolated var symbol: String {
-        switch self {
-        case .passport: "globe.europe.africa"
-        case .idCard: "person.text.rectangle"
-        case .drivingLicence: "car.side"
-        case .mfk: "wrench.and.screwdriver"
-        case .tyres: "snowflake"
-        case .vignette: "road.lanes"
-        case .other: "calendar"
-        }
-    }
-}

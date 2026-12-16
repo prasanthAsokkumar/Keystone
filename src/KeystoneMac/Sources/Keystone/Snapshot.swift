@@ -159,11 +159,33 @@ enum Snapshot {
                     }
                 }
             }
+            // S-072: a paired phone in Settings, and the code for the next one ("phones").
+            if only == nil || only?.contains("phones") == true { await phones(model, dir: dir, openSettings: { openSettings() }) }
             print("SNAPSHOT done \(dir)")
             // An open sheet refuses terminate, and the run would wait forever.
             for window in NSApp.windows { if let sheet = window.attachedSheet { window.endSheet(sheet) } }
             NSApp.terminate(nil)
         }
+    }
+
+    private static func phones(_ model: AppModel, dir: String, openSettings: () -> Void) async {
+        let main = NSApp.windows.first { $0.canBecomeMain && !$0.isSheet }
+        let phone = PhoneDevice(name: "iPhone", isOwners: true, person: "")
+        phone.lastSync = .now
+        model.context.insert(phone)
+        model.settingsTab = .access
+        openSettings()
+        for mode in ["light", "dark"] {
+            NSApp.appearance = NSAppearance(named: mode == "light" ? .aqua : .darkAqua)
+            try? await Task.sleep(for: .seconds(1))
+            capture(to: "\(dir)/phones-\(mode).png", window: NSApp.windows.first { $0.isVisible && $0 !== main && !$0.isSheet })
+            model.phonePairing = PhonePairing(person: nil, code: PairingCode(service: "Keystone-sample"), until: .now.addingTimeInterval(PairingCode.lifetime))
+            try? await Task.sleep(for: .seconds(1))
+            capture(to: "\(dir)/phones-code-\(mode).png", window: NSApp.windows.first { $0.isSheet && $0.isVisible })
+            model.phonePairing = nil
+            try? await Task.sleep(for: .seconds(0.5))
+        }
+        model.context.delete(phone)
     }
 
     /// M2's forms in the inspector: one capture each.

@@ -162,6 +162,8 @@ final class HouseholdSettings {
     var lockOn: Bool = false
     /// Everyone signs in: admins see everything, members only their own things (S-071). Locks like `lockOn`.
     var signInsOn: Bool = false
+    /// This Mac's name on the Wi-Fi for phones (S-072), random; empty until the first phone is paired.
+    var phoneService: String = ""
     /// How each list is sorted (S-049), "list=column+" each; kept with the data so it survives a restart.
     var listSorts: [String] = []
     /// The what-if changes being tried (S-059), as JSON; kept until the user clears them.

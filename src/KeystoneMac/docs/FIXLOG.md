@@ -182,3 +182,10 @@ Symptom: after opening a 2.1.0 database, every member's new `accessRole` was NUL
 Cause: SwiftData's lightweight migration doesn't fill in an enum's default.
 Fix: the role is stored as text with a default, and read through a computed enum with a fallback.
 Rule: store a new enum field as its raw text; check new columns in a database made by the last published version, not only that it opens.
+
+## The iPhone's lock would not have covered an open sheet
+
+Symptom: found in review: the cover lay over the pages, but a form or document open in a sheet stayed visible above it.
+Cause: an overlay on the root view is below every sheet, and `quickLookPreview` shows above everything.
+Fix: every sheet has `.coveredWhenLocked()`, and documents open in a sheet of our own.
+Rule: on the iPhone, give every new sheet `.coveredWhenLocked()`.

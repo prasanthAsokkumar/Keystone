@@ -144,6 +144,11 @@ final class AppModel {
         didSet { if !Store.isOverridden { UserDefaults.standard.set(settingsTab.rawValue, forKey: "settings.tab") } }
     }
 
+    /// Phones (S-072): the code being shown, the Mac's end of the link, and why it isn't there.
+    var phonePairing: PhonePairing?
+    @ObservationIgnored var phoneServer: PhoneServer?
+    var phoneProblem: String?
+
     init(container: ModelContainer) {
         self.container = container
         // Locked before the window draws, so nothing shows for a moment at launch.

@@ -318,6 +318,18 @@ extension AppModel {
         }
     }
 
+    /// Ticks a bill, or the next part of one in parts, which is returned. Doesn't save.
+    @discardableResult
+    func payNext(_ document: Document, on day: Day) -> Instalment? {
+        guard let part = document.nextInstalment else {
+            document.paidOn = day
+            return nil
+        }
+        part.paidOn = day
+        if document.progress.isPaid { document.paidOn = day }
+        return part
+    }
+
     /// Ticks bills off as paid today. Their expenses stay as they are. Undo unticks them.
     /// A bill in parts ticks off its next part, and is paid with its last.
     func markPaid(_ documents: [Document], on day: Day = .today) {
@@ -325,13 +337,7 @@ extension AppModel {
         guard !open.isEmpty else { return }
         var ticked: [Instalment] = []
         for document in open {
-            if let part = document.nextInstalment {
-                part.paidOn = day
-                ticked.append(part)
-                if document.progress.isPaid { document.paidOn = day }
-            } else {
-                document.paidOn = day
-            }
+            if let part = payNext(document, on: day) { ticked.append(part) }
         }
         save()
         let ids = open.map(\.persistentModelID)
@@ -488,34 +494,6 @@ private struct DocumentCopy {
             return part
         }
         return document
-    }
-}
-
-extension DocumentKind {
-    nonisolated var title: LocalizedStringResource {
-        switch self {
-        case .bill: "Bill"
-        case .invoice: "Invoice"
-        case .letter: "Letter"
-        case .notice: "Notice"
-        case .contract: "Contract"
-        case .policy: "Policy"
-        case .statement: "Statement"
-        case .payslip: "Payslip"
-        case .other: "Other"
-        }
-    }
-
-    nonisolated var symbol: String {
-        switch self {
-        case .bill, .invoice: "doc.text"
-        case .letter, .notice: "envelope"
-        case .contract: "signature"
-        case .policy: "umbrella"
-        case .statement: "list.bullet.rectangle"
-        case .payslip: "banknote"
-        case .other: "doc"
-        }
     }
 }
 

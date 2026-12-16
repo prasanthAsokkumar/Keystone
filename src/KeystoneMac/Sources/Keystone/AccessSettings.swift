@@ -60,6 +60,7 @@ struct AccessSettings: View {
                 .font(.footnote).foregroundStyle(.secondary)
         }
         .sheet(item: $codeFor) { CodeSheet(member: $0) }
+        PhonesSettings()
     }
 }
 

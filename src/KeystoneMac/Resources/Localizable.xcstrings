@@ -2378,6 +2378,16 @@
         }
       }
     },
+    "Add a Phone": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Handy hinzufügen"
+          }
+        }
+      }
+    },
     "Add a change to see how it would move these.": {
       "localizations": {
         "de": {
@@ -4952,6 +4962,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Kopieren"
+          }
+        }
+      }
+    },
+    "Copy Code": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Code kopieren"
           }
         }
       }
@@ -7844,6 +7864,16 @@
         }
       }
     },
+    "Good for %@ and one phone": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Gültig für %@ und ein Handy"
+          }
+        }
+      }
+    },
     "Groceries": {
       "localizations": {
         "de": {
@@ -9090,6 +9120,16 @@
         }
       }
     },
+    "Keystone on an iPhone syncs with this Mac over your Wi-Fi while Keystone is open here, encrypted and without a cloud. An admin’s phone gets everything, a member’s only the things with their name.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Keystone auf einem iPhone gleicht sich über dein WLAN mit diesem Mac ab, solange Keystone hier offen ist: verschlüsselt und ohne Cloud. Das Handy eines Admins bekommt alles, das eines Mitglieds nur, was dessen Namen trägt."
+          }
+        }
+      }
+    },
     "Keystone reads PDF statements from Revolut. For other banks, download the statement as camt.053 (XML) or CSV from e-banking.": {
       "localizations": {
         "de": {
@@ -9206,6 +9246,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Heute letzter Tag"
+          }
+        }
+      }
+    },
+    "Last synced %@": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Zuletzt abgeglichen: %@"
           }
         }
       }
@@ -11796,6 +11846,16 @@
         }
       }
     },
+    "Open Keystone on the phone, on the same Wi-Fi, and scan this code. Show it to nobody else.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Öffne Keystone auf dem Handy, im selben WLAN, und scanne diesen Code. Zeige ihn sonst niemandem."
+          }
+        }
+      }
+    },
     "Open Keystone once to show your tasks, bills and appointments here.": {
       "localizations": {
         "de": {
@@ -12316,6 +12376,26 @@
         }
       }
     },
+    "Pair a Phone: %@": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Handy verbinden: %@"
+          }
+        }
+      }
+    },
+    "Pairing code": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kopplungscode"
+          }
+        }
+      }
+    },
     "Papers to Collect": {
       "localizations": {
         "de": {
@@ -12720,6 +12800,16 @@
         }
       }
     },
+    "People & Phones": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Personen & Handys"
+          }
+        }
+      }
+    },
     "Person It Concerns": {
       "localizations": {
         "de": {
@@ -12766,6 +12856,26 @@
           "stringUnit": {
             "state": "translated",
             "value": "Telefon, Internet, Fitness oder Miete: Sieh, wann du kündigen musst."
+          }
+        }
+      }
+    },
+    "Phones": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Handys"
+          }
+        }
+      }
+    },
+    "Phones can’t connect: %@": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Handys können sich nicht verbinden: %@"
           }
         }
       }
@@ -14574,6 +14684,16 @@
         }
       }
     },
+    "Show Code for": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Code anzeigen für"
+          }
+        }
+      }
+    },
     "Show Everyone": {
       "localizations": {
         "de": {
@@ -14780,16 +14900,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Abmelden, damit sich jemand anderes anmelden kann (Befehl-L)"
-          }
-        }
-      }
-    },
-    "Sign-Ins": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Anmeldung"
           }
         }
       }
@@ -15924,6 +16034,16 @@
         }
       }
     },
+    "This code has run out. Show a new one.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dieser Code ist abgelaufen. Zeige einen neuen an."
+          }
+        }
+      }
+    },
     "This folder is inside Keystone’s Inbox, Deleted or Backups folder. Choose another one.": {
       "localizations": {
         "de": {
@@ -15950,6 +16070,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Dieser Brief ist über ein Jahr alt: Erfasse den von diesem Jahr."
+          }
+        }
+      }
+    },
+    "This phone gets nothing more, and deletes what it has the next time it reaches this Mac": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dieses Handy bekommt nichts mehr und löscht, was es hat, sobald es diesen Mac wieder erreicht"
           }
         }
       }
@@ -16040,6 +16170,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Zu bezahlen"
+          }
+        }
+      }
+    },
+    "To paste into the phone if its camera can’t scan": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Zum Einfügen auf dem Handy, falls die Kamera nicht scannen kann"
           }
         }
       }
@@ -18240,6 +18380,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "«%@» ist wieder offen"
+          }
+        }
+      }
+    },
+    "“%@” is paired": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "«%@» ist verbunden"
           }
         }
       }

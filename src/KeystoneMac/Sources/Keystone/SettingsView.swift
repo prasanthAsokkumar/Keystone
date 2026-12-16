@@ -53,7 +53,7 @@ enum SettingsTab: String, CaseIterable, Identifiable {
         case .documents: "Documents & AI"
         case .reminders: "Reminders & Calendar"
         case .backupLock: "Backup & Lock"
-        case .access: "Sign-Ins"
+        case .access: "People & Phones"
         case .appearance: "Appearance"
         }
     }

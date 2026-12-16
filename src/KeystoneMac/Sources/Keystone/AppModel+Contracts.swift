@@ -208,35 +208,3 @@ private struct ContractCopy {
         context.insert(c)
     }
 }
-
-extension ContractKind {
-    nonisolated var title: LocalizedStringResource {
-        switch self {
-        case .mobile: "Mobile"
-        case .internet: "Internet"
-        case .tv: "TV"
-        case .electricity: "Electricity"
-        case .rent: "Rent"
-        case .leasing: "Leasing"
-        case .gym: "Gym"
-        case .streaming: "Streaming"
-        case .membership: "Membership"
-        case .other: "Other"
-        }
-    }
-
-    nonisolated var symbol: String {
-        switch self {
-        case .mobile: "iphone"
-        case .internet: "wifi"
-        case .tv: "tv"
-        case .electricity: "bolt"
-        case .rent: "house"
-        case .leasing: "car"
-        case .gym: "figure.run"
-        case .streaming: "play.rectangle"
-        case .membership: "person.crop.rectangle"
-        case .other: "doc.plaintext"
-        }
-    }
-}
