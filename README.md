@@ -36,7 +36,10 @@ Only in the native version, under **Handle It**:
   time for the tax return, and follows them until the answer
 - **Money Found:** points out price rises, double cover, double charges, forgotten charges and missed deductions
 
-[All features of the native version](src/KeystoneMac/README.md#features). The rest of this page is about the released app.
+![Inbox in the native version: scanned letters, read and ready to approve](docs/screenshots/native/inbox.png)
+
+[More screenshots](src/KeystoneMac/README.md#screenshots) and
+[all features of the native version](src/KeystoneMac/README.md#features). The rest of this page is about the released app.
 
 ## Screenshots
 

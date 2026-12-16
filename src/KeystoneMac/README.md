@@ -11,6 +11,23 @@ CoinGecko for the symbols you track, never for what you hold.
 It lives next to the [earlier version](../../README.md) built with .NET, keeps its own data, and can copy yours over.
 There is no download yet: [build it from source](#build-and-install).
 
+## Screenshots
+
+The screenshots show page contents only, with a made-up family and sample data.
+
+![Overview: this week and what needs your attention](../../docs/screenshots/native/overview.png)
+
+| | |
+| --- | --- |
+| ![Inbox](../../docs/screenshots/native/inbox.png) | ![Money Found](../../docs/screenshots/native/money-found.png) |
+| **Inbox:** each scan read and prepared, ready to approve | **Money Found:** things worth checking, and what they're worth |
+| ![A case with its letter](../../docs/screenshots/native/case.png) | ![Insurance](../../docs/screenshots/native/insurance.png) |
+| **Cases:** the letter, the follow-up day and the answer | **Insurance:** premiums and the last day to cancel |
+| ![Documents](../../docs/screenshots/native/documents.png) | ![What If](../../docs/screenshots/native/what-if.png) |
+| **Documents:** bills and papers with due dates | **What If:** try a change without touching your entries |
+| ![Net worth](../../docs/screenshots/native/net-worth.png) | |
+| **Net worth** over two years | |
+
 ## Features
 
 ### Handle It
