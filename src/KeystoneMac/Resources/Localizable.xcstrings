@@ -9120,12 +9120,12 @@
         }
       }
     },
-    "Keystone on an iPhone syncs with this Mac over your Wi-Fi while Keystone is open here, encrypted and without a cloud. An admin’s phone gets everything, a member’s only the things with their name.": {
+    "Keystone on an iPhone or Android phone syncs with this Mac over your Wi-Fi while Keystone is open here, encrypted and without a cloud. An admin’s phone gets everything, a member’s only the things with their name.": {
       "localizations": {
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Keystone auf einem iPhone gleicht sich über dein WLAN mit diesem Mac ab, solange Keystone hier offen ist: verschlüsselt und ohne Cloud. Das Handy eines Admins bekommt alles, das eines Mitglieds nur, was dessen Namen trägt."
+            "value": "Keystone auf einem iPhone oder Android-Handy gleicht sich über dein WLAN mit diesem Mac ab, solange Keystone hier offen ist: verschlüsselt und ohne Cloud. Das Handy eines Admins bekommt alles, das eines Mitglieds nur, was dessen Namen trägt."
           }
         }
       }

@@ -109,14 +109,14 @@ Keystone never sends letters or mail and never pays anything. Nothing from the i
 - **Agenda:** tasks, also repeating, and appointments kept in step with a calendar in the Calendar app
 - **Notes:** by project, pinned, saved as you type
 
-### On your iPhone
+### On your phone (iPhone or Android)
 - **Today:** bills, tasks, appointments and deadlines; tick off tasks, and bills you have paid
 - **Documents** to search and open, **contracts and insurance** with their numbers, and **emergency details** with a call button
 - Scan a letter into the Mac's inbox, add an expense or a task
 - Syncs straight with the Mac over your own Wi-Fi, encrypted, while Keystone is open there. Away from home it shows the last
   state and keeps what you add until you're back
 - A phone belongs to one person: an admin's gets everything, a member's only the things with their name
-- Locked with Face ID or the passcode; a phone removed on the Mac deletes its data at the next sync
+- Locked with Face ID, fingerprint or the passcode; a phone removed on the Mac deletes its data at the next sync
 
 ### Local AI (optional, off by default)
 - Reads scans in the inbox and fills in the form when you file a paper
@@ -143,7 +143,7 @@ Keystone never sends letters or mail and never pays anything. Nothing from the i
 
 ### Not there yet
 - Appointments aren't read from letters
-- The iPhone app has to be installed from source; there is no Android app
+- The phone apps have to be installed from source, and are tested in simulators, not yet on real phones
 - Adding many documents at once doesn't ask the AI; the inbox does
 
 ## Useful shortcuts
@@ -193,6 +193,15 @@ src/KeystonePhone/build.sh --phone
 
 Then open **Settings ▸ People & Phones** on the Mac, choose **Add a Phone**, and scan the code with Keystone on the iPhone. With a
 free Apple ID the app has to be installed again every 7 days.
+
+**On an Android phone** (Android 11 or later), from source: with a JDK and the Android SDK (platform 37) on the Mac, connect the
+phone with USB debugging on, and run:
+
+```bash
+src/KeystoneAndroid/build.sh --phone
+```
+
+`build.sh --apk` makes an APK in `artifacts/` instead. Then pair it as above. It needs no Google services.
 
 **The local AI** is optional: install the Ollama app, run `ollama pull qwen2.5vl:7b` once (about 6 GB), and turn it on in
 **Settings ▸ Documents & AI**.

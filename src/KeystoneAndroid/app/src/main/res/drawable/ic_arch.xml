@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The Mac icon's arch and keystone (src/KeystoneMac/Icon), inside an adaptive icon's safe middle. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android" android:width="108dp" android:height="108dp" android:viewportWidth="1024" android:viewportHeight="1024">
+    <group android:pivotX="512" android:pivotY="512" android:scaleX="0.82" android:scaleY="0.82">
+        <path android:fillColor="#E6FFFFFF" android:pathData="M787.8 585.2 A276 276 0 0 0 765.2 486.1 L647.8 537.1 A148 148 0 0 1 659.9 590.2 Z" />
+        <path android:fillColor="#E6FFFFFF" android:pathData="M755.8 466.6 A276 276 0 0 0 692.4 387.1 L608.7 484.0 A148 148 0 0 1 642.7 526.6 Z" />
+        <path android:fillColor="#E6FFFFFF" android:pathData="M675.5 373.6 A276 276 0 0 0 583.9 329.5 L550.6 453.1 A148 148 0 0 1 599.7 476.8 Z" />
+        <path android:fillColor="#E6FFFFFF" android:pathData="M440.1 329.5 A276 276 0 0 0 348.5 373.6 L424.3 476.8 A148 148 0 0 1 473.4 453.1 Z" />
+        <path android:fillColor="#E6FFFFFF" android:pathData="M331.6 387.1 A276 276 0 0 0 268.2 466.6 L381.3 526.6 A148 148 0 0 1 415.3 484.0 Z" />
+        <path android:fillColor="#E6FFFFFF" android:pathData="M258.8 486.1 A276 276 0 0 0 236.2 585.2 L364.1 590.2 A148 148 0 0 1 376.2 537.1 Z" />
+        <path android:fillColor="#E6FFFFFF" android:pathData="M250 612 H350 A14 14 0 0 1 364 626 V766 A14 14 0 0 1 350 780 H250 A14 14 0 0 1 236 766 V626 A14 14 0 0 1 250 612 Z" />
+        <path android:fillColor="#E6FFFFFF" android:pathData="M674 612 H774 A14 14 0 0 1 788 626 V766 A14 14 0 0 1 774 780 H674 A14 14 0 0 1 660 766 V626 A14 14 0 0 1 674 612 Z" />
+        <path android:fillColor="#FBBF24" android:pathData="M448.0 254.0 L576.0 254.0 L534.5 476.1 L489.5 476.1 Z" />
+    </group>
+</vector>

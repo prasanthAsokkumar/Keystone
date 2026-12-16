@@ -32,6 +32,7 @@ Keystone (app, SwiftUI, @MainActor)  ──depends on──▶  KeystoneKit (pur
 - **Phones** (`AppModel+Phones.swift`): `PhoneServer` (Kit) answers paired phones on the Wi-Fi; `scope(of:)` says what a phone's
   person may see, separately from who is signed in on the Mac. `docs/PHONE-SYNC.md` is the format. The iPhone app
   (`../KeystonePhone`) builds KeystoneKit and `KindTitles.swift` from here, so both must compile for iOS.
+  The Android app (`../KeystoneAndroid`) has its own copy of the link and the due dates in Kotlin (`core/`): change both together.
 - **Snapshot mode** (`APP_SNAPSHOT`) and **self-test** (`APP_SELFTEST`) run inside the real app on a seeded /tmp store.
 
 ## The inspector

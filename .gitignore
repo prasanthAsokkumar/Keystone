@@ -499,3 +499,10 @@ src/KeystoneMac/docs/screens/*.png
 # Xcode
 xcuserdata/
 *.xcuserstate
+
+# Android
+.gradle/
+.kotlin/
+local.properties
+src/KeystoneAndroid/**/build/
+*.apk

@@ -785,7 +785,13 @@ Status: done (in the simulator; the cameras, Face ID and a real Wi-Fi need a rea
 ### S-074 Keystone on an Android phone
 As a household member with an Android phone, I have what S-073 gives an iPhone.
 Depends: S-072
-Status: todo
+UX: as S-073, with Android's own controls: a bottom bar, a "+" button with a menu, the phone's fingerprint, face or screen lock.
+Letters are photographed page by page (no automatic cropping) and the code is read inside the app, without Google's services.
+Acceptance:
+- [emulator] With the Mac app on a /tmp store: the same steps as S-073, also with the shrunk release build (`-PtestPairing`).
+- The Kotlin link talks to the real Mac app (`CoreTest.itTalksToTheRealMac`).
+- English and German, light and dark.
+Status: done (in the emulator; a real camera, fingerprint and finding the Mac on a real Wi-Fi need a real phone)
 
 ## Dropped
 

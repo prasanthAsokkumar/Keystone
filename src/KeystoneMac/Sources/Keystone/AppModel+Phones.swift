@@ -160,7 +160,7 @@ extension AppModel {
         let member = member(pairing.person)
         guard pairing.person == nil || member != nil else { return PhoneReply(problem: .failed) }
         let name = String((request.name ?? "").prefix(40))
-        let phone = PhoneDevice(name: name.isEmpty ? "iPhone" : name, isOwners: pairing.person == nil, person: member.map(Self.phoneID) ?? "")
+        let phone = PhoneDevice(name: name.isEmpty ? "Phone" : name, isOwners: pairing.person == nil, person: member.map(Self.phoneID) ?? "")
         phone.lastSync = now
         context.insert(phone)
         save()

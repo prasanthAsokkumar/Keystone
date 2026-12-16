@@ -34,7 +34,7 @@ struct PhonesSettings: View {
         } header: {
             Text("Phones")
         } footer: {
-            Text("Keystone on an iPhone syncs with this Mac over your Wi-Fi while Keystone is open here, encrypted and without a cloud. An admin’s phone gets everything, a member’s only the things with their name.")
+            Text("Keystone on an iPhone or Android phone syncs with this Mac over your Wi-Fi while Keystone is open here, encrypted and without a cloud. An admin’s phone gets everything, a member’s only the things with their name.")
                 .font(.footnote).foregroundStyle(.secondary)
         }
         .sheet(item: Binding { model.phonePairing } set: { if $0 == nil { model.endPairing() } }) { PairingSheet(pairing: $0) }

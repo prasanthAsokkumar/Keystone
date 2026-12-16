@@ -6,6 +6,9 @@ optional AI runs locally through Ollama.
 - The app is in `src/KeystoneMac/`. Read its `CLAUDE.md` first: build, tests, translations, design and git rules.
 - The iPhone app is in `src/KeystonePhone/` (S-073): `build.sh`, `strings.sh`, and KeystoneKit from the Mac app. Test it in the
   simulator with a Mac app on a /tmp store started with `APP_PAIR="Anna Meier"`. How they sync: `src/KeystoneMac/docs/PHONE-SYNC.md`.
+- The Android app is in `src/KeystoneAndroid/` (S-074): Kotlin and Compose, its own code for the same format. `build.sh` runs tests
+  and lint; its tools are in `~/Library/Developer/Keystone/android` (JDK, SDK, the `keystone` emulator). The emulator doesn't hear
+  the Mac's Bonjour: `DebugPairing.kt` has the command to pair it.
 - `README.md` here lists every feature for people. Update it with each story that adds or changes one.
 - `docs/screenshots/`: README pictures, always of the made-up Meier family.
 - `.github/workflows/ci.yml` runs the unit tests on every push to `main`.
