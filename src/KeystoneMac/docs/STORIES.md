@@ -706,7 +706,7 @@ Acceptance:
 - [unit] Letters in German, French and English for cancelling, querying a bill, instalments, a warranty claim, money back and more time for the tax return; the follow-up day leaves time to write again before the deadline.
 - [selftest] A cancellation is written with policy number and term end; Mark as Sent files a PDF and stops the deadline reminders; a due follow-up needs attention; the confirmation ends the policy and its premium entry; Undo reverts each.
 - [snap] `handleIt` lists the cases; `form-case` shows the letter next to its fields.
-Status: done (one letter per case plus a reminder letter; the company's address is typed once and remembered; nothing reads the answer itself yet, the user says what it said)
+Status: done (one letter per case plus a reminder letter; the company's address is typed once and remembered; S-068 reads the answer from the inbox)
 
 ### S-067 See money worth checking
 As the user, I see price rises, double cover, double charges, unknown regular charges, missed deductions and repairs a warranty covered, each with what it's worth and a way to act.

@@ -22,6 +22,22 @@ The interface is available in English and German (Swiss spelling), and follows t
 
 ![Overview: what needs attention, money at a glance, and what's coming up](docs/screenshots/overview.png)
 
+## Two versions
+
+| | |
+| --- | --- |
+| **Keystone** (this page) | The released app, built with .NET and Avalonia, for macOS 14 and later |
+| **[Keystone for Mac (native)](src/KeystoneMac/README.md)** | A rebuild in SwiftUI for macOS 26, where new features go. No download yet; built from source |
+
+Only in the native version, under **Handle It**:
+- **Inbox:** reads each scanned letter, prepares the bill, policy, contract, task or answer, and you approve the day's
+  mail in one list
+- **Cases:** writes letters to cancel, query a bill, ask for instalments, claim a warranty or money back, or ask for more
+  time for the tax return, and follows them until the answer
+- **Money Found:** points out price rises, double cover, double charges, forgotten charges and missed deductions
+
+[All features of the native version](src/KeystoneMac/README.md#features). The rest of this page is about the released app.
+
 ## Screenshots
 
 The screenshots show a made-up family with sample data.
@@ -60,18 +76,19 @@ The screenshots show a made-up family with sample data.
 - Separate tabs for income, one-time expenses, recurring expenses (with what they cost a month and a year) and transfers
 - Change a single time of a repeating entry (a 13th salary, a bonus, a smaller paycheck) or skip it once
 - Several bank accounts, cards and cash, with transfers between them and an overdraft or credit limit
-- Bank statement import: camt.053/054 files and CSV exports from Swiss banks, with categories suggested,
+- Bank statement import: camt.052/053/054 files, CSV exports from Swiss banks and Revolut PDF statements, with categories suggested,
   entries you already have recognised, and the account set to the statement's closing balance
 - Debts with monthly repayment, repayment at once, or interest only, including extra repayments,
   borrowing more from the same lender, and corrections to amounts and dates
 - A year view by financial year, with any start month
 - Export the entries or every booking of a year as CSV (for Excel or Numbers), or the year as a one-page PDF
 - Undo after deleting an entry or a debt
+- Sort any list by its columns, and drag entries, papers and cards where they belong
 - A desktop widget (small, medium, large) with open tasks, bills to pay and the next appointments
 
 **Documents**
 - Bills, invoices, letters, notices, contracts, insurance policies, statements and payslips
-- Filed in OneDrive as `Person / Year / Type / yyyy-MM-dd Title.pdf`, so the folder also makes sense in Finder
+- Filed in the folder you choose as `Person / Year / Type / yyyy-MM-dd Title.pdf`, so the folder also makes sense in Finder
 - Due dates and paid status for bills, with an option to add a bill to your expenses
 - Pay a big bill (taxes, for example) in instalments: choose how many and how often, change any part, tick each one off as you pay it; every part is reminded and counted in your expenses on its own date
 - Drop one file to file it, or drop many at once to import them in bulk
@@ -273,6 +290,8 @@ Two environment variables override these locations, which is useful for testing:
 ## Project structure
 
 ```
+src/KeystoneMac/    The native SwiftUI version, with its own README
+src/KeystoneWidget/ The desktop widget (Swift)
 src/Keystone/
   Models/         Transactions, debts, people, documents, tasks, notes, retirement accounts
   Services/       Runway calculation, schedules, document filing, local AI, Swiss pension rules

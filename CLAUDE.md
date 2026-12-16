@@ -8,6 +8,11 @@ The app was first called **Runway** and was renamed to **Keystone**. The code, f
 Keystone now. "Runway" survives in code names for how long the money lasts (`RunwayCalculator`, `RunwayText`; the
 Overview shows it as "Money lasts") and in code that moves data from the old names (see *Legacy names*).
 
+This file describes the released .NET app. The native SwiftUI rebuild, where new features go, is in `src/KeystoneMac/`
+with its own `README.md` (all features) and `CLAUDE.md` (rules). Only there: Handle It, with Inbox (scans read and
+prepared for approval), Cases (letters followed until the answer) and Money Found. When a feature is added, update that
+version's README.
+
 ## Commands
 
 ```bash

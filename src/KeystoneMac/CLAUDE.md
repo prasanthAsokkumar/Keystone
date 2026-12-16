@@ -7,7 +7,8 @@ SwiftData database and no server.
 
 - The native rebuild of Keystone, in `src/KeystoneMac/` of the Keystone repo, next to the earlier .NET/Avalonia
   app in `src/Keystone/` (its `CLAUDE.md` at the repo root describes every feature and Swiss rule).
-- The plan: `docs/STORIES.md` (backlog, milestones M1–M6), `docs/GLOSSARY.md` (one name per thing),
+- `README.md` lists every feature for people; update it with each story that adds or changes one.
+- The plan: `docs/STORIES.md` (backlog, milestones M1–M7), `docs/GLOSSARY.md` (one name per thing),
   `docs/screens/INDEX.md` (every screen of the earlier app; the PNGs are local only).
 - Bundle id `ch.keystone.native`, data in `~/Library/Application Support/KeystoneMac/`, installed to
   `~/Applications/Keystone.app`. The earlier app (`ch.keystone.app`, `/Applications/Keystone.app`) keeps its own.
