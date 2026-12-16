@@ -18,7 +18,7 @@ extension AppModel {
     func canCreate(_ thing: NewThing) -> Bool {
         switch thing {
         case .transfer: accounts.count >= 2
-        case .medicine, .job, .sickLeave: !members.isEmpty
+        case .medicine, .job: !members.isEmpty
         case .pensionStatement: statementAccount != nil
         default: true
         }
@@ -43,7 +43,6 @@ extension AppModel {
         case .member: newMember()
         case .medicine: newMedicine()
         case .job: newJob()
-        case .sickLeave: newSickLeave()
         case .task: newTask()
         case .appointment: newAppointment()
         case .note: newNote()
@@ -72,7 +71,6 @@ extension NewThing {
         case .member: String(localized: "Household Member…")
         case .medicine: String(localized: "Medicine…")
         case .job: String(localized: "Job…")
-        case .sickLeave: String(localized: "Sick Days…")
         case .task: String(localized: "Task")
         case .appointment: String(localized: "Appointment")
         case .note: String(localized: "Note")
@@ -92,7 +90,7 @@ extension NewThing {
         [.expense, .income, .transfer],
         [.account, .debt, .asset, .goal],
         [.pensionAccount, .pensionStatement],
-        [.member, .medicine, .job, .sickLeave],
+        [.member, .medicine, .job],
         [.task, .appointment, .note],
         [.document, .policy, .contract, .date, .warranty],
     ]

@@ -9,7 +9,7 @@ enum ItemLink: Equatable {
     case entry(PersistentIdentifier), task(PersistentIdentifier), tasks, appointment(PersistentIdentifier)
     case policy(PersistentIdentifier), contract(PersistentIdentifier), date(PersistentIdentifier)
     case warranty(PersistentIdentifier), debt(PersistentIdentifier), asset(PersistentIdentifier)
-    case member(PersistentIdentifier), medicine(PersistentIdentifier), sickLeave(PersistentIdentifier)
+    case member(PersistentIdentifier), medicine(PersistentIdentifier)
     case note(PersistentIdentifier), handled(PersistentIdentifier)
 }
 
@@ -51,11 +51,6 @@ extension AppModel {
             householdMember = medicine.member?.persistentModelID
             sidebar = .household
             edit(medicine)
-        case .sickLeave(let id):
-            guard let leave: SickLeave = live(id) else { return }
-            householdMember = leave.member?.persistentModelID
-            sidebar = .household
-            edit(leave)
         case .entry(let id):
             guard let entry = entry(id) else { return }
             sidebar = .transactions

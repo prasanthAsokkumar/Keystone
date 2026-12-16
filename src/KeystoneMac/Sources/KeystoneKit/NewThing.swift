@@ -2,7 +2,7 @@
 public enum NewThing: String, CaseIterable, Sendable {
     case expense, income, transfer
     case account, debt, asset, pensionAccount, pensionStatement, goal
-    case member, medicine, job, sickLeave
+    case member, medicine, job
     case task, appointment, note
     case document, policy, contract, date, warranty
 

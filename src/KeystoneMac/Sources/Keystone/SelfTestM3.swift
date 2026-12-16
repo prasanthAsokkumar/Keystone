@@ -194,7 +194,7 @@ extension SelfTest {
         model.save()
         await model.setReminders(on: true)
         let plan = memory.pending
-        let prefixes = ["bill-", "task-", "insurance-", "contract-", "date-", "warranty-", "appointment-", "pillar3a-", "medicine-", "sick-"]
+        let prefixes = ["bill-", "task-", "insurance-", "contract-", "date-", "warranty-", "appointment-", "pillar3a-", "medicine-", "case-"]
         check("S-045 turning reminders on schedules the bill the day before and on the day",
               plan.contains { $0.id == "bill-\(bill.uuid.uuidString)-before" } && plan.contains { $0.id == "bill-\(bill.uuid.uuidString)-due" })
         check("S-045 every id has a known prefix, none twice, all ahead, at most 60",

@@ -71,59 +71,8 @@ struct EmploymentDraft: Equatable {
     }
 }
 
-/// What the sick days form holds while someone types (S-036).
-struct SickLeaveDraft: Equatable {
-    var editing: PersistentIdentifier?
-    var member: PersistentIdentifier?
-    var from = Day.today.date()
-    var hasTo = true
-    var to = Day.today.date()
-    var isAccident = false
-    var reason = ""
-    var informed = false
-    var certificateSent = false
-    var notes = ""
-    var showErrors = false
-
-    var datesError: String? {
-        hasTo && Day(to) < Day(from) ? String(localized: "The last day off can’t be before the first.") : nil
-    }
-    var isValid: Bool { datesError == nil }
-
-    init(member: PersistentIdentifier? = nil) {
-        self.member = member
-    }
-
-    init(leave: SickLeave) {
-        editing = leave.persistentModelID
-        member = leave.member?.persistentModelID
-        from = leave.from.date()
-        hasTo = leave.to != nil
-        to = (leave.to ?? .today).date()
-        isAccident = leave.isAccident
-        reason = leave.reason
-        informed = leave.informed
-        certificateSent = leave.certificateSent
-        notes = leave.notes
-    }
-}
-
-/// One step to take while off sick, ticked when done.
-struct SickStep: Identifiable, Equatable {
-    enum Tick { case informed, certificate }
-    let id: String
-    let title: String
-    let detail: String
-    let isDone: Bool
-    /// Overdue or needed now.
-    let isUrgent: Bool
-    /// What ticking it sets; nil for steps someone else takes.
-    let tick: Tick?
-}
-
 extension AppModel {
     func job(_ id: PersistentIdentifier?) -> Employment? { live(id) }
-    func sickLeave(_ id: PersistentIdentifier?) -> SickLeave? { live(id) }
 
     /// A member's jobs, current ones first.
     func jobs(of member: Member, today: Day = .today) -> [Employment] {
@@ -133,14 +82,6 @@ extension AppModel {
 
     func currentJob(of member: Member, today: Day = .today) -> Employment? {
         jobs(of: member, today: today).first { !$0.hasEnded(today: today) }
-    }
-
-    func sickLeaves(of member: Member) -> [SickLeave] {
-        fetch(SickLeave.self).filter { $0.member === member }.sorted { $0.from > $1.from }
-    }
-
-    func ongoingLeave(of member: Member, today: Day = .today) -> SickLeave? {
-        sickLeaves(of: member).first { $0.spell.isOngoing(today: today) }
     }
 
     // MARK: Forms
@@ -201,10 +142,9 @@ extension AppModel {
         job.notes = draft.notes
     }
 
-    /// Deletes a job; its sick days stay. Undo brings it back with its links.
+    /// Deletes a job, with Undo.
     func delete(_ job: Employment) {
         if jobForm?.editing == job.persistentModelID { jobForm = nil }
-        let leaves = job.sickLeaves.map(\.persistentModelID)
         let copy = EmploymentDraft(job: job)
         let createdAt = job.createdAt
         let name = job.employer
@@ -215,115 +155,9 @@ extension AppModel {
             restored.createdAt = createdAt
             model.context.insert(restored)
             model.apply(copy, to: restored)
-            for id in leaves { model.sickLeave(id)?.job = restored }
             model.save()
             model.notice = nil
         }
-    }
-
-    func newSickLeave(for member: Member? = nil) {
-        closeForms()
-        sickLeaveForm = SickLeaveDraft(member: (member ?? shownMember)?.persistentModelID)
-        sidebar = .household
-    }
-
-    func edit(_ leave: SickLeave) {
-        closeForms()
-        sickLeaveForm = SickLeaveDraft(leave: leave)
-    }
-
-    @discardableResult
-    func saveSickLeaveForm() -> SickLeave? {
-        guard var draft = sickLeaveForm else { return nil }
-        guard draft.isValid else {
-            draft.showErrors = true
-            sickLeaveForm = draft
-            return nil
-        }
-        let leave = sickLeave(draft.editing) ?? {
-            let created = SickLeave(from: Day(draft.from))
-            context.insert(created)
-            return created
-        }()
-        let member = member(draft.member)
-        if leave.member !== member || leave.job == nil {
-            leave.job = member.flatMap { m in jobs(of: m, today: Day(draft.from)).first { !$0.hasEnded(today: Day(draft.from)) } }
-        }
-        leave.member = member
-        leave.from = Day(draft.from)
-        leave.to = draft.hasTo ? Day(draft.to) : nil
-        leave.isAccident = draft.isAccident
-        leave.reason = draft.reason.trimmingCharacters(in: .whitespacesAndNewlines)
-        leave.informed = draft.informed
-        leave.certificateSent = draft.certificateSent
-        leave.notes = draft.notes
-        save()
-        sidebar = .household
-        if let member { householdMember = member.persistentModelID }
-        sickLeaveForm = nil
-        return leave
-    }
-
-    func delete(_ leave: SickLeave) {
-        if sickLeaveForm?.editing == leave.persistentModelID { sickLeaveForm = nil }
-        let c = (leave.member, leave.job, leave.from, leave.to, leave.isAccident, leave.reason, leave.informed,
-                 leave.certificateSent, leave.notes, leave.createdAt)
-        context.delete(leave)
-        save()
-        registerUndo(String(localized: "Delete Sick Days"), notice: String(localized: "Deleted the sick days from \(Formats.date(c.2))")) { model in
-            let l = SickLeave(from: c.2)
-            l.member = c.0; l.job = c.1; l.to = c.3; l.isAccident = c.4; l.reason = c.5; l.informed = c.6
-            l.certificateSent = c.7; l.notes = c.8; l.createdAt = c.9
-            model.context.insert(l)
-            model.save()
-            model.notice = nil
-        }
-    }
-
-    // MARK: Ill today
-
-    /// "Ill today" or "Accident": starts a time off from today, so the steps show. Nothing when already off.
-    @discardableResult
-    func reportSick(_ member: Member, accident: Bool = false, today: Day = .today) -> SickLeave? {
-        guard ongoingLeave(of: member, today: today) == nil else { return nil }
-        let leave = SickLeave(from: today)
-        leave.member = member
-        leave.job = currentJob(of: member, today: today)
-        leave.isAccident = accident
-        context.insert(leave)
-        save()
-        let id = leave.persistentModelID
-        registerUndo(accident ? String(localized: "Accident") : String(localized: "Ill Today"),
-                     notice: String(localized: "\(member.name) is off from today. Get well soon.")) { model in
-            if let leave = model.sickLeave(id) {
-                model.context.delete(leave)
-                model.save()
-            }
-            model.notice = nil
-        }
-        return leave
-    }
-
-    /// "Back at work": today is the last day off.
-    func backAtWork(_ leave: SickLeave, today: Day = .today) {
-        let old = leave.to
-        leave.to = max(leave.from, today)
-        save()
-        let id = leave.persistentModelID
-        registerUndo(String(localized: "Back at Work"),
-                     notice: String(localized: "Back at work after \(Self.daysText(leave.spell.days(today: today))).")) { model in
-            model.sickLeave(id)?.to = old
-            model.save()
-            model.notice = nil
-        }
-    }
-
-    func setDone(_ tick: SickStep.Tick, of leave: SickLeave, _ done: Bool) {
-        switch tick {
-        case .informed: leave.informed = done
-        case .certificate: leave.certificateSent = done
-        }
-        save()
     }
 
     /// "Call Martin Frei before 08:00 on the first day": one whole sentence per way, so it translates.
@@ -346,64 +180,6 @@ extension AppModel {
         case .portal: return String(localized: "Report it in the staff portal or app before \(time) on the first day")
         }
     }
-
-    /// What to do while off sick, in order, with what's done ticked.
-    func steps(for leave: SickLeave, today: Day = .today) -> [SickStep] {
-        var steps: [SickStep] = []
-        if let job = leave.job {
-            let contact = job.firstContact
-            let reach = job.reportBy == .email && !contact.email.isEmpty ? contact.email : (contact.phone.isEmpty ? contact.email : contact.phone)
-            steps.append(SickStep(id: "informed", title: Self.reportRule(job),
-                                  detail: [contact.name, reach].filter { !$0.isEmpty }.joined(separator: " · "),
-                                  isDone: leave.informed, isUrgent: !leave.informed, tick: .informed))
-        } else {
-            steps.append(SickStep(id: "informed", title: String(localized: "Tell your employer"),
-                                  detail: String(localized: "Add the job under Work to see here whom to call."),
-                                  isDone: leave.informed, isUrgent: !leave.informed, tick: .informed))
-        }
-        if leave.isAccident {
-            let insurer = leave.job?.accidentInsurer ?? ""
-            steps.append(SickStep(id: "accident", title: String(localized: "Report the accident to the employer"),
-                                  detail: insurer.isEmpty
-                                    ? String(localized: "They report it to their accident insurer (UVG), e.g. Suva; treatment and pay are covered from there.")
-                                    : String(localized: "They report it to \(insurer); treatment and pay are covered from there."),
-                                  isDone: leave.informed, isUrgent: false, tick: nil))
-        }
-        let day = leave.certificateFromDay
-        let due = leave.spell.certificateDue(fromDay: day)
-        steps.append(SickStep(id: "certificate", title: String(localized: "Doctor’s certificate from day \(day)"),
-                              detail: due <= today
-                                ? String(localized: "Needed now: day \(day) was \(Formats.date(due))")
-                                : String(localized: "Needed if still off on \(Formats.date(due))"),
-                              isDone: leave.certificateSent, isUrgent: leave.spell.needsCertificate(today: today, fromDay: day),
-                              tick: .certificate))
-        if let insurer = leave.job?.sickPayInsurer, !insurer.isEmpty, leave.spell.days(today: today) >= 14 {
-            steps.append(SickStep(id: "sickpay", title: String(localized: "The employer reports a longer absence to \(insurer)"),
-                                  detail: String(localized: "Ask HR whether they have done it; the daily allowance starts after the waiting time."),
-                                  isDone: false, isUrgent: false, tick: nil))
-        }
-        return steps
-    }
-
-    /// A short message to work, ready to paste into a text or email.
-    func sickMessage(for leave: SickLeave, today: Day = .today) -> String {
-        let first = leave.job?.firstContact.name.split(separator: " ").first.map(String.init) ?? ""
-        let greeting = first.isEmpty ? String(localized: "Hello") : String(localized: "Hello \(first)")
-        let body = leave.isAccident
-            ? String(localized: "I’ve had an accident and can’t work today (\(Formats.date(today))).")
-            : String(localized: "I’m ill and can’t work today (\(Formats.date(today))).")
-        let certificate = String(localized: "I’ll keep you posted and send a doctor’s certificate if I’m off from day \(leave.certificateFromDay).")
-        return "\(greeting)\n\n\(body) \(certificate)\n\n\(String(localized: "Kind regards"))\n\(leave.member?.name ?? "")"
-    }
-
-    func copySickMessage(for leave: SickLeave, to pasteboard: NSPasteboard = .general) {
-        pasteboard.clearContents()
-        pasteboard.setString(sickMessage(for: leave), forType: .string)
-        notice = Notice(text: String(localized: "Message copied: paste it into a text or email."))
-    }
-
-    /// "1 day", "3 days".
-    static func daysText(_ n: Int) -> String { Formats.inflected(AttributedString(localized: "^[\(n) day](inflect: true)")) }
 
     /// What the law guarantees without a sick pay insurer, as words, or nil.
     func sickPayLine(for job: Employment, today: Day = .today) -> String? {

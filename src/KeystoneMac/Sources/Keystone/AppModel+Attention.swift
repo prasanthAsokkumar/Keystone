@@ -34,18 +34,6 @@ extension AppModel {
                                        target: n == 1 ? .document(first.persistentModelID) : .bills))
         }
 
-        // Someone off sick: what is still to do.
-        for leave in fetch(SickLeave.self) where leave.spell.isOngoing(today: today) && inView(leave.member) {
-            let needsCertificate = leave.spell.needsCertificate(today: today, fromDay: leave.certificateFromDay)
-            let todo = [leave.informed ? "" : String(localized: "tell work"),
-                        needsCertificate ? String(localized: "certificate needed") : ""].filter { !$0.isEmpty }
-            lines.append(AttentionLine(kind: .sick,
-                                       title: String(localized: "\(name(leave.member)) is off sick · day \(leave.spell.days(today: today))"),
-                                       detail: todo.isEmpty ? String(localized: "Work is told; get well soon")
-                                                            : String(localized: "Still to do: \(todo.joined(separator: ", "))"),
-                                       isUrgent: !todo.isEmpty, target: .sickLeave(leave.persistentModelID)))
-        }
-
         // Tasks due today or before, in one line.
         let tasks = AppModel.ordered(fetch(TaskItem.self).filter {
             !$0.isDone && inView($0.member) && AttentionWindow.task(due: $0.due, today: today)
@@ -177,7 +165,6 @@ extension AttentionKind {
         switch self {
         case .bill: String(localized: "Bills")
         case .inbox: String(localized: "Inbox Scans")
-        case .sick: String(localized: "Off Sick")
         case .task: String(localized: "Tasks")
         case .appointment: String(localized: "Today’s Appointments")
         case .medicine: String(localized: "Medicines")
@@ -192,7 +179,6 @@ extension AttentionKind {
         switch self {
         case .bill: "doc.text"
         case .inbox: "tray"
-        case .sick: "cross.case"
         case .task: "checklist"
         case .appointment: "calendar"
         case .medicine: "pills"

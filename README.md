@@ -66,8 +66,8 @@ Keystone never sends letters or mail and never pays anything. Nothing from the i
 
 ### Overview
 - This Week: seven days with appointments, tasks, bills, payments, deadlines and medicines running out
-- Needs Your Attention: overdue bills, tasks due, notice deadlines, expiring documents and warranties, medicines, sick
-  days, cases to chase and scans waiting; choose which kinds show
+- Needs Your Attention: overdue bills, tasks due, notice deadlines, expiring documents and warranties, medicines, cases
+  to chase and scans waiting; choose which kinds show
 - Cash today, how long the money lasts, this month in and out, and savings this financial year
 - Coming Up for three weeks, and a chart of cash so far and where it is heading
 - Cards can be moved and folded, here and on Insurance
@@ -104,8 +104,8 @@ Keystone never sends letters or mail and never pays anything. Nothing from the i
 ### Home
 - **Household:** a profile per member with health basics to copy for a doctor or babysitter
 - **Medicines:** doses, courses, stock and the day they run out
-- **Work and sick days:** whom to tell and how, when the certificate is due, a message to copy, and totals per year,
-  with the legal minimum of sick pay
+- **Work:** each job with the manager's and HR's contacts, how and by when to report being ill, from which day a doctor's
+  certificate is needed, and the legal minimum of sick pay
 - **Agenda:** tasks, also repeating, and appointments kept in step with a calendar in the Calendar app
 - **Notes:** by project, pinned, saved as you type
 

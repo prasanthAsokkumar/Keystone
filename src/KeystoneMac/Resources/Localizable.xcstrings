@@ -447,32 +447,6 @@
         }
       }
     },
-    "%@ is off from today. Get well soon.": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "%@ fällt ab heute aus. Gute Besserung."
-          }
-        }
-      }
-    },
-    "%@ is off sick · day %lld": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "%@ ist krank · Tag %lld"
-          }
-        },
-        "en": {
-          "stringUnit": {
-            "state": "new",
-            "value": "%1$@ is off sick · day %2$lld"
-          }
-        }
-      }
-    },
     "%@ isn’t over yet: figures include what is planned until 31 December.": {
       "localizations": {
         "de": {
@@ -939,38 +913,6 @@
           "stringUnit": {
             "state": "new",
             "value": "%1$@: at %2$lld, in %3$@ · about %4$@"
-          }
-        }
-      }
-    },
-    "%@: day %lld off sick.": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "%@: Tag %lld krank."
-          }
-        },
-        "en": {
-          "stringUnit": {
-            "state": "new",
-            "value": "%1$@: day %2$lld off sick."
-          }
-        }
-      }
-    },
-    "%@: day %lld off sick. Send it to %@.": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "%@: Tag %lld krank. Schick es an %@."
-          }
-        },
-        "en": {
-          "stringUnit": {
-            "state": "new",
-            "value": "%1$@: day %2$lld off sick. Send it to %3$@."
           }
         }
       }
@@ -2194,16 +2136,6 @@
         }
       }
     },
-    "Add Earlier Sick Days": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Frühere Krankheitstage erfassen"
-          }
-        }
-      }
-    },
     "Add Emergency Fund": {
       "localizations": {
         "de": {
@@ -2330,16 +2262,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Sparziel erfassen"
-          }
-        }
-      }
-    },
-    "Add Sick Days": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Krankheitstage erfassen"
           }
         }
       }
@@ -2790,16 +2712,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Vertrag hinzufügen: %@"
-          }
-        }
-      }
-    },
-    "Add the job under Work to see here whom to call.": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Erfasse die Stelle unter «Arbeit», dann siehst du hier, wen du anrufst."
           }
         }
       }
@@ -3454,16 +3366,6 @@
         }
       }
     },
-    "Ask HR whether they have done it; the daily allowance starts after the waiting time.": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Frag beim HR nach, ob es gemacht ist; das Taggeld beginnt nach der Wartefrist."
-          }
-        }
-      }
-    },
     "Ask before the bill is due. The company may refuse or charge a fee. A guide, not advice.": {
       "localizations": {
         "de": {
@@ -3610,26 +3512,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Jetzt sichern"
-          }
-        }
-      }
-    },
-    "Back at Work": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Wieder bei der Arbeit"
-          }
-        }
-      }
-    },
-    "Back at work after %@.": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Zurück bei der Arbeit nach %@."
           }
         }
       }
@@ -3830,12 +3712,12 @@
         }
       }
     },
-    "Bills the day before and on the day, tasks, notice deadlines 30 and 7 days ahead, important dates, warranties, medicines, doctor’s certificates and pillar 3a, as notifications at this time; appointments at their own reminder.": {
+    "Bills the day before and on the day, tasks, notice deadlines 30 and 7 days ahead, important dates, warranties, medicines and pillar 3a, as notifications at this time; appointments at their own reminder.": {
       "localizations": {
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Rechnungen am Vortag und am Tag selbst, Aufgaben, Kündigungsfristen 30 und 7 Tage vorher, wichtige Daten, Garantien, Medikamente, Arztzeugnisse und Säule 3a als Mitteilung zu dieser Zeit; Termine zu ihrer eigenen Erinnerung."
+            "value": "Rechnungen am Vortag und am Tag selbst, Aufgaben, Kündigungsfristen 30 und 7 Tage vorher, wichtige Daten, Garantien, Medikamente und Säule 3a als Mitteilung zu dieser Zeit; Termine zu ihrer eigenen Erinnerung."
           }
         }
       }
@@ -5004,16 +4886,6 @@
         }
       }
     },
-    "Copy Message to Work": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Nachricht an die Arbeit kopieren"
-          }
-        }
-      }
-    },
     "Copy Summary": {
       "localizations": {
         "de": {
@@ -5040,16 +4912,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Text kopieren"
-          }
-        }
-      }
-    },
-    "Copy a short message to paste into a text or email": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Eine kurze Nachricht kopieren, zum Einfügen in eine SMS oder E-Mail"
           }
         }
       }
@@ -5574,16 +5436,6 @@
         }
       }
     },
-    "Delete Sick Days": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Krankheitstage löschen"
-          }
-        }
-      }
-    },
     "Delete Statement": {
       "localizations": {
         "de": {
@@ -5764,16 +5616,6 @@
         }
       }
     },
-    "Deleted the sick days from %@": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Krankheitstage ab %@ gelöscht"
-          }
-        }
-      }
-    },
     "Deleted the statement of %@": {
       "localizations": {
         "de": {
@@ -5894,32 +5736,12 @@
         }
       }
     },
-    "Doctor’s Certificate Handed In": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Arztzeugnis abgegeben"
-          }
-        }
-      }
-    },
     "Doctor’s certificate from day %lld": {
       "localizations": {
         "de": {
           "stringUnit": {
             "state": "translated",
             "value": "Arztzeugnis ab dem %lld. Tag"
-          }
-        }
-      }
-    },
-    "Doctor’s certificate needed today": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Arztzeugnis heute nötig"
           }
         }
       }
@@ -6380,16 +6202,6 @@
         }
       }
     },
-    "Edit Sick Days": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Krankheitstage bearbeiten"
-          }
-        }
-      }
-    },
     "Edit Statement": {
       "localizations": {
         "de": {
@@ -6416,16 +6228,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Garantie bearbeiten"
-          }
-        }
-      }
-    },
-    "Edit these sick days": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Diese Krankheitstage bearbeiten"
           }
         }
       }
@@ -6562,16 +6364,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Zahlung beenden"
-          }
-        }
-      }
-    },
-    "End the time off today": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Die Abwesenheit heute beenden"
           }
         }
       }
@@ -7600,16 +7392,6 @@
         }
       }
     },
-    "First Day Off": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Erster Tag"
-          }
-        }
-      }
-    },
     "First Letter": {
       "localizations": {
         "de": {
@@ -8172,26 +7954,6 @@
         }
       }
     },
-    "Hello": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Hallo"
-          }
-        }
-      }
-    },
-    "Hello %@": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Hallo %@"
-          }
-        }
-      }
-    },
     "Helsana, Mobiliar…": {
       "localizations": {
         "de": {
@@ -8354,16 +8116,6 @@
           "stringUnit": {
             "state": "new",
             "value": "If you leave them, %1$lld of %2$lld filed papers won’t open from Keystone."
-          }
-        }
-      }
-    },
-    "Ill Today": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Heute krank"
           }
         }
       }
@@ -8864,16 +8616,6 @@
         }
       }
     },
-    "It Was an Accident": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Es war ein Unfall"
-          }
-        }
-      }
-    },
     "It answers your case with %@ (%@)": {
       "localizations": {
         "de": {
@@ -8946,36 +8688,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Gegenstand"
-          }
-        }
-      }
-    },
-    "I’ll keep you posted and send a doctor’s certificate if I’m off from day %lld.": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Ich halte dich auf dem Laufenden und schicke ein Arztzeugnis, falls ich ab dem %lld. Tag fehle."
-          }
-        }
-      }
-    },
-    "I’m ill and can’t work today (%@).": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Ich bin krank und kann heute (%@) nicht arbeiten."
-          }
-        }
-      }
-    },
-    "I’ve had an accident and can’t work today (%@).": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Ich hatte einen Unfall und kann heute (%@) nicht arbeiten."
           }
         }
       }
@@ -9338,16 +9050,6 @@
         }
       }
     },
-    "Kind regards": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Liebe Grüsse"
-          }
-        }
-      }
-    },
     "Krankentaggeld, if any": {
       "localizations": {
         "de": {
@@ -9379,16 +9081,6 @@
       }
     },
     "Last Day": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Letzter Tag"
-          }
-        }
-      }
-    },
-    "Last Day Off": {
       "localizations": {
         "de": {
           "stringUnit": {
@@ -9494,16 +9186,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Dateien dort lassen"
-          }
-        }
-      }
-    },
-    "Leave it off while still off; “Back at Work” on Household ends it.": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Leer lassen, solange die Abwesenheit dauert; «Zurück bei der Arbeit» unter Haushalt beendet sie."
           }
         }
       }
@@ -10130,16 +9812,6 @@
         }
       }
     },
-    "Message copied: paste it into a text or email.": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Nachricht kopiert: Füge sie in eine SMS oder E-Mail ein"
-          }
-        }
-      }
-    },
     "Missing for %@": {
       "localizations": {
         "de": {
@@ -10548,38 +10220,12 @@
         }
       }
     },
-    "Needed if still off on %@": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Nötig, falls du am %@ noch fehlst"
-          }
-        }
-      }
-    },
     "Needed in Retirement": {
       "localizations": {
         "de": {
           "stringUnit": {
             "state": "translated",
             "value": "Bedarf im Ruhestand"
-          }
-        }
-      }
-    },
-    "Needed now: day %lld was %@": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Jetzt nötig: Tag %lld war am %@"
-          }
-        },
-        "en": {
-          "stringUnit": {
-            "state": "new",
-            "value": "Needed now: day %1$lld was %2$@"
           }
         }
       }
@@ -11396,16 +11042,6 @@
         }
       }
     },
-    "No sick days. On a day off ill, click “Ill Today” to see whom to tell and when a doctor’s certificate is due.": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Keine Krankheitstage. Bist du krank, klick auf «Heute krank»: Du siehst, wem du Bescheid gibst und ab wann ein Arztzeugnis nötig ist."
-          }
-        }
-      }
-    },
     "No sick pay insurance entered: the law’s minimum this year of service is about %@ of full pay (Bern scale).": {
       "localizations": {
         "de": {
@@ -11824,48 +11460,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Melde dich vor dem Fälligkeitsdatum und bezahle den Teil, der stimmt. Eine Orientierung, keine Beratung."
-          }
-        }
-      }
-    },
-    "Off Sick": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Krank"
-          }
-        }
-      }
-    },
-    "Off after an accident since %@ · day %lld": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Nach einem Unfall abwesend seit %@ · Tag %lld"
-          }
-        },
-        "en": {
-          "stringUnit": {
-            "state": "new",
-            "value": "Off after an accident since %1$@ · day %2$lld"
-          }
-        }
-      }
-    },
-    "Off ill since %@ · day %lld": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Krank seit %@ · Tag %lld"
-          }
-        },
-        "en": {
-          "stringUnit": {
-            "state": "new",
-            "value": "Off ill since %1$@ · day %2$lld"
           }
         }
       }
@@ -13624,16 +13218,6 @@
         }
       }
     },
-    "Reason": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Grund"
-          }
-        }
-      }
-    },
     "Receipt": {
       "localizations": {
         "de": {
@@ -13986,16 +13570,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Melde dich am ersten Tag im Personalportal oder in der App"
-          }
-        }
-      }
-    },
-    "Report the accident to the employer": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Melde den Unfall dem Arbeitgeber"
           }
         }
       }
@@ -14950,26 +14524,6 @@
         }
       }
     },
-    "Sick Days": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Krankheitstage"
-          }
-        }
-      }
-    },
-    "Sick Days…": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Krankheitstage…"
-          }
-        }
-      }
-    },
     "Sick Pay Insurer": {
       "localizations": {
         "de": {
@@ -15130,26 +14684,6 @@
         }
       }
     },
-    "Start a time off after an accident from today": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Eine Abwesenheit nach einem Unfall ab heute beginnen"
-          }
-        }
-      }
-    },
-    "Start a time off from today and see whom to tell": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Eine Abwesenheit ab heute beginnen und sehen, wen du informieren musst"
-          }
-        }
-      }
-    },
     "Started On": {
       "localizations": {
         "de": {
@@ -15226,16 +14760,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Kommt noch"
-          }
-        }
-      }
-    },
-    "Still to do: %@": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Noch zu tun: %@"
           }
         }
       }
@@ -15570,16 +15094,6 @@
         }
       }
     },
-    "Tell your employer": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Gib dem Arbeitgeber Bescheid"
-          }
-        }
-      }
-    },
     "Term Ends": {
       "localizations": {
         "de": {
@@ -15736,16 +15250,6 @@
         }
       }
     },
-    "The employer reports a longer absence to %@": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Der Arbeitgeber meldet eine längere Abwesenheit der %@"
-          }
-        }
-      }
-    },
     "The end date is before the start.": {
       "localizations": {
         "de": {
@@ -15839,16 +15343,6 @@
       }
     },
     "The last day can’t be before the first.": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Der letzte Tag kann nicht vor dem ersten liegen."
-          }
-        }
-      }
-    },
-    "The last day off can’t be before the first.": {
       "localizations": {
         "de": {
           "stringUnit": {
@@ -16020,12 +15514,12 @@
         }
       }
     },
-    "Their medicines, jobs and sick days are deleted. Their entries, documents and policies stay and become shared.": {
+    "Their medicines and jobs are deleted. Their entries, documents and policies stay and become shared.": {
       "localizations": {
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Medikamente, Stellen und Krankheitstage werden gelöscht. Einträge, Dokumente und Policen bleiben und gehören dann allen."
+            "value": "Medikamente und Stellen werden gelöscht. Einträge, Dokumente und Policen bleiben und gehören dann allen."
           }
         }
       }
@@ -16056,26 +15550,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Sie haben bestätigt"
-          }
-        }
-      }
-    },
-    "They report it to %@; treatment and pay are covered from there.": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Er meldet ihn der %@; von dort werden Behandlung und Lohn bezahlt."
-          }
-        }
-      }
-    },
-    "They report it to their accident insurer (UVG), e.g. Suva; treatment and pay are covered from there.": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Er meldet ihn seiner Unfallversicherung (UVG), z. B. der Suva; von dort werden Behandlung und Lohn bezahlt."
           }
         }
       }
@@ -17446,26 +16920,6 @@
         }
       }
     },
-    "Work Was Told": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Arbeitgeber informiert"
-          }
-        }
-      }
-    },
-    "Work is told; get well soon": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Arbeitgeber ist informiert; gute Besserung"
-          }
-        }
-      }
-    },
     "Workload": {
       "localizations": {
         "de": {
@@ -17808,28 +17262,6 @@
         }
       }
     },
-    "^[%lld day](inflect: true)": {
-      "localizations": {
-        "de": {
-          "variations": {
-            "plural": {
-              "one": {
-                "stringUnit": {
-                  "state": "translated",
-                  "value": "%lld Tag"
-                }
-              },
-              "other": {
-                "stringUnit": {
-                  "state": "translated",
-                  "value": "%lld Tage"
-                }
-              }
-            }
-          }
-        }
-      }
-    },
     "^[%lld debt](inflect: true)": {
       "localizations": {
         "de": {
@@ -18100,16 +17532,6 @@
         }
       }
     },
-    "certificate needed": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Zeugnis nötig"
-          }
-        }
-      }
-    },
     "ended %@": {
       "localizations": {
         "de": {
@@ -18290,16 +17712,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Tablette"
-          }
-        }
-      }
-    },
-    "tell work": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Arbeitgeber informieren"
           }
         }
       }

@@ -3,7 +3,7 @@ import SwiftUI
 import KeystoneKit
 
 /// Household: one profile per member with contacts, health basics and an emergency contact (S-034).
-/// Medicines (S-035), work and sick days (S-036) join the member's page.
+/// Medicines (S-035), and work (S-036) join the member's page.
 struct HouseholdPage: View {
     @Environment(AppModel.self) private var model
     @Query(sort: \Member.createdAt) private var members: [Member]
@@ -24,7 +24,6 @@ struct HouseholdPage: View {
                             .gridProbe("member", area: "household")
                             VStack(alignment: .leading, spacing: Space.lg) {
                                 WorkCard(member: member)
-                                SickDaysCard(member: member)
                             }
                             .gridProbe("work", area: "household-work")
                             .gridArea("household-work", inset: 0)
@@ -70,7 +69,7 @@ struct HouseholdPage: View {
                 model.memberToDelete = nil
             }
         } message: {
-            Text("Their medicines, jobs and sick days are deleted. Their entries, documents and policies stay and become shared.")
+            Text("Their medicines and jobs are deleted. Their entries, documents and policies stay and become shared.")
         }
     }
 

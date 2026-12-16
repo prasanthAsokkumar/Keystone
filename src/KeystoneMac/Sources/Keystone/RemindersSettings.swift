@@ -53,7 +53,7 @@ struct RemindersSettings: View {
         } header: {
             Text("Reminders")
         } footer: {
-            Text("Bills the day before and on the day, tasks, notice deadlines 30 and 7 days ahead, important dates, warranties, medicines, doctor’s certificates and pillar 3a, as notifications at this time; appointments at their own reminder.")
+            Text("Bills the day before and on the day, tasks, notice deadlines 30 and 7 days ahead, important dates, warranties, medicines and pillar 3a, as notifications at this time; appointments at their own reminder.")
                 .font(.footnote).foregroundStyle(.secondary)
         }
         .task { await model.updateReminders() }

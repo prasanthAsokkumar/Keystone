@@ -563,7 +563,7 @@ extension SelfTest {
         if let tablets { model.refill(tablets) }
         check("S-035 Refilled adds one pack, counted today", tablets?.stock == 50 && tablets?.countedOn == .today)
 
-        // S-036 Work and sick days
+        // S-036 Work
         model.newJob(for: patient)
         model.jobForm?.employer = "Selftest Spital"
         model.jobForm?.managerName = "Martin Frei"
@@ -573,20 +573,6 @@ extension SelfTest {
         model.jobForm?.startedOn = Day.today.adding(years: -2).date()
         let job = model.saveJobForm()
         check("S-036 a job is saved with its certificate day", job?.certificateFromDay == 3 && job?.member === patient)
-        let leave = model.reportSick(patient)
-        let steps = leave.map { model.steps(for: $0) } ?? []
-        check("S-036 Ill today starts a time off with the job's steps",
-              leave?.job === job && steps.first?.title.contains("Martin Frei") == true && steps.contains { $0.id == "certificate" })
-        let sickBoard = NSPasteboard(name: NSPasteboard.Name("ch.keystone.native.selftest"))
-        if let leave { model.copySickMessage(for: leave, to: sickBoard) }
-        let message = sickBoard.string(forType: .string) ?? ""
-        sickBoard.releaseGlobally()
-        check("S-036 the message to work greets the manager and names the certificate day",
-              message.hasPrefix("Hello Martin") && message.contains("day 3") && message.hasSuffix("Selftest Patient"))
-        check("S-036 Ill today twice starts nothing new", model.reportSick(patient) == nil)
-        if let leave { model.backAtWork(leave) }
-        check("S-036 Back at work ends it today", leave?.to == .today && model.ongoingLeave(of: patient) == nil)
-        check("S-036 day counts read “1 day” and “3 days”", AppModel.daysText(1) == "1 day" && AppModel.daysText(3) == "3 days")
         check("S-036 Bern scale line without a sick pay insurer", job.flatMap { model.sickPayLine(for: $0) }?.contains("2 months") == true)
 
         // S-037 Person view
@@ -598,8 +584,8 @@ extension SelfTest {
         model.delete(patient)
         check("S-037 deleting the shown member shows everyone again", model.personView == nil)
         check("S-034 deleting a member deletes their medicines", !model.fetch(Medicine.self).contains { $0.name == "Selftest tablets" })
-        check("S-036 deleting a member deletes their jobs and sick days",
-              !model.fetch(Employment.self).contains { $0.employer == "Selftest Spital" } && model.fetch(SickLeave.self).allSatisfy { $0.member != nil })
+        check("S-036 deleting a member deletes their jobs",
+              !model.fetch(Employment.self).contains { $0.employer == "Selftest Spital" })
         model.notice = nil
     }
 }

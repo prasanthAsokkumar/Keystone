@@ -26,7 +26,7 @@ extension SelfTest {
         func clear<T: PersistentModel>(_ type: T.Type) { for item in model.fetch(type) { model.context.delete(item) } }
         clear(Document.self); clear(InsurancePolicy.self); clear(Contract.self); clear(ImportantDate.self)
         clear(Warranty.self); clear(SavingsGoal.self); clear(TaskItem.self); clear(Note.self); clear(Asset.self)
-        clear(PensionAccount.self); clear(Medicine.self); clear(Employment.self); clear(SickLeave.self)
+        clear(PensionAccount.self); clear(Medicine.self); clear(Employment.self)
         clear(Appointment.self); clear(Debt.self)
         for member in model.fetch(Member.self) { member.phone = "" }
         model.save()

@@ -18,9 +18,8 @@ final class Member {
     var emergencyContact: String = ""
     /// Medicines go with the member (S-035).
     @Relationship(deleteRule: .cascade, inverse: \Medicine.member) var medicines: [Medicine] = []
-    /// Jobs and sick days go with the member too (S-036).
+    /// Jobs go with the member too (S-036).
     @Relationship(deleteRule: .cascade, inverse: \Employment.member) var jobs: [Employment] = []
-    @Relationship(deleteRule: .cascade, inverse: \SickLeave.member) var sickLeaves: [SickLeave] = []
     /// Cases stay and become shared (S-066). These inverses make a delete clear the case's link at once; without them
     /// the case would still hold the deleted thing, and reading that ends the app.
     @Relationship(deleteRule: .nullify, inverse: \HandledCase.member) var cases: [HandledCase] = []
@@ -665,7 +664,6 @@ final class Employment {
     var accidentInsurer: String = ""
     var notes: String = ""
     var createdAt: Date = Date.now
-    @Relationship(deleteRule: .nullify, inverse: \SickLeave.job) var sickLeaves: [SickLeave] = []
 
     init(employer: String) {
         self.employer = employer
@@ -679,29 +677,6 @@ final class Employment {
         if !hrName.isEmpty || !hrPhone.isEmpty || !hrEmail.isEmpty { return (hrName, hrPhone, hrEmail) }
         return ("", phone, "")
     }
-}
-
-/// A time off sick or after an accident (S-036).
-@Model
-final class SickLeave {
-    var member: Member?
-    var job: Employment?
-    var from: Day = Day.today
-    /// The last day off; nil while still off.
-    var to: Day?
-    var isAccident: Bool = false
-    var reason: String = ""
-    var informed: Bool = false
-    var certificateSent: Bool = false
-    var notes: String = ""
-    var createdAt: Date = Date.now
-
-    init(from: Day) {
-        self.from = from
-    }
-
-    var spell: SickSpell { SickSpell(from: from, to: to, certificateSent: certificateSent) }
-    var certificateFromDay: Int { job?.certificateFromDay ?? SickPay.usualCertificateDay }
 }
 
 /// Something to do, optionally by a due date and for a member (S-042).

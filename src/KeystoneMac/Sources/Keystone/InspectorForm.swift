@@ -17,7 +17,6 @@ enum InspectorForm: Equatable {
     case member(MemberDraft)
     case medicine(MedicineDraft)
     case job(EmploymentDraft)
-    case sickLeave(SickLeaveDraft)
     case task(TaskDraft)
     case appointment(AppointmentDraft)
     case pension(PensionDraft)
@@ -109,13 +108,6 @@ extension AppModel {
         get { if case .job(let draft) = inspector { draft } else { nil } }
         set {
             if let newValue { inspector = .job(newValue) } else if case .job = inspector { inspector = nil }
-        }
-    }
-
-    var sickLeaveForm: SickLeaveDraft? {
-        get { if case .sickLeave(let draft) = inspector { draft } else { nil } }
-        set {
-            if let newValue { inspector = .sickLeave(newValue) } else if case .sickLeave = inspector { inspector = nil }
         }
     }
 

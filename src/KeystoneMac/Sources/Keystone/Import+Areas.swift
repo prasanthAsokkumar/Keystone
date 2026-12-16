@@ -51,8 +51,6 @@ extension AppModel {
                                       earlier: { "\($0.text("Name"))|\(person($0))" })
         result["Employments"] = missing("Employments", Employment.self, here: { "\($0.employer)|\(name($0.member))" },
                                         earlier: { "\($0.text("Employer"))|\(person($0))" })
-        result["SickLeaves"] = missing("SickLeaves", SickLeave.self, here: { "\($0.from.iso)|\(name($0.member))" },
-                                       earlier: { "\($0.day("From")?.iso ?? "")|\(person($0))" })
         result["Appointments"] = missing("Appointments", Appointment.self, here: { "\($0.title)|\($0.start.timeIntervalSince1970)" },
                                          earlier: { "\($0.text("Title"))|\($0.date("Start")?.timeIntervalSince1970 ?? 0)" })
         return result.filter { !$0.value.isEmpty }
@@ -326,7 +324,6 @@ extension AppModel {
             medicine.prescriptionUntil = row.day("PrescriptionUntil")
             medicine.notes = row.text("Notes")
         }
-        var jobs: [Int: Employment] = [:]
         for row in rows("Employments") {
             let job = track(Employment(employer: row.text("Employer")))
             job.member = member(row)
@@ -347,18 +344,6 @@ extension AppModel {
             job.sickPayInsurer = row.text("SickPayInsurer")
             job.accidentInsurer = row.text("AccidentInsurer")
             job.notes = row.text("Notes")
-            if let id = row.int("Id") { jobs[id] = job }
-        }
-        for row in rows("SickLeaves") {
-            let leave = track(SickLeave(from: row.day("From") ?? .today))
-            leave.member = member(row)
-            leave.job = row.int("EmploymentId").flatMap { jobs[$0] }
-            leave.to = row.day("To")
-            leave.isAccident = row.bool("IsAccident")
-            leave.reason = row.text("Reason")
-            leave.informed = row.bool("Informed")
-            leave.certificateSent = row.bool("CertificateSent")
-            leave.notes = row.text("Notes")
         }
         for row in rows("Appointments") {
             let start = row.date("Start") ?? .now

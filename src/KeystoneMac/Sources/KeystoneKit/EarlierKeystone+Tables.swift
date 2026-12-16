@@ -41,7 +41,7 @@ extension EarlierKeystone {
     public static let otherTables = [
         "People", "Insurance", "Contracts", "ImportantDates", "Warranties", "SavingsGoals", "Tasks", "Notes",
         "Assets", "AssetValues", "AssetUnits", "PensionAccounts", "PensionStatements", "Medicines", "Employments",
-        "SickLeaves", "Appointments", "Documents", "BillInstalments", "Settings",
+        "Appointments", "Documents", "BillInstalments", "Settings",
     ]
 
     public func rows(_ table: String) -> [EarlierRow] { tables[table] ?? [] }

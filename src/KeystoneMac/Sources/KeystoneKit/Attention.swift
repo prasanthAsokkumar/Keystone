@@ -2,7 +2,7 @@ import Foundation
 
 /// What a line of "Needs your attention" is about (S-039). Stored by raw value when hidden, so keep the names.
 public enum AttentionKind: String, Sendable, CaseIterable, Codable {
-    case bill, inbox, sick, task, appointment, medicine, deadline, followUp, date, warranty
+    case bill, inbox, task, appointment, medicine, deadline, followUp, date, warranty
 }
 
 /// When each kind of thing starts to need attention. Pure rules, so they can be tested without a store.
@@ -71,7 +71,7 @@ public struct AttentionItem<Target> {
         self.target = target
     }
 
-    /// Leaves out the hidden kinds; urgent lines first, then in kind order (bills, sick, tasks… warranties).
+    /// Leaves out the hidden kinds; urgent lines first, then in kind order (bills, tasks… warranties).
     public static func arrange(_ items: [AttentionItem], hidden: Set<AttentionKind>) -> [AttentionItem] {
         let order = AttentionKind.allCases
         return items.enumerated()

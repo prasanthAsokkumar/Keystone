@@ -110,7 +110,7 @@ extension AppModel {
         return member
     }
 
-    /// Deletes a member after the person confirmed. Their medicines, jobs and sick days go with them; entries,
+    /// Deletes a member after the person confirmed. Their medicines and jobs go with them; entries,
     /// documents and everything else they had become shared.
     func delete(_ member: Member) {
         if memberForm?.editing == member.persistentModelID { memberForm = nil }

@@ -84,17 +84,6 @@ extension AppModel {
                                                       : String(localized: "Valid until \(until). Ask \(medicine.prescribedBy) for a new one."))
             }
         }
-        for leave in fetch(SickLeave.self) where leave.spell.isOngoing(today: today) && !leave.certificateSent {
-            let day = leave.certificateFromDay
-            let due = leave.spell.certificateDue(fromDay: day)
-            let who = leave.member?.name ?? ""
-            let employer = leave.job?.employer ?? ""
-            slots += Reminders.certificate(key(leave.createdAt), due: due, hour: hour) { _ in
-                (String(localized: "Doctor’s certificate needed today"),
-                 employer.isEmpty ? String(localized: "\(who): day \(day) off sick.")
-                                  : String(localized: "\(who): day \(day) off sick. Send it to \(employer)."))
-            }
-        }
         for handled in handledCases where handled.stage(today: today) == .waiting {
             guard let on = handled.followUpOn, let sent = handled.sentOn else { continue }
             slots += Reminders.caseFollowUp(handled.uuid.uuidString, on: on, hour: hour) { _ in

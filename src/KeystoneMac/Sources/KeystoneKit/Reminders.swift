@@ -3,7 +3,7 @@ import Foundation
 /// One notification to schedule (S-045). `Payload` is whatever the app needs to word it.
 public struct ReminderSlot<Payload> {
     /// Stable and prefixed (bill-, task-, insurance-, contract-, date-, warranty-, appointment-, pillar3a-, medicine-,
-    /// sick-, case-), so scheduling again replaces a reminder instead of adding a second one.
+    /// case-), so scheduling again replaces a reminder instead of adding a second one.
     public var id: String
     public var at: Date
     public var kind: ReminderKind
@@ -15,7 +15,7 @@ public enum ReminderKind: Equatable, Sendable {
     case billTomorrow, billToday, task
     case notice(daysBefore: Int), contractNotice(daysBefore: Int)
     case dateBefore, dateToday, warranty, appointment
-    case medicineRefill, prescription, certificate
+    case medicineRefill, prescription
     case pillar3aMonthEnd, pillar3aDecember
     case caseFollowUp
 }
@@ -86,10 +86,6 @@ public enum Reminders {
                                       kind: .prescription, payload: payload))
         }
         return slots
-    }
-
-    public static func certificate<P>(_ key: String, due: Day, hour: Int, _ payload: P) -> [ReminderSlot<P>] {
-        [ReminderSlot(id: "sick-\(key)-certificate-\(stamp(due))", at: at(due, hour: hour), kind: .certificate, payload: payload)]
     }
 
     /// On the day an answer to a letter is overdue (S-066).
