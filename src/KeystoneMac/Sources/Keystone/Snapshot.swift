@@ -51,6 +51,27 @@ enum Snapshot {
                 model.isLocked = false
                 model.settings.lockOn = false
             }
+            // S-071: the sign-in screen, and a member's own view of every place open to them ("access").
+            for mode in ["light", "dark"] where only == nil || only?.contains("access") == true {
+                NSApp.appearance = NSAppearance(named: mode == "light" ? .aqua : .darkAqua)
+                guard let anna = model.members.first(where: { $0.name == "Anna Meier" }) else { continue }
+                model.setCode("made-up code", of: anna)
+                model.settings.signInsOn = true
+                model.lock()
+                try? await Task.sleep(for: .seconds(1))
+                capture(to: "\(dir)/access-signin-\(mode).png")
+                model.begin(anna)
+                for page in SidebarItem.allCases where model.isOpen(page) {
+                    model.sidebar = page
+                    try? await Task.sleep(for: .seconds(0.8))
+                    capture(to: "\(dir)/access-\(page.rawValue)-\(mode).png")
+                }
+                model.newEntry()
+                try? await Task.sleep(for: .seconds(0.8))
+                capture(to: "\(dir)/access-form-\(mode).png")
+                model.begin(nil)
+                model.settings.signInsOn = false
+            }
             // S-046: search everything, as in reference 48 ("search").
             for mode in ["light", "dark"] where only == nil || only?.contains("search") == true {
                 NSApp.appearance = NSAppearance(named: mode == "light" ? .aqua : .darkAqua)

@@ -749,6 +749,17 @@ Acceptance:
 - [snap] `debts`, `assets` and `netWorth` each show only their own things.
 Status: done (Net Worth adds up everything, so it belongs to neither; it has its own page)
 
+### S-071 Admins and members
+As the admin, I give each household member a sign-in, so they see and change only their own things while I see everything.
+Depends: S-034, S-037, S-051
+UX: Settings ▸ Sign-Ins turns it on (Touch ID or the Mac's password) and sets each person's role and code. The window then
+asks who is there; ⌘L signs out. A member's sidebar, menus, search, forms and cards hold only what is theirs.
+Acceptance:
+- [unit] Codes are kept as a salted slow hash; wrong codes wait longer and longer; shared things are never a member's.
+- [selftest] With the same things of a member, of someone else and shared: places, tabs, search, links, forms, new items, attention, widget and settings give a member only their own; an admin gets everything back; signing out leaves nothing open or undoable.
+- [snap] `access` shows the sign-in and every place open to a member; `settings-access` the roles.
+Status: done (it hides things inside Keystone; the papers and the database stay files of the one macOS account)
+
 ## Dropped
 
 - 25-settings-reminders-calendar.png: the member list in Settings repeats the Household page; members are added only there (S-034).

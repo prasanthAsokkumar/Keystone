@@ -125,7 +125,11 @@ extension AppModel {
         writeWidget()
         let plan = settings.remindersOn ? reminderPlan() : []
         plannedReminders = plan
-        await notifications.replace(with: plan)
+        // Everyone at this Mac sees a notification, so with sign-ins on it doesn't say what or whose (S-071).
+        await notifications.replace(with: !settings.signInsOn ? plan : plan.map {
+            PlannedNotification(id: $0.id, at: $0.at, title: String(localized: "Something is due"),
+                                body: String(localized: "Sign in to Keystone to see it."))
+        })
     }
 
     /// Turns reminders on (asking macOS first) or off. False when macOS refused.

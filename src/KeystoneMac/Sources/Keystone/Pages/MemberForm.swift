@@ -45,7 +45,7 @@ struct MemberForm: View {
                 Text("Kept only on this Mac. “Copy” on Household gives these as text for a doctor or a form.")
             }
             Section {
-                FormButtons(isNew: draft.editing == nil,
+                FormButtons(isNew: draft.editing == nil, canDelete: !model.isRestricted,
                             delete: { model.memberToDelete = draft.editing },
                             cancel: { model.memberForm = nil },
                             save: { model.saveMemberForm() })

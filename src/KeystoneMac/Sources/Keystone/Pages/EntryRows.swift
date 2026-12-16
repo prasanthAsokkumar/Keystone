@@ -16,13 +16,14 @@ nonisolated struct EntryRow: Identifiable, Hashable, Sendable {
     let date: Day
     let endDate: Day?
 
-    @MainActor init(_ entry: Entry, mainAccount: Account?) {
+    @MainActor init(_ entry: Entry, mainAccount: Account?, showsAccount: Bool = true) {
         id = entry.persistentModelID
         summary = entry.summary
         category = entry.category
         recurrence = entry.recurrence
         kind = entry.kind
-        account = (entry.account ?? mainAccount)?.name ?? ""
+        // The accounts are the admin's (S-071).
+        account = showsAccount ? (entry.account ?? mainAccount)?.name ?? "" : ""
         toAccount = entry.toAccount?.name ?? ""
         member = entry.member?.name ?? String(localized: "Shared")
         amount = entry.amount

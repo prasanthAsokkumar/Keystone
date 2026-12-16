@@ -30,8 +30,8 @@ struct DocumentForm: View {
                     ForEach(DocumentKind.allCases, id: \.self) { Text($0.title).tag($0) }
                 }
                 Picker("Member", selection: binding.member) {
-                    Text("Household").tag(PersistentIdentifier?.none)
-                    ForEach(members) { Text($0.name).tag(PersistentIdentifier?.some($0.persistentModelID)) }
+                    if !model.isRestricted { Text("Household").tag(PersistentIdentifier?.none) }
+                    ForEach(model.visible(members)) { Text($0.name).tag(PersistentIdentifier?.some($0.persistentModelID)) }
                 }
                 TextField("Title", text: binding.title, prompt: Text(draft.kind.title))
                     .focused($titleFocused)

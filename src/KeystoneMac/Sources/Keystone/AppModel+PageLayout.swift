@@ -3,9 +3,10 @@ import KeystoneKit
 
 /// Cards that move and fold (S-063): Overview and Insurance keep their order and folds with the household's settings.
 extension AppModel {
-    func pageLayout(_ page: LayoutPage) -> PageLayout { PageLayouts.read(settings.pageLayout, page: page) }
+    func pageLayout(_ page: LayoutPage) -> PageLayout { isRestricted ? PageLayout() : PageLayouts.read(settings.pageLayout, page: page) }
 
     private func setLayout(_ layout: PageLayout, of page: LayoutPage) {
+        guard !isRestricted else { return } // the layout is the admin's
         settings.pageLayout = PageLayouts.write(layout, page: page, into: settings.pageLayout)
         save()
     }

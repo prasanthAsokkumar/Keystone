@@ -348,12 +348,12 @@ private struct WarrantyRow: View {
         .hoverFill()
         .onTapGesture(count: 2) { model.edit(warranty) }
         .contextMenu {
-            if let receipt = warranty.receipt {
+            if let receipt = warranty.receipt, model.mayRead(receipt.member) {
                 Button("Open Receipt") { model.open(receipt) }
                     .disabled(!model.filer.exists(receipt.path))
                 Divider()
             }
-            if warranty.until >= today { Button("Claim on It…") { model.claim(on: warranty) } }
+            if warranty.until >= today, !model.isRestricted { Button("Claim on It…") { model.claim(on: warranty) } }
             Button("Edit") { model.edit(warranty) }
             Button("Delete", role: .destructive) { model.delete([warranty]) }
         }

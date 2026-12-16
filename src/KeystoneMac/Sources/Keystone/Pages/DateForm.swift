@@ -24,8 +24,8 @@ struct DateForm: View {
                 TextField("Title", text: binding.title, prompt: Text(draft.kind.title))
                     .focused($titleFocused)
                 Picker("Member", selection: binding.member) {
-                    Text("Household").tag(PersistentIdentifier?.none)
-                    ForEach(members) { Text($0.name).tag(PersistentIdentifier?.some($0.persistentModelID)) }
+                    if !model.isRestricted { Text("Household").tag(PersistentIdentifier?.none) }
+                    ForEach(model.visible(members)) { Text($0.name).tag(PersistentIdentifier?.some($0.persistentModelID)) }
                 }
                 DatePicker(draft.kind == .passport || draft.kind == .idCard || draft.kind == .drivingLicence ? "Valid Until" : "Date",
                            selection: binding.date, displayedComponents: .date)

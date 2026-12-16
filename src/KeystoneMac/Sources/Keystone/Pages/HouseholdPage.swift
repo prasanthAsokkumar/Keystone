@@ -48,19 +48,21 @@ struct HouseholdPage: View {
         .navigationTitle("Household")
         .navigationSubtitle(shown?.name ?? "")
         .toolbar {
-            if members.count > 1 {
+            if model.visible(members).count > 1 {
                 ToolbarItem(placement: .principal) {
                     Picker("Member", selection: Binding { shown?.persistentModelID } set: { model.householdMember = $0 }) {
-                        ForEach(members) { Text($0.name).tag(PersistentIdentifier?.some($0.persistentModelID)) }
+                        ForEach(model.visible(members)) { Text($0.name).tag(PersistentIdentifier?.some($0.persistentModelID)) }
                     }
                     .pickerStyle(.segmented)
                     .labelsHidden()
                     .help("Whose page to show")
                 }
             }
-            ToolbarItem {
-                Button("Add Household Member", systemImage: "person.badge.plus") { model.newMember() }
-                    .help("Add a household member")
+            if !model.isRestricted {
+                ToolbarItem {
+                    Button("Add Household Member", systemImage: "person.badge.plus") { model.newMember() }
+                        .help("Add a household member")
+                }
             }
         }
         .confirmationDialog(deleteTitle, isPresented: Binding { model.memberToDelete != nil } set: { if !$0 { model.memberToDelete = nil } }) {
@@ -103,7 +105,9 @@ private struct ProfileCard: View {
         }
         .contextMenu {
             Button("Edit") { model.edit(member) }
-            Button("Delete…", role: .destructive) { model.memberToDelete = member.persistentModelID }
+            if !model.isRestricted {
+                Button("Delete…", role: .destructive) { model.memberToDelete = member.persistentModelID }
+            }
         }
     }
 }

@@ -12,11 +12,12 @@ extension AppModel {
     /// The pension account a new statement goes to: the person view's member's first, else the first.
     var statementAccount: PensionAccount? {
         let all = pensionAccounts
-        return all.first { personView != nil && $0.member?.persistentModelID == personView } ?? all.first
+        return all.first { personView != nil && $0.member?.persistentModelID == personView } ?? (isRestricted ? nil : all.first)
     }
 
     func canCreate(_ thing: NewThing) -> Bool {
-        switch thing {
+        guard !isRestricted || thing.isOpenToMembers else { return false }
+        return switch thing {
         case .transfer: accounts.count >= 2
         case .medicine, .job: !members.isEmpty
         case .pensionStatement: statementAccount != nil

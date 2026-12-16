@@ -27,7 +27,8 @@ struct InsurancePage: View {
                 }
                 .gridProbe("tiles", area: "insurance")
                 SectionStack(page: .insurance) { key in
-                    switch key {
+                    if model.isRestricted, !LayoutPage.cardsForMembers.contains(key) { return nil }
+                    return switch key {
                     case "policies": AnyView(policiesCard(today: today))
                     case "healthCosts": AnyView(HealthCostsCard().gridProbe("health-costs", area: "insurance"))
                     case "cover": AnyView(YourCoverCard().gridProbe("cover", area: "insurance"))
@@ -51,11 +52,13 @@ struct InsurancePage: View {
 
     private func policiesCard(today: Day) -> some View {
         DashboardCard("Policies") {
+            if !model.isRestricted {
             Button("Check Filed Papers", systemImage: "doc.text.magnifyingglass") { model.checkFiledPapers() }
                 .labelStyle(.iconOnly)
                 .buttonStyle(.borderless)
                 .disabled(model.paperCheck != nil)
                 .help("Save policies and premiums from insurance papers filed earlier (File ▸ Check Filed Insurance Papers, Shift-Command-K)")
+            }
             if ordered.count > 1 { SortMenu(list: .policies, options: SortOptions.policies(today: today)) }
         } content: {
             if let status = model.paperCheck {
@@ -178,7 +181,7 @@ struct HealthCostsCard: View {
     @State private var year = Day.today.year
 
     var body: some View {
-        let rows = members.map { ($0, figures(for: $0)) }.filter { $0.1.total > 0 || $0.1.maximum != nil }
+        let rows = model.visible(members).map { ($0, figures(for: $0)) }.filter { $0.1.total > 0 || $0.1.maximum != nil }
         DashboardCard("Health Costs") {
             HStack(spacing: Space.xs) {
                 Button("Previous Year", systemImage: "chevron.left") { year -= 1 }

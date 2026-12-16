@@ -25,7 +25,7 @@ struct AppointmentsTab: View {
                             Text("Nothing planned.").foregroundStyle(.secondary)
                         }
                     }
-                    CalendarCard()
+                    if !model.isRestricted { CalendarCard() }
                 }
                 .gridProbe("tiles", area: "appointments")
                 HStack(spacing: Space.sm) {
@@ -154,8 +154,8 @@ struct AppointmentForm: View {
                 }
                 FormError(text: draft.timeError, shown: draft.showErrors)
                 Picker("Who", selection: binding.member) {
-                    Text("Shared").tag(PersistentIdentifier?.none)
-                    ForEach(members) { Text($0.name).tag(PersistentIdentifier?.some($0.persistentModelID)) }
+                    if !model.isRestricted { Text("Shared").tag(PersistentIdentifier?.none) }
+                    ForEach(model.visible(members)) { Text($0.name).tag(PersistentIdentifier?.some($0.persistentModelID)) }
                 }
                 TextField("Where", text: binding.place, prompt: Text("Like Dental practice, Bahnhofstrasse 12"))
                 Picker("Remind Me", selection: binding.reminder) {

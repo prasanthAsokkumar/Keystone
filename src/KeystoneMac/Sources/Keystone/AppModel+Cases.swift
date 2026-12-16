@@ -29,8 +29,8 @@ extension AppModel {
     }
 
     /// A running policy or contract that goes on unless it is cancelled.
-    func canCancel(_ policy: InsurancePolicy, today: Day = .today) -> Bool { policy.renews && !policy.insurer.isEmpty }
-    func canCancel(_ contract: Contract, today: Day = .today) -> Bool { contract.termEnd == nil || contract.renews }
+    func canCancel(_ policy: InsurancePolicy, today: Day = .today) -> Bool { !isRestricted && policy.renews && !policy.insurer.isEmpty }
+    func canCancel(_ contract: Contract, today: Day = .today) -> Bool { !isRestricted && (contract.termEnd == nil || contract.renews) }
 
     // MARK: Starting
 

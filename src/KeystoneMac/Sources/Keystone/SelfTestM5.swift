@@ -6,6 +6,7 @@ import KeystoneKit
 extension SelfTest {
     static func runM5(_ model: AppModel) async {
         await runLock(model)
+        await runAccess(model)
         await runBackup(model)
         await runInbox(model)
     }

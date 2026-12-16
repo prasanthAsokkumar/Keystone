@@ -167,12 +167,12 @@ extension AppModel {
     /// Every notice deadline of the next 12 months, contracts' and insurance policies' together.
     func deadlinesNextYear(today: Day = .today) -> [(item: DeadlineItem, open: () -> Void)] {
         var rows: [(DeadlineItem, () -> Void)] = []
-        for contract in contracts {
+        for contract in contracts where mayRead(contract.member) {
             guard let next = contract.nextDeadline(today: today) else { continue }
             rows.append((DeadlineItem(title: contract.provider, detail: Self.detail(contract.kind.title, contract.member),
                                       cancelBy: next.cancelBy, end: next.end), { [weak self] in self?.edit(contract) }))
         }
-        for policy in policies {
+        for policy in policies where mayRead(policy.member) {
             guard let next = policy.nextDeadline(today: today) else { continue }
             rows.append((DeadlineItem(title: policy.insurer, detail: Self.detail(policy.kind.title, policy.member),
                                       cancelBy: next.cancelBy, end: next.end), { [weak self] in self?.edit(policy) }))

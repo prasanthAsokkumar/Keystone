@@ -28,7 +28,8 @@ struct SectionStack: View {
         let cards = layout.arranged(page.sections).compactMap { key in card(key).map { (key, $0) } }
         let shown = cards.map(\.0)
         ForEach(cards, id: \.0) { key, view in
-            view.environment(\.pageSection, PageSection(page: page, key: key, folded: layout.folded.contains(key),
+            // The layout is the admin's, so a member's cards don't fold or move (S-071).
+            view.environment(\.pageSection, model.isRestricted ? nil : PageSection(page: page, key: key, folded: layout.folded.contains(key),
                                                         canMoveUp: PageLayout.canMove(key, by: -1, shown: shown),
                                                         canMoveDown: PageLayout.canMove(key, by: 1, shown: shown)))
         }

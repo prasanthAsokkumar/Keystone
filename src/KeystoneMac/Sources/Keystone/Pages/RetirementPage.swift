@@ -165,7 +165,7 @@ struct Pillar3aCard: View {
     var body: some View {
         let _ = entries.count
         let today = Day.today
-        let years = model.pillar3aYear(today: today)
+        let years = model.pillar3aYear(today: today).filter { model.mayRead($0.member) }
         if !years.isEmpty {
             DashboardCard("Pillar 3a in \(String(today.year))") {
                 VStack(spacing: 0) {

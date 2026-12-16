@@ -123,6 +123,9 @@ Keystone never sends letters or mail and never pays anything. Nothing from the i
 - Undo, a shortcut for the main actions, light and dark mode, and a choice of accent colors
 - English and German (Swiss spelling)
 - App lock with Touch ID or the Mac password; it locks when the Mac does
+- Sign-ins for the household: admins see everything, members see and change only the things with their name. Each person
+  has a code; the Mac's owner opens it with Touch ID. It hides things inside Keystone: the papers and the database stay
+  readable to anyone using the same macOS account
 - A backup a day, the last 30 kept, with restore
 - Import from the earlier Keystone, which only reads its data
 
@@ -143,7 +146,7 @@ Keystone never sends letters or mail and never pays anything. Nothing from the i
 | ⌘O / ⇧⌘O / ⌥⌘O | Add documents / review the inbox / approve all ready papers |
 | ⇧⌘I | Import a bank statement |
 | ⌘E / ⌘K | Edit the selected item / mark a bill paid |
-| ⌘L | Lock Keystone |
+| ⌘L | Lock Keystone, or sign out |
 
 ## Install
 

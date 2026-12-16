@@ -88,7 +88,7 @@ reverse. Labels follow GLOSSARY.md (Title Case in English).
 | | Match Bank Balance… | | Accounts |
 | | Ill Today, Back at Work | | Household |
 | Window | Minimize, Zoom, Bring All to Front | system | |
-| | Lock Keystone | ⌘L | S-051 |
+| | Lock Keystone, or Sign Out with sign-ins on | ⌘L | S-051, S-071 |
 | Help | Keystone Help, Keyboard Shortcuts | | Shortcut list |
 
 - Context menus on every row repeat that row's Item and Edit commands (Edit, Mark Paid, Change One Time…,

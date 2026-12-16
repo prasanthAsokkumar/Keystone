@@ -79,6 +79,7 @@ extension AppModel {
     }
 
     func exportYear(asPDF: Bool) {
+        guard !isRestricted else { return }
         let report = yearReport()
         let panel = NSSavePanel()
         panel.allowedContentTypes = [asPDF ? .pdf : .commaSeparatedText]

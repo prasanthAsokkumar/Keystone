@@ -111,7 +111,7 @@ extension AppModel {
         let title = quickTask.title.trimmingCharacters(in: .whitespaces)
         guard !title.isEmpty else { return nil }
         let task = TaskItem(title: title, due: quickTask.due.day(today: today))
-        task.member = member(quickTask.member)
+        task.member = member(memberSession ?? quickTask.member)
         context.insert(task)
         save()
         quickTask.title = ""

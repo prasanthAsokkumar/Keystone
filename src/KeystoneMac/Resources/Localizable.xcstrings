@@ -2900,6 +2900,36 @@
         }
       }
     },
+    "Admin": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Admin"
+          }
+        }
+      }
+    },
+    "Admin, with Touch ID or the Mac’s password": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Admin, mit Touch ID oder dem Passwort des Mac"
+          }
+        }
+      }
+    },
+    "Again": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Wiederholen"
+          }
+        }
+      }
+    },
     "Agenda": {
       "localizations": {
         "de": {
@@ -3482,6 +3512,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Um"
+          }
+        }
+      }
+    },
+    "At least %lld characters. Keystone can’t show it later, but an admin can set a new one.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mindestens %lld Zeichen. Keystone kann ihn später nicht anzeigen, aber ein Admin kann einen neuen festlegen."
           }
         }
       }
@@ -4322,6 +4362,16 @@
         }
       }
     },
+    "Change Code…": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Code ändern …"
+          }
+        }
+      }
+    },
     "Change Member": {
       "localizations": {
         "de": {
@@ -4494,6 +4544,16 @@
         }
       }
     },
+    "Choose Your Name": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Wähle deinen Namen"
+          }
+        }
+      }
+    },
     "Choose a Repeating Entry": {
       "localizations": {
         "de": {
@@ -4660,6 +4720,26 @@
           "stringUnit": {
             "state": "translated",
             "value": "Fall mit %@ geschlossen"
+          }
+        }
+      }
+    },
+    "Code": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Code"
+          }
+        }
+      }
+    },
+    "Code for %@": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Code für %@"
           }
         }
       }
@@ -7034,6 +7114,16 @@
         }
       }
     },
+    "Everyone Signs In": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Alle melden sich an"
+          }
+        }
+      }
+    },
     "Everything found shows again": {
       "localizations": {
         "de": {
@@ -8828,6 +8918,16 @@
         }
       }
     },
+    "Keystone asks who you are when it opens, when the Mac locks or sleeps, and with ⌘L.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Keystone fragt, wer du bist: beim Öffnen, wenn der Mac gesperrt wird oder schläft, und mit ⌘L."
+          }
+        }
+      }
+    },
     "Keystone can’t save files in this folder. The documents folder is still the old one.": {
       "localizations": {
         "de": {
@@ -9792,6 +9892,16 @@
         }
       }
     },
+    "Members see and change only the things with their name. Shared things, accounts, totals, net worth, planning, taxes, notes, imports, exports and settings are for admins.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mitglieder sehen und ändern nur, was ihren Namen trägt. Gemeinsames, Konten, Summen, Vermögen, Planung, Steuern, Notizen, Importe, Exporte und Einstellungen sind für Admins."
+          }
+        }
+      }
+    },
     "Membership": {
       "localizations": {
         "de": {
@@ -10240,6 +10350,16 @@
         }
       }
     },
+    "Needs a code to sign in": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Braucht einen Code zum Anmelden"
+          }
+        }
+      }
+    },
     "Net Worth": {
       "localizations": {
         "de": {
@@ -10346,6 +10466,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Neuer Fall"
+          }
+        }
+      }
+    },
+    "New Code": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Neuer Code"
           }
         }
       }
@@ -10778,6 +10908,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Keine Sparziele"
+          }
+        }
+      }
+    },
+    "No Sign-In": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Keine Anmeldung"
           }
         }
       }
@@ -11706,6 +11846,26 @@
         }
       }
     },
+    "Open as Admin": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Als Admin öffnen"
+          }
+        }
+      }
+    },
+    "Open as Admin with Touch ID": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Als Admin mit Touch ID öffnen"
+          }
+        }
+      }
+    },
     "Open the scan": {
       "localizations": {
         "de": {
@@ -11922,6 +12082,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Heute geschuldet"
+          }
+        }
+      }
+    },
+    "Owner of This Mac": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Besitzer dieses Mac"
           }
         }
       }
@@ -12536,6 +12706,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Renten und Erspartes decken es"
+          }
+        }
+      }
+    },
+    "People": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Personen"
           }
         }
       }
@@ -14144,6 +14324,26 @@
         }
       }
     },
+    "Set Code": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Code festlegen"
+          }
+        }
+      }
+    },
+    "Set Code…": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Code festlegen …"
+          }
+        }
+      }
+    },
     "Set Up…": {
       "localizations": {
         "de": {
@@ -14534,6 +14734,76 @@
         }
       }
     },
+    "Sign In": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Anmelden"
+          }
+        }
+      }
+    },
+    "Sign In to Keystone": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bei Keystone anmelden"
+          }
+        }
+      }
+    },
+    "Sign Out": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Abmelden"
+          }
+        }
+      }
+    },
+    "Sign in to Keystone to see it.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Melde dich bei Keystone an, um es zu sehen."
+          }
+        }
+      }
+    },
+    "Sign out, so someone else can sign in (Command-L)": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Abmelden, damit sich jemand anderes anmelden kann (Befehl-L)"
+          }
+        }
+      }
+    },
+    "Sign-Ins": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Anmeldung"
+          }
+        }
+      }
+    },
+    "Sign-ins stay off: Touch ID or your password wasn’t confirmed.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Die Anmeldung bleibt aus: Touch ID oder dein Passwort wurde nicht bestätigt."
+          }
+        }
+      }
+    },
     "Skip": {
       "localizations": {
         "de": {
@@ -14610,6 +14880,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Etwas anderes …"
+          }
+        }
+      }
+    },
+    "Something is due": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Etwas ist fällig"
           }
         }
       }
@@ -15120,6 +15400,16 @@
         }
       }
     },
+    "That code isn’t right.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dieser Code stimmt nicht."
+          }
+        }
+      }
+    },
     "The Defect": {
       "localizations": {
         "de": {
@@ -15494,6 +15784,16 @@
         }
       }
     },
+    "The two codes are not the same.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Die beiden Codes sind nicht gleich."
+          }
+        }
+      }
+    },
     "Their Answer": {
       "localizations": {
         "de": {
@@ -15630,6 +15930,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Dieser Ordner liegt in Keystones Ordner Inbox, Deleted oder Backups. Wähle einen anderen."
+          }
+        }
+      }
+    },
+    "This hides things inside Keystone. The papers in the documents folder and Keystone’s data stay readable to anyone who uses this macOS account, and whoever knows its password can open Keystone as admin.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Das verbirgt Dinge in Keystone. Die Papiere im Dokumentenordner und die Daten von Keystone bleiben für alle lesbar, die dieses macOS-Konto benutzen, und wer dessen Passwort kennt, kann Keystone als Admin öffnen."
           }
         }
       }
@@ -15826,6 +16136,16 @@
         }
       }
     },
+    "Too many wrong codes. Try again at %@.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Zu viele falsche Codes. Versuche es um %@ wieder."
+          }
+        }
+      }
+    },
     "Topic": {
       "localizations": {
         "de": {
@@ -15852,6 +16172,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Steuern total für %@"
+          }
+        }
+      }
+    },
+    "Touch ID or the password of this Mac opens everything.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Touch ID oder das Passwort dieses Mac öffnet alles."
           }
         }
       }
@@ -16328,6 +16658,16 @@
         }
       }
     },
+    "Use at least %lld characters.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nimm mindestens %lld Zeichen."
+          }
+        }
+      }
+    },
     "Use the usual amount on %@ again": {
       "localizations": {
         "de": {
@@ -16780,6 +17120,16 @@
         }
       }
     },
+    "Who Are You?": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Wer bist du?"
+          }
+        }
+      }
+    },
     "Who Does It": {
       "localizations": {
         "de": {
@@ -17132,6 +17482,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Deine Schulden"
+          }
+        }
+      }
+    },
+    "Your code": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dein Code"
           }
         }
       }
@@ -17722,6 +18082,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Heute"
+          }
+        }
+      }
+    },
+    "turn on sign-ins": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "die Anmeldung einschalten"
           }
         }
       }

@@ -32,26 +32,31 @@ struct KeystoneCommands: Commands {
                     .keyboardShortcut("o")
                 Button("Review Inbox") { model.reviewInbox() }
                     .keyboardShortcut("o", modifiers: [.command, .shift])
+                    .disabled(model.isRestricted)
                 Button("Approve All Ready Papers") { model.approve(model.readyMail) }
                     .keyboardShortcut("o", modifiers: [.command, .option])
-                    .disabled(model.readyMail.isEmpty)
+                    .disabled(model.readyMail.isEmpty || model.isRestricted)
                 Button("Import Bank Statement…") { model.importStatement() }
                     .keyboardShortcut("i", modifiers: [.command, .shift])
+                    .disabled(model.isRestricted)
                 Button("Check Filed Insurance Papers") { model.checkFiledPapers() }
                     .keyboardShortcut("k", modifiers: [.command, .shift])
-                    .disabled(model.paperCheck != nil)
+                    .disabled(model.paperCheck != nil || model.isRestricted)
                 Button("Sync with Calendar Now") { model.syncCalendar() }
                     .keyboardShortcut("s", modifiers: [.command, .control])
-                    .disabled(model.syncCalendarID == nil)
+                    .disabled(model.syncCalendarID == nil || model.isRestricted)
                 Button("Update Prices Now") { Task { await model.updatePrices(force: true) } }
                     .keyboardShortcut("p", modifiers: [.command, .control])
-                    .disabled(!model.livePricesOn || model.fetchingPrices)
+                    .disabled(!model.livePricesOn || model.fetchingPrices || model.isRestricted)
                 Divider()
                 Button("Import from Earlier Keystone…") { model.showImport = true }
+                    .disabled(model.isRestricted)
                 Divider()
                 Button("Export Year as CSV…") { model.exportYear(asPDF: false) }
                     .keyboardShortcut("e", modifiers: [.command, .shift])
+                    .disabled(model.isRestricted)
                 Button("Export Year Summary as PDF…") { model.exportYear(asPDF: true) }
+                    .disabled(model.isRestricted)
             }
             .disabled(model.isLocked)
         }
@@ -95,9 +100,9 @@ struct KeystoneCommands: Commands {
                     .disabled(model.currentLayoutPage.map { model.pageLayout($0).isDefault } ?? true)
                 Divider()
                 Menu("Show") {
-                    Toggle("Everyone", isOn: Binding { model.personView == nil } set: { if $0 { model.show(person: nil) } })
-                        .keyboardShortcut("0", modifiers: [.command, .option])
-                    ForEach(Array(model.members.prefix(9).enumerated()), id: \.element.id) { index, member in
+                    if !model.isRestricted { Toggle("Everyone", isOn: Binding { model.personView == nil } set: { if $0 { model.show(person: nil) } })
+                        .keyboardShortcut("0", modifiers: [.command, .option]) }
+                    ForEach(Array(model.visible(model.members).prefix(9).enumerated()), id: \.element.id) { index, member in
                         Toggle(member.name, isOn: Binding { model.personView == member.persistentModelID } set: { if $0 { model.show(person: member) } })
                             .keyboardShortcut(KeyEquivalent(Character("\(index + 1)")), modifiers: [.command, .option])
                     }
@@ -109,7 +114,7 @@ struct KeystoneCommands: Commands {
 
         CommandGroup(after: .windowArrangement) {
             Divider()
-            Button("Lock Keystone") { model.lock() }
+            Button(model.settings.signInsOn ? String(localized: "Sign Out") : String(localized: "Lock Keystone")) { model.lock() }
                 .keyboardShortcut("l")
                 .disabled(!model.isLockOn || model.isLocked)
         }
@@ -118,7 +123,7 @@ struct KeystoneCommands: Commands {
             // Nothing acts on the data past the lock (S-051).
             Group {
                 ForEach(SidebarSection.allCases, id: \.self) { section in
-                    ForEach(section.places) { place in
+                    ForEach(model.places(in: section)) { place in
                         Button(String(localized: place.title)) { model.sidebar = place }
                             .keyboardShortcut(place.shortcut)
                     }
@@ -131,8 +136,10 @@ struct KeystoneCommands: Commands {
         CommandMenu("Item") {
             // Nothing acts on the data past the lock (S-051).
             Group {
-                Menu("Handle It") { HandleMenu(given: model) }
-                Divider()
+                if !model.isRestricted, !model.isLocked {
+                    Menu("Handle It") { HandleMenu(given: model) }
+                    Divider()
+                }
                 Button("Edit") { model.editSelection() }
                     .keyboardShortcut("e")
                     .disabled(model.currentSelection.count != 1)

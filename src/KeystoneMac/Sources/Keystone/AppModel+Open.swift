@@ -16,6 +16,7 @@ enum ItemLink: Equatable {
 extension AppModel {
     /// Goes to the thing's place and opens its form.
     func open(_ link: ItemLink) {
+        guard !isLocked, mayOpen(link) else { return }
         closeForms()
         switch link {
         case .document(let id):

@@ -24,6 +24,28 @@ struct PersonPicker: View {
     }
 }
 
+/// The sidebar's bottom: the person view for an admin, or who is signed in, with Sign Out (S-071).
+struct SidebarFooter: View {
+    @Environment(AppModel.self) private var model
+
+    var body: some View {
+        if let id = model.memberSession {
+            HStack(spacing: Space.sm) {
+                Label(model.member(id)?.name ?? "", systemImage: "person.crop.circle").lineLimit(1)
+                Spacer()
+                Button("Sign Out", systemImage: "rectangle.portrait.and.arrow.right") { model.lock() }
+                    .labelStyle(.iconOnly)
+                    .buttonStyle(.borderless)
+                    .help("Sign out, so someone else can sign in (Command-L)")
+            }
+            .padding(.horizontal, Space.lg)
+            .padding(.bottom, Space.md)
+        } else {
+            PersonPicker()
+        }
+    }
+}
+
 /// The bar under the toolbar while the person view is on, so a short list never looks like missing data.
 struct PersonViewBar: View {
     @Environment(AppModel.self) private var model

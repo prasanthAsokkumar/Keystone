@@ -17,7 +17,7 @@ struct TransactionsPage: View {
     }
     private var allRows: [EntryRow] {
         let main = orderedAccounts.first
-        return entries.filter { model.inView($0.member) }.filter(tab.lists).map { EntryRow($0, mainAccount: main) }
+        return entries.filter { model.inView($0.member) }.filter(tab.lists).map { EntryRow($0, mainAccount: main, showsAccount: !model.isRestricted) }
     }
 
     var body: some View {
@@ -55,7 +55,7 @@ struct TransactionsPage: View {
         .toolbar {
             ToolbarItem(placement: .principal) {
                 Picker("Tab", selection: $model.transactionsTab) {
-                    ForEach(TransactionsTab.visible(accounts: accounts.count)) { Text($0.title).tag($0) }
+                    ForEach(model.transactionTabs) { Text($0.title).tag($0) }
                 }
                 .pickerStyle(.segmented)
                 .labelsHidden()
@@ -91,7 +91,7 @@ struct TransactionsPage: View {
         }
         .onChange(of: model.transactionsTab) { filter = EntryFilter() }
         .onChange(of: accounts.count) {
-            if !TransactionsTab.visible(accounts: accounts.count).contains(tab) { model.transactionsTab = .income }
+            if !model.transactionTabs.contains(tab) { model.transactionsTab = .income }
         }
     }
 
@@ -100,7 +100,7 @@ struct TransactionsPage: View {
             Text(tab.headline(entries.filter { model.inView($0.member) }, today: .today))
                 .font(.title2.weight(.semibold).monospacedDigit())
                 .gridProbe("headline", area: "transactions")
-            FilterBar(filter: $filter, rows: all, showsMember: tab != .transfers)
+            FilterBar(filter: $filter, rows: all, showsMember: tab != .transfers, showsAccount: !model.isRestricted)
                 .gridProbe("filters", area: "transactions")
         }
         .padding(.horizontal, Space.margin)
@@ -128,10 +128,12 @@ struct TransactionsPage: View {
                 Text(Formats.date(row.date)).monospacedDigit()
             }
             .width(min: 84, ideal: 104)
-            TableColumn("Account", value: \.account) { row in
-                Text(row.kind == .transfer ? "" : row.account)
+            if !model.isRestricted {
+                TableColumn("Account", value: \.account) { row in
+                    Text(row.kind == .transfer ? "" : row.account)
+                }
+                .width(min: 72, ideal: 128)
             }
-            .width(min: 72, ideal: 128)
             TableColumn("Member", value: \.member) { row in
                 Text(row.kind == .transfer ? "" : row.member)
             }

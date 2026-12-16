@@ -168,3 +168,17 @@ contract ended became a new one, and "Velo Basel" matched a case with "Fitnesspa
 Cause: the canned answers in the self-test were all correct ones; names matched on any shared word, a town too.
 Fix: `MailRules.record` wants the paper's type to fit and nothing from an answer to a case; towns don't identify a company.
 Rule: try every new question to the model on the real one, with made-up papers, and turn its mistakes into tests.
+
+## Self-test checks that passed without testing anything
+
+Symptom: "no link of someone else's opens" passed, and "every link of their own opens" failed.
+Cause: the test took `persistentModelID` before saving; SwiftData replaces that temporary id, so every link was dead.
+Fix: save first, and check that all links open without sign-ins before checking that some don't.
+Rule: take identifiers after `save()`, and pair every "doesn't open" check with one that shows it otherwise does.
+
+## A new enum field was empty in an older database
+
+Symptom: after opening a 2.1.0 database, every member's new `accessRole` was NULL, not `none` (seen before release).
+Cause: SwiftData's lightweight migration doesn't fill in an enum's default.
+Fix: the role is stored as text with a default, and read through a computed enum with a fallback.
+Rule: store a new enum field as its raw text; check new columns in a database made by the last published version, not only that it opens.

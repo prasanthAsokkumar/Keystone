@@ -28,6 +28,7 @@ extension AppModel {
         let kind = InsurancePapers.kind(record.subkind)
         let name = document.sender.isEmpty ? document.title : document.sender
         return policies.first { policy in
+            guard mayRead(policy.member) else { return false }
             guard InsurancePapers.names(name, insurer: policy.insurer) || InsurancePapers.names(policy.insurer, insurer: name) else { return false }
             if !record.reference.isEmpty, !policy.policyNumber.isEmpty {
                 return InsurancePapers.sameNumber(record.reference, policy.policyNumber)
@@ -112,7 +113,7 @@ extension AppModel {
     private func premiumEntry(of policy: InsurancePolicy, before: PolicySnapshot?) -> Entry? {
         let today = Day.today
         if let own = policy.premiumEntry, (own.endDate ?? today) >= today { return own }
-        let running = fetch(Entry.self).filter { $0.kind == .expense && $0.recurrence.isRecurring
+        let running = fetch(Entry.self).filter { mayRead($0.member) && $0.kind == .expense && $0.recurrence.isRecurring
             && ($0.category == "Health insurance" || $0.category == "Other insurance") && ($0.endDate ?? today) >= today }
             .sorted { $0.date > $1.date }
         return running.first { InsurancePapers.names($0.summary, insurer: policy.insurer) }

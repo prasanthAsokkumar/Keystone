@@ -6,6 +6,7 @@ struct FilterBar: View {
     @Binding var filter: EntryFilter
     let rows: [EntryRow]
     let showsMember: Bool
+    var showsAccount = true
 
     var body: some View {
         HStack(spacing: Space.sm) {
@@ -15,7 +16,9 @@ struct FilterBar: View {
             if showsMember {
                 menu("Member", "Any Member", values: unique(\.member), selection: $filter.member)
             }
-            menu("Account", "Any Account", values: unique(\.account), selection: $filter.account)
+            if showsAccount {
+                menu("Account", "Any Account", values: unique(\.account), selection: $filter.account)
+            }
             if showsMember {
                 menu("Category", "Any Category", values: unique(\.category), selection: $filter.category,
                      title: Categories.display)

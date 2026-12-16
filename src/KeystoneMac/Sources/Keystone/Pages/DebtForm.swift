@@ -47,14 +47,14 @@ struct DebtForm: View {
                 }
                 DatePicker(draft.repayment == .allAtOnce ? "Due On" : "First Payment On",
                            selection: binding.firstPayment, displayedComponents: .date)
-                if accounts.count > 1 {
+                if accounts.count > 1, !model.isRestricted {
                     Picker("Paid From", selection: binding.account) {
                         ForEach(accounts) { Text($0.name).tag(PersistentIdentifier?.some($0.persistentModelID)) }
                     }
                 }
                 Picker("Member", selection: binding.member) {
-                    Text("Household").tag(PersistentIdentifier?.none)
-                    ForEach(members) { Text($0.name).tag(PersistentIdentifier?.some($0.persistentModelID)) }
+                    if !model.isRestricted { Text("Household").tag(PersistentIdentifier?.none) }
+                    ForEach(model.visible(members)) { Text($0.name).tag(PersistentIdentifier?.some($0.persistentModelID)) }
                 }
             }
             if let line = draft.planLine {

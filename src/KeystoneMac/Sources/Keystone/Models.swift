@@ -25,6 +25,18 @@ final class Member {
     @Relationship(deleteRule: .nullify, inverse: \HandledCase.member) var cases: [HandledCase] = []
     var createdAt: Date = Date.now
     var uuid: UUID = UUID()
+    /// Signing in to Keystone (S-071): what they may see, and their code as a salted hash, never the code itself.
+    /// Kept as text: an enum added later is NULL for the members of an older database, whatever its default.
+    var accessRoleName: String = "none"
+    var accessRole: AccessRole {
+        get { AccessRole(rawValue: accessRoleName) ?? .none }
+        set { accessRoleName = newValue.rawValue }
+    }
+    var codeSalt: Data = Data()
+    var codeHash: Data = Data()
+    /// Wrong codes in a row, and until when the next try has to wait.
+    var codeFailures: Int = 0
+    var codeBlockedUntil: Date?
 
     init(name: String, birthDate: Day? = nil) {
         self.name = name
@@ -148,6 +160,8 @@ final class HouseholdSettings {
     var hiddenAttention: [String] = []
     /// Ask for Touch ID or the Mac's password to open Keystone (S-051).
     var lockOn: Bool = false
+    /// Everyone signs in: admins see everything, members only their own things (S-071). Locks like `lockOn`.
+    var signInsOn: Bool = false
     /// How each list is sorted (S-049), "list=column+" each; kept with the data so it survives a restart.
     var listSorts: [String] = []
     /// The what-if changes being tried (S-059), as JSON; kept until the user clears them.

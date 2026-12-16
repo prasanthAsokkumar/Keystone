@@ -22,7 +22,7 @@ struct EmploymentForm: View {
                     .focused($employerFocused)
                 FormError(text: draft.employerError, shown: draft.showErrors)
                 Picker("Member", selection: binding.member) {
-                    ForEach(members) { Text($0.name).tag(PersistentIdentifier?.some($0.persistentModelID)) }
+                    ForEach(model.visible(members)) { Text($0.name).tag(PersistentIdentifier?.some($0.persistentModelID)) }
                 }
                 TextField("Role", text: binding.role, prompt: Text("Like nurse"))
                 Stepper(value: binding.workload, in: 10...100, step: 10) {

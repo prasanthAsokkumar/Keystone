@@ -35,6 +35,7 @@ struct OverviewPage: View {
 
     /// Each card by its key; nil when it has nothing to show.
     private func card(_ key: String, ledger: Ledger) -> AnyView? {
+        if model.isRestricted, !LayoutPage.cardsForMembers.contains(key) { return nil }
         switch key {
         case "week": return AnyView(WeekCard().gridProbe("week", area: "overview"))
         case "attention": return AnyView(AttentionCard().gridProbe("attention", area: "overview"))

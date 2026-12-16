@@ -18,7 +18,7 @@ struct WarrantyForm: View {
 
     /// Receipts are bills, invoices and other papers; the linked one always shows.
     private func receipts(_ draft: WarrantyDraft) -> [Document] {
-        documents.filter { [.bill, .invoice, .other].contains($0.kind) || $0.persistentModelID == draft.receipt }
+        documents.filter { model.mayRead($0.member) && ([.bill, .invoice, .other].contains($0.kind) || $0.persistentModelID == draft.receipt) }
             .sorted { $0.date > $1.date }
     }
 
@@ -36,8 +36,8 @@ struct WarrantyForm: View {
                     .monospacedDigit()
                 FormError(text: draft.priceError, shown: draft.showErrors)
                 Picker("Member", selection: binding.member) {
-                    Text("Household").tag(PersistentIdentifier?.none)
-                    ForEach(members) { Text($0.name).tag(PersistentIdentifier?.some($0.persistentModelID)) }
+                    if !model.isRestricted { Text("Household").tag(PersistentIdentifier?.none) }
+                    ForEach(model.visible(members)) { Text($0.name).tag(PersistentIdentifier?.some($0.persistentModelID)) }
                 }
             }
             Section {
@@ -59,7 +59,7 @@ struct WarrantyForm: View {
                         Text("\(document.title) · \(Formats.date(document.date))").tag(PersistentIdentifier?.some(document.persistentModelID))
                     }
                 }
-                if let receipt = model.document(draft.receipt) {
+                if let receipt = model.document(draft.receipt), model.mayRead(receipt.member) {
                     Button("Open Receipt") { model.open(receipt) }
                         .disabled(!model.filer.exists(receipt.path))
                 }

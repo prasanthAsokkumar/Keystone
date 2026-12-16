@@ -3,7 +3,8 @@ import KeystoneKit
 import WidgetKit
 
 /// The desktop widget (S-064): Keystone writes "widget.json" next to its database whenever reminders are planned
-/// (after every save), and the widget reads it. Titles stay out of it while the app lock is on.
+/// (after every save), and the widget reads it. Titles stay out of it while the app lock is on, amounts too while
+/// people sign in: everyone at this Mac sees the desktop.
 extension AppModel {
     /// How far ahead appointments are shown.
     static let widgetDays = 14
@@ -13,7 +14,7 @@ extension AppModel {
     func widgetData(now: Date = .now) -> WidgetData {
         // Built in small typed steps: as one expression it took the type checker minutes.
         let today = Day(now)
-        let hidden: Bool = settings.lockOn
+        let hidden: Bool = isLockOn
         let language: String = Bundle.main.preferredLocalizations.first?.hasPrefix("de") == true ? "de" : "en"
         return WidgetData(updatedAt: WidgetDates.text(now, time: true), language: language, detailsHidden: hidden,
                           labels: Self.widgetLabels(), tasks: widgetTasks(today: today, hidden: hidden),
@@ -45,9 +46,9 @@ extension AppModel {
         for bill in bills.prefix(4) {
             let name: String = bill.sender.isEmpty ? bill.title : bill.sender
             let date: String? = bill.nextDueDate.map { WidgetDates.text($0.date()) }
-            items.append(WidgetItem(title: hidden ? "" : name, detail: Money.text(bill.amountLeft), date: date))
+            items.append(WidgetItem(title: hidden ? "" : name, detail: settings.signInsOn ? nil : Money.text(bill.amountLeft), date: date))
         }
-        return WidgetSection(count: bills.count, overdue: overdue, total: bills.isEmpty ? nil : Money.text(total), items: items)
+        return WidgetSection(count: bills.count, overdue: overdue, total: bills.isEmpty || settings.signInsOn ? nil : Money.text(total), items: items)
     }
 
     private func widgetAppointments(now: Date, hidden: Bool) -> WidgetSection {

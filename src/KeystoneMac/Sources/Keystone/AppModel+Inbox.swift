@@ -30,7 +30,7 @@ extension AppModel {
         inboxTask?.cancel()
         inboxTask = Task {
             while !Task.isCancelled {
-                if !isLocked { checkInbox() }
+                if !isLocked, !isRestricted { checkInbox() }
                 try? await Task.sleep(for: .seconds(Inbox.settleSeconds))
             }
         }
@@ -38,6 +38,7 @@ extension AppModel {
 
     /// Shows the scans with what Keystone prepared for each (S-068).
     func reviewInbox() {
+        guard !isRestricted else { return }
         closeForms()
         show(.inbox)
         checkInbox()

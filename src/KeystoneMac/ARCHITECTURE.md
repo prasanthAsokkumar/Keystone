@@ -25,6 +25,10 @@ Keystone (app, SwiftUI, @MainActor)  ──depends on──▶  KeystoneKit (pur
   for stores in /tmp. When things are reminded is pure (`KeystoneKit/Reminders.swift`); `AppModel+Reminders` words it.
 - **App lock** (`Authenticator` in `AppLock.swift`): `MacAuthenticator` is LocalAuthentication (Touch ID or the Mac
   password); stores in /tmp get `MemoryAuthenticator`, so tests and snapshots never show a prompt.
+- **Who is signed in** (`AppModel+Access.swift`): `memberSession` is nil for an admin, else the member. It is an
+  allow-list: places, tabs, cards and new things say `isOpenToMembers`, `permitted(_:)` lets a form open or not and sets
+  its owner, `mayOpen(_:)` guards links, and `inView`/`mayRead` the lists. New code that fetches data for a page or card
+  asks `mayRead(_:)`. Codes are PBKDF2 hashes (`KeystoneKit/Access.swift`).
 - **Snapshot mode** (`APP_SNAPSHOT`) and **self-test** (`APP_SELFTEST`) run inside the real app on a seeded /tmp store.
 
 ## The inspector

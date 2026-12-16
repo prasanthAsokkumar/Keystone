@@ -29,8 +29,8 @@ struct BulkImportSheet: View {
                     .width(min: 96, ideal: 110)
                     TableColumn("Member") { row in
                         Picker("Member", selection: binding(row).draft.member) {
-                            Text("Household").tag(PersistentIdentifier?.none)
-                            ForEach(members) { Text($0.name).tag(PersistentIdentifier?.some($0.persistentModelID)) }
+                            if !model.isRestricted { Text("Household").tag(PersistentIdentifier?.none) }
+                            ForEach(model.visible(members)) { Text($0.name).tag(PersistentIdentifier?.some($0.persistentModelID)) }
                         }
                         .labelsHidden()
                         .disabled(!row.include)

@@ -55,6 +55,9 @@ enum Layout {
     /// A review list in a sheet scrolls inside this height (Add Documents with many files).
     static let reviewSheetHeight: CGFloat = 520
     static let reviewSheetWidth: CGFloat = 880
+    /// The sign-in fields and the sheet for a new code (S-071).
+    static let signInWidth: CGFloat = 260
+    static let codeSheetWidth: CGFloat = 400
     /// The case sheet: its fields beside the letter, an A4 page shown at `letterScale` (S-066).
     static let caseSheetWidth: CGFloat = 920
     static let caseSheetHeight: CGFloat = 720

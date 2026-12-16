@@ -64,7 +64,7 @@ extension AppModel {
 
     /// The member Household shows: the one picked last, or the first.
     var shownMember: Member? {
-        let all = members
+        let all = visible(members)
         return householdMember.flatMap { id in all.first { $0.persistentModelID == id } } ?? all.first
     }
 
@@ -113,6 +113,7 @@ extension AppModel {
     /// Deletes a member after the person confirmed. Their medicines and jobs go with them; entries,
     /// documents and everything else they had become shared.
     func delete(_ member: Member) {
+        guard !isRestricted else { return }
         if memberForm?.editing == member.persistentModelID { memberForm = nil }
         if householdMember == member.persistentModelID { householdMember = nil }
         if personView == member.persistentModelID { personView = nil }
@@ -132,6 +133,7 @@ extension AppModel {
         share(PensionAccount.self, \.member)
         share(TaskItem.self, \.member)
         share(Appointment.self, \.member)
+        share(HandledCase.self, \.member)
         context.delete(member)
         save()
         notice = Notice(text: String(localized: "Deleted “\(name)”. Their entries and documents are shared now."))

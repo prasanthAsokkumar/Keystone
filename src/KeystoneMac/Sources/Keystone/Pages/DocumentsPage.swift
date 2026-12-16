@@ -99,7 +99,7 @@ struct DocumentsPage: View {
         let sortOrder = model.tableSort(.documents, DocumentRow.table)
         let rows = all.filter(filter.matches).sorted(using: sortOrder.wrappedValue)
         VStack(alignment: .leading, spacing: 0) {
-            if !model.inboxFiles.isEmpty { InboxBar() }
+            if !model.inboxFiles.isEmpty, !model.isRestricted { InboxBar() }
             if all.isEmpty {
                 ContentUnavailableView {
                     Label("No Documents", systemImage: "doc.text")
@@ -123,7 +123,7 @@ struct DocumentsPage: View {
                     table(rows)
                 }
             }
-            footer
+            if !model.isRestricted { footer }
         }
         .navigationTitle("Documents")
         .navigationSubtitle(Text("\(rows.count) documents"))
@@ -237,12 +237,14 @@ struct DocumentsPage: View {
             if ids.count == 1, let id = ids.first, let document = model.document(id) {
                 Button("Open") { model.open(document) }
                     .disabled(!model.filer.exists(document.path))
-                Button("Show in Finder") { model.revealInFinder(document) }
-                    .disabled(!model.filer.exists(document.path))
+                if !model.isRestricted {
+                    Button("Show in Finder") { model.revealInFinder(document) }
+                        .disabled(!model.filer.exists(document.path))
+                }
                 Divider()
                 if document.isOpenBill {
                     Button("Mark Paid") { model.markPaid([document]) }
-                    Menu("Handle It") { BillActions(bill: document) }
+                    if !model.isRestricted { Menu("Handle It") { BillActions(bill: document) } }
                 }
                 Button("Edit") { model.edit(document) }
                 Button("Add Warranty…") { model.newWarranty(receipt: document) }
@@ -253,11 +255,13 @@ struct DocumentsPage: View {
             }
             let documents = ids.compactMap(model.document)
             if !documents.isEmpty {
-                Menu("Member") {
-                    Button("Shared") { model.give(documents, to: nil) }
-                    Divider()
-                    ForEach(members) { member in
-                        Button(member.name) { model.give(documents, to: member) }
+                if !model.isRestricted {
+                    Menu("Member") {
+                        Button("Shared") { model.give(documents, to: nil) }
+                        Divider()
+                        ForEach(members) { member in
+                            Button(member.name) { model.give(documents, to: member) }
+                        }
                     }
                 }
                 Menu("List Under") {

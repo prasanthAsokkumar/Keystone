@@ -94,7 +94,7 @@ extension AppModel {
         }
 
         // Letters to send, and answers to chase (S-066).
-        for handled in handledCases where inView(handled.member) {
+        for handled in handledCases where !isRestricted && inView(handled.member) {
             switch handled.stage(today: today) {
             case .draft where CaseDates.draftNeedsAttention(arriveBy: handled.arriveBy, today: today):
                 let postBy = handled.arriveBy.map(CaseDates.postBy(arriveBy:))
@@ -137,7 +137,7 @@ extension AppModel {
         }
 
         // Phone scans waiting in the inbox folder (S-053).
-        if !inboxFiles.isEmpty {
+        if !inboxFiles.isEmpty, !isRestricted {
             lines.append(AttentionLine(kind: .inbox, title: inboxTitle,
                                        detail: inboxDetail,
                                        isUrgent: false, target: .inbox))
@@ -148,10 +148,12 @@ extension AppModel {
 
     /// The kinds switched off with the card's filter, kept with the household's settings.
     var hiddenAttention: Set<AttentionKind> {
-        Set(settings.hiddenAttention.compactMap(AttentionKind.init(rawValue:)))
+        // The filter is the admin's; a member sees everything that is theirs.
+        isRestricted ? [] : Set(settings.hiddenAttention.compactMap(AttentionKind.init(rawValue:)))
     }
 
     func setAttention(_ kind: AttentionKind, shown: Bool) {
+        guard !isRestricted else { return }
         var hidden = hiddenAttention
         if shown { hidden.remove(kind) } else { hidden.insert(kind) }
         settings.hiddenAttention = AttentionKind.allCases.filter(hidden.contains).map(\.rawValue)

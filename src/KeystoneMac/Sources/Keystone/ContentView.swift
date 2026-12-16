@@ -72,14 +72,16 @@ struct ContentView: View {
         @Bindable var model = model
         return List(selection: $model.sidebar) {
             ForEach(SidebarSection.allCases, id: \.self) { section in
-                if let title = section.title {
+                if model.places(in: section).isEmpty {
+                    EmptyView()
+                } else if let title = section.title {
                     Section(String(localized: title)) { rows(section) }
                 } else {
                     rows(section)
                 }
             }
         }
-        .safeAreaInset(edge: .bottom) { PersonPicker() }
+        .safeAreaInset(edge: .bottom) { SidebarFooter() }
         // A second open panel needs its own view: one view keeps only one fileImporter.
         .fileImporter(isPresented: $model.pickingStatement, allowedContentTypes: AppModel.statementTypes) { result in
             if case .success(let url) = result { model.readStatement(url) }
@@ -88,7 +90,7 @@ struct ContentView: View {
     }
 
     private func rows(_ section: SidebarSection) -> some View {
-        ForEach(section.places) { place in
+        ForEach(model.places(in: section)) { place in
             SidebarRow(place: place).tag(place)
         }
     }
@@ -121,7 +123,7 @@ struct ContentView: View {
             }
         }
         .safeAreaInset(edge: .top, spacing: 0) {
-            if let person = model.personViewMember { PersonViewBar(person: person) }
+            if !model.isRestricted, let person = model.personViewMember { PersonViewBar(person: person) }
         }
         // Search everything (S-046): global across places; Return opens the first result, Escape clears.
         .searchable(text: $model.searchText, placement: .toolbar, prompt: Text("Search Everything"))

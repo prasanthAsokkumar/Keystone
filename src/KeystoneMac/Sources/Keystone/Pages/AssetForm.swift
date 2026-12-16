@@ -26,8 +26,8 @@ struct AssetForm: View {
                     ForEach(AssetKind.allCases, id: \.self) { Text($0.title).tag($0) }
                 }
                 Picker("Member", selection: binding.member) {
-                    Text("Household").tag(PersistentIdentifier?.none)
-                    ForEach(members) { Text($0.name).tag(PersistentIdentifier?.some($0.persistentModelID)) }
+                    if !model.isRestricted { Text("Household").tag(PersistentIdentifier?.none) }
+                    ForEach(model.visible(members)) { Text($0.name).tag(PersistentIdentifier?.some($0.persistentModelID)) }
                 }
                 TextField("Held At", text: binding.institution, prompt: Text("Bank, broker or exchange"))
                 if draft.kind.hasUnits {

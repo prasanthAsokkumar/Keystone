@@ -45,4 +45,6 @@ sentence case), German keeps normal German capitalisation.
 | Import | Bring entries or data in from a file or the Earlier Keystone [Importieren] | load, migrate, sync |
 | Approve | Do what Keystone prepared for a paper: file it and everything ticked [Freigeben] | Accept, Confirm, Process |
 | Mark as Sent | Say the letter was posted; files a copy [Als verschickt markieren] | Send (Keystone never sends) |
+| Sign In, Sign Out | Say who is using Keystone, with a code or as the Mac's owner [Anmelden, Abmelden] | Log in, Unlock (the app lock) |
+| Admin, Member | What a person may see: everything, or only their own things [Admin, Mitglied] | User, Role, Owner |
 | Not a Problem | Hide one finding for good [Kein Problem] | Ignore, Dismiss |

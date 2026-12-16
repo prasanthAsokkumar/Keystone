@@ -5,7 +5,7 @@ import KeystoneKit
 /// The app lock (S-051): when it's on, Keystone starts locked and locks when the Mac locks its screen or goes to
 /// sleep, or with ⌘L. Leaving the app doesn't lock it, so Keystone's own prompts and open panels never do.
 extension AppModel {
-    var isLockOn: Bool { settings.lockOn }
+    var isLockOn: Bool { settings.lockOn || settings.signInsOn }
 
     /// Turns the lock on (after a first Touch ID check, so nobody turns on a lock they can't open) or off.
     @discardableResult
@@ -21,7 +21,14 @@ extension AppModel {
 
     /// Window ▸ Lock Keystone (⌘L), and the Mac locking or sleeping. Sheets close, so nothing shows past the lock.
     func lock() {
-        guard settings.lockOn, !isLocked else { return }
+        guard isLockOn, !isLocked else { return }
+        closeSheets()
+        if settings.signInsOn { clearSession() }
+        isLocked = true
+    }
+
+    /// Closes every sheet and open panel, and empties the search.
+    func closeSheets() {
         bulkImport = nil
         statementReview = nil
         accountSheet = nil
@@ -30,7 +37,6 @@ extension AppModel {
         pickingStatement = false
         searchText = ""
         noteSearch = ""
-        isLocked = true
     }
 
     /// Asks for Touch ID or the Mac's password; one prompt at a time.
@@ -39,15 +45,17 @@ extension AppModel {
         isUnlocking = true
         defer { isUnlocking = false }
         if await authenticator.authenticate(reason: String(localized: "open Keystone")) {
-            isLocked = false
+            // With sign-ins on, whoever confirms as the Mac's owner is an admin (S-071).
+            if settings.signInsOn { begin(nil) } else { isLocked = false }
         }
     }
 
     /// At launch: locked when the lock is on, with the prompt shown at once.
     func lockAtLaunch() {
-        guard settings.lockOn else { return }
+        guard isLockOn else { return }
         isLocked = true
-        Task { await unlock() }
+        // With sign-ins on, the person says first who they are.
+        if !settings.signInsOn { Task { await unlock() } }
     }
 
     /// Locks when macOS locks the screen or the Mac or its display goes to sleep.

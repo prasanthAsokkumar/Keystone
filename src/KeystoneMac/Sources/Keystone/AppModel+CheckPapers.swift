@@ -16,7 +16,7 @@ extension AppModel {
     }
 
     func checkFiledPapers() {
-        guard paperCheck == nil else { return }
+        guard paperCheck == nil, !isRestricted else { return }
         let papers = papersToCheck
         guard !papers.isEmpty else {
             notice = Notice(text: ai == nil

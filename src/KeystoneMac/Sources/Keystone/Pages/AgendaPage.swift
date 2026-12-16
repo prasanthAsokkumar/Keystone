@@ -102,13 +102,15 @@ private struct TasksTab: View {
             .labelsHidden()
             .fixedSize()
             .help("When it’s due")
-            Picker("Who Does It", selection: $model.quickTask.member) {
-                Text("Shared").tag(PersistentIdentifier?.none)
-                ForEach(members) { Text($0.name).tag(PersistentIdentifier?.some($0.persistentModelID)) }
+            if !model.isRestricted {
+                Picker("Who Does It", selection: $model.quickTask.member) {
+                    Text("Shared").tag(PersistentIdentifier?.none)
+                    ForEach(members) { Text($0.name).tag(PersistentIdentifier?.some($0.persistentModelID)) }
+                }
+                .labelsHidden()
+                .fixedSize()
+                .help("Who does it")
             }
-            .labelsHidden()
-            .fixedSize()
-            .help("Who does it")
             Button("Add Task", systemImage: "plus") { model.addQuickTask() }
                 .disabled(model.quickTask.title.trimmingCharacters(in: .whitespaces).isEmpty)
                 .help("Add the task (Return)")

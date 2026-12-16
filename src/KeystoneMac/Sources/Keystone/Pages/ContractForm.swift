@@ -25,8 +25,8 @@ struct ContractForm: View {
                     ForEach(ContractKind.allCases, id: \.self) { Text($0.title).tag($0) }
                 }
                 Picker("Member", selection: binding.member) {
-                    Text("Household").tag(PersistentIdentifier?.none)
-                    ForEach(members) { Text($0.name).tag(PersistentIdentifier?.some($0.persistentModelID)) }
+                    if !model.isRestricted { Text("Household").tag(PersistentIdentifier?.none) }
+                    ForEach(model.visible(members)) { Text($0.name).tag(PersistentIdentifier?.some($0.persistentModelID)) }
                 }
             }
             Section("Cost") {
@@ -102,13 +102,14 @@ struct FormError: View {
 struct FormButtons: View {
     let isNew: Bool
     var addTitle: LocalizedStringKey = "Add"
+    var canDelete = true
     let delete: () -> Void
     let cancel: () -> Void
     let save: () -> Void
 
     var body: some View {
         HStack {
-            if !isNew {
+            if !isNew, canDelete {
                 Button("Delete", role: .destructive, action: delete)
             }
             Spacer()

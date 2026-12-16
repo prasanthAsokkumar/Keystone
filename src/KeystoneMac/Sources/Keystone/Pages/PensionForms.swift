@@ -26,8 +26,8 @@ struct PensionForm: View {
                     ForEach(PensionPillar.allCases, id: \.self) { Text($0.title).tag($0) }
                 }
                 Picker("Member", selection: binding.member) {
-                    Text("Household").tag(PersistentIdentifier?.none)
-                    ForEach(members) { Text($0.name).tag(PersistentIdentifier?.some($0.persistentModelID)) }
+                    if !model.isRestricted { Text("Household").tag(PersistentIdentifier?.none) }
+                    ForEach(model.visible(members)) { Text($0.name).tag(PersistentIdentifier?.some($0.persistentModelID)) }
                 }
                 TextField("Notes", text: binding.notes, prompt: Text("Optional"), axis: .vertical)
                     .lineLimit(1...4)
@@ -87,7 +87,7 @@ struct StatementForm: View {
     private func form(_ draft: StatementDraft) -> some View {
         let binding = Binding { model.statementForm ?? draft } set: { model.statementForm = $0 }
         let account = model.pensionAccount(draft.account)
-        let letters = documents.filter { [.statement, .letter, .other].contains($0.kind) || $0.persistentModelID == draft.document }
+        let letters = documents.filter { model.mayRead($0.member) && ([.statement, .letter, .other].contains($0.kind) || $0.persistentModelID == draft.document) }
             .sorted { $0.date > $1.date }
         return Form {
             Section {
@@ -115,7 +115,7 @@ struct StatementForm: View {
                     ForEach(letters) { Text("\($0.title) · \(Formats.date($0.date))").tag(PersistentIdentifier?.some($0.persistentModelID)) }
                 }
                 // The local AI reads the figures from the chosen letter (S-060).
-                if model.ai != nil, let letter = draft.document.flatMap(model.document), model.filer.exists(letter.path) {
+                if model.ai != nil, let letter = draft.document.flatMap(model.document), model.mayRead(letter.member), model.filer.exists(letter.path) {
                     let file = model.filer.url(letter.path)
                     if model.aiReading == file {
                         AIReadingRow()

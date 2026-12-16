@@ -9,21 +9,43 @@ final class AppModel {
     let container: ModelContainer
     var sidebar: SidebarItem? = .overview {
         // Snapshot mode: the page that left may not run onDisappear, so its layout probes would leak into the next.
-        didSet { if oldValue != sidebar && GridProbes.enabled { GridProbes.shared.removeAll() } }
+        didSet {
+            if let sidebar, !isOpen(sidebar) { self.sidebar = .overview }
+            if oldValue != sidebar && GridProbes.enabled { GridProbes.shared.removeAll() }
+        }
     }
-    var transactionsTab: TransactionsTab = TransactionsTab.saved() { didSet { saveTabs() } }
+    var transactionsTab: TransactionsTab = TransactionsTab.saved() {
+        didSet {
+            if isRestricted, !transactionsTab.isOpenToMembers { transactionsTab = .income }
+            saveTabs()
+        }
+    }
     /// The tab each place shows, so a place reopens the tab used last (S-010).
     var placeTabs: [SidebarItem: PlaceTab] = AppModel.savedTabs() { didSet { saveTabs() } }
     /// The form in the inspector; nil when the inspector is closed. Each form's own property is in InspectorForm.swift.
     var inspector: InspectorForm? {
-        didSet { if oldValue == nil, inspector != nil { panelReopens = 0; checkPanelShown() } }
+        didSet {
+            // A member's forms are always about their own things (S-071).
+            if isRestricted {
+                let allowed = permitted(inspector)
+                if allowed != inspector { inspector = allowed }
+            }
+            if oldValue == nil, inspector != nil { panelReopens = 0; checkPanelShown() }
+        }
     }
     /// How often the open form's panel was opened again after a "collapsed" report (see `panelReported`).
     @ObservationIgnored var panelReopens = 0
     var documentSelection: Set<PersistentIdentifier> = []
     /// The person view (S-037): every page shows only this member's items; nil shows everyone.
     var personView: PersistentIdentifier? {
-        didSet { if let personView { householdMember = personView } }
+        didSet {
+            if let memberSession, personView != memberSession { personView = memberSession }
+            if let personView { householdMember = personView }
+        }
+    }
+    /// The member signed in, who sees only their own things; nil for an admin, and while sign-ins are off (S-071).
+    var memberSession: PersistentIdentifier? {
+        didSet { if memberSession != nil { closeSheets() } }
     }
     /// The quick-add row on Agenda ▸ Tasks (S-042); bumping the counter puts the cursor in it.
     var quickTask = QuickTask()
@@ -66,13 +88,13 @@ final class AppModel {
     var priceFeedOverride: (any PriceFeed)?
     /// Reading the words of filed documents (S-016).
     var textReading: Task<Void, Never>?
-    var accountSheet: AccountDraft?
+    var accountSheet: AccountDraft? { didSet { if isRestricted, accountSheet != nil { accountSheet = nil } } }
     /// Import Bank Statement (S-048): the open panel, then the bookings to tick.
-    var pickingStatement = false
-    var statementReview: StatementReview?
-    var showImport = false
+    var pickingStatement = false { didSet { if isRestricted, pickingStatement { pickingStatement = false } } }
+    var statementReview: StatementReview? { didSet { if isRestricted, statementReview != nil { statementReview = nil } } }
+    var showImport = false { didSet { if isRestricted, showImport { showImport = false } } }
     /// The case being written or followed (S-066); nil when its sheet is closed.
-    var caseSheet: CaseDraft?
+    var caseSheet: CaseDraft? { didSet { if isRestricted, caseSheet != nil { caseSheet = nil } } }
     /// The open panel of Add Documents… (⌘O).
     var pickingDocuments = false
     var notice: Notice?
@@ -124,6 +146,8 @@ final class AppModel {
 
     init(container: ModelContainer) {
         self.container = container
+        // Locked before the window draws, so nothing shows for a moment at launch.
+        if !Store.isOverridden { isLocked = isLockOn }
     }
 
     var context: ModelContext { container.mainContext }

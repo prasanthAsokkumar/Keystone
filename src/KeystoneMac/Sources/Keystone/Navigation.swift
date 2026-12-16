@@ -134,7 +134,8 @@ enum PlaceTab: String, CaseIterable, Identifiable {
 extension AppModel {
     /// The tab a place shows: the one used last, or its first.
     func tab(of place: SidebarItem) -> PlaceTab? {
-        placeTabs[place] ?? place.tabs.first
+        let open = tabs(of: place)
+        return placeTabs[place].flatMap { open.contains($0) ? $0 : nil } ?? open.first
     }
 
     func show(_ tab: PlaceTab) {
@@ -147,7 +148,7 @@ extension AppModel {
     var hasTabs: Bool {
         switch sidebar ?? .overview {
         case .transactions: true
-        case let place: place.tabs.count > 1
+        case let place: tabs(of: place).count > 1
         }
     }
 
@@ -155,11 +156,11 @@ extension AppModel {
     func stepTab(by step: Int) {
         let place = sidebar ?? .overview
         if place == .transactions {
-            let tabs = TransactionsTab.visible(accounts: accounts.count)
+            let tabs = transactionTabs
             guard let index = tabs.firstIndex(of: transactionsTab) else { return }
             transactionsTab = tabs[(index + step + tabs.count) % tabs.count]
         } else {
-            let tabs = place.tabs
+            let tabs = tabs(of: place)
             guard let current = tab(of: place), let index = tabs.firstIndex(of: current) else { return }
             placeTabs[place] = tabs[(index + step + tabs.count) % tabs.count]
         }
@@ -202,9 +203,10 @@ struct PlaceTabsPicker: View {
     let place: SidebarItem
 
     var body: some View {
-        if place.tabs.count > 1 {
-            Picker("Tab", selection: Binding { model.tab(of: place) ?? place.tabs[0] } set: { model.placeTabs[place] = $0 }) {
-                ForEach(place.tabs) { Text($0.title).tag($0) }
+        let tabs = model.tabs(of: place)
+        if tabs.count > 1 {
+            Picker("Tab", selection: Binding { model.tab(of: place) ?? tabs[0] } set: { model.placeTabs[place] = $0 }) {
+                ForEach(tabs) { Text($0.title).tag($0) }
             }
             .pickerStyle(.segmented)
             .labelsHidden()

@@ -27,7 +27,7 @@ struct EntryForm: View {
         return Form {
             Section(draft.editing == nil ? "Add Entry" : "Edit Entry") {
                 Picker("Type", selection: binding.kind) {
-                    ForEach(EntryKind.allCases.filter { $0 != .transfer || accounts.count > 1 }, id: \.self) { Text($0.title).tag($0) }
+                    ForEach(EntryKind.allCases.filter { $0 != .transfer || accounts.count > 1 && !model.isRestricted }, id: \.self) { Text($0.title).tag($0) }
                 }
                 .pickerStyle(.segmented)
                 .accessibilityLabel("Entry type")
@@ -38,7 +38,7 @@ struct EntryForm: View {
                     error(draft.accountsError, draft)
                     TextField("Description", text: binding.summary, prompt: Text("Transfer"))
                 } else {
-                    if accounts.count > 1 { accountPicker("Account", binding.account) }
+                    if accounts.count > 1, !model.isRestricted { accountPicker("Account", binding.account) }
                     TextField("Description", text: binding.summary)
                         .focused($focus, equals: .summary)
                     error(draft.summaryError, draft)
@@ -50,8 +50,8 @@ struct EntryForm: View {
                 error(draft.amountError, draft)
                 if draft.kind != .transfer {
                     Picker("Member", selection: binding.member) {
-                        Text("Shared").tag(PersistentIdentifier?.none)
-                        ForEach(members) { Text($0.name).tag(PersistentIdentifier?.some($0.persistentModelID)) }
+                        if !model.isRestricted { Text("Shared").tag(PersistentIdentifier?.none) }
+                        ForEach(model.visible(members)) { Text($0.name).tag(PersistentIdentifier?.some($0.persistentModelID)) }
                     }
                     TextField("Category", text: binding.category)
                         .textInputSuggestions {
@@ -121,7 +121,7 @@ struct EntryForm: View {
 
     /// Built-in categories and the household's own, matching what is typed.
     private func suggestions(_ draft: EntryDraft) -> [String] {
-        let used = entries.filter { $0.kind == draft.kind }.map(\.category)
+        let used = entries.filter { $0.kind == draft.kind && model.mayRead($0.member) }.map(\.category)
         let all = Categories.suggestions(for: draft.kind, used: used)
         let typed = draft.category.trimmingCharacters(in: .whitespaces)
         return typed.isEmpty ? all : all.filter {

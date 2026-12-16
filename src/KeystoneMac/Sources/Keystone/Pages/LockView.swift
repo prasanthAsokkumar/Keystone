@@ -30,6 +30,6 @@ extension View {
         self
             .allowsHitTesting(!model.isLocked)
             .accessibilityHidden(model.isLocked)
-            .overlay { if model.isLocked { LockView() } }
+            .overlay { if model.isLocked { if model.settings.signInsOn { SignInView() } else { LockView() } } }
     }
 }

@@ -23,7 +23,7 @@ struct MedicineForm: View {
                 FormError(text: draft.nameError, shown: draft.showErrors)
                 TextField("Strength", text: binding.strength, prompt: Text("Like 400 mg"))
                 Picker("Member", selection: binding.member) {
-                    ForEach(members) { Text($0.name).tag(PersistentIdentifier?.some($0.persistentModelID)) }
+                    ForEach(model.visible(members)) { Text($0.name).tag(PersistentIdentifier?.some($0.persistentModelID)) }
                 }
                 TextField("For", text: binding.reason, prompt: Text("Like thyroid"))
             }

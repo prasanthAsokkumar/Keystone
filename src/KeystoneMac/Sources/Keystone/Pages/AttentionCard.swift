@@ -11,7 +11,7 @@ struct AttentionCard: View {
         let lines = model.needsAttention()
         let hidden = model.hiddenAttention
         DashboardCard("Needs Your Attention") {
-            filterMenu(hidden)
+            if !model.isRestricted { filterMenu(hidden) }
         } content: {
             Text(summary(lines.count, hidden: hidden.count))
                 .foregroundStyle(.secondary)
@@ -98,12 +98,12 @@ private struct HandleButton: View {
             if let bill = model.document(id), bill.isOpenBill {
                 Menu("Handle It") {
                     Button("Mark Paid") { model.markPaid([bill]) }
-                    BillActions(bill: bill)
+                    if !model.isRestricted { BillActions(bill: bill) }
                 }
                 .fixedSize()
             }
         case .warranty(let id):
-            if let warranty: Warranty = model.live(id) {
+            if !model.isRestricted, let warranty: Warranty = model.live(id) {
                 Button("Handle It") { model.claim(on: warranty) }.help("Write a claim if something is wrong with it")
             }
         case .task(let id):

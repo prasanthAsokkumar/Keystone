@@ -24,8 +24,8 @@ struct TaskForm: View {
                     DatePicker("Due On", selection: binding.due, displayedComponents: .date)
                 }
                 Picker("Who Does It", selection: binding.member) {
-                    Text("Shared").tag(PersistentIdentifier?.none)
-                    ForEach(members) { Text($0.name).tag(PersistentIdentifier?.some($0.persistentModelID)) }
+                    if !model.isRestricted { Text("Shared").tag(PersistentIdentifier?.none) }
+                    ForEach(model.visible(members)) { Text($0.name).tag(PersistentIdentifier?.some($0.persistentModelID)) }
                 }
                 TextField("Notes", text: binding.notes, prompt: Text("Details, links, phone numbers"), axis: .vertical)
                     .lineLimit(2...6)

@@ -396,7 +396,7 @@ extension AppModel {
         } else {
             closeForms()
             sidebar = .documents
-            let bulk = BulkImport(files: files, filed: fetch(Document.self))
+            let bulk = BulkImport(files: files, filed: fetch(Document.self).filter { mayRead($0.member) })
             bulkImport = bulk
             readQrBills(bulk)
         }
@@ -412,7 +412,7 @@ extension AppModel {
 
     /// The same for every row of the list; a bill already filed is then found by its reference too.
     func readQrBills(_ bulk: BulkImport) {
-        let filed = fetch(Document.self)
+        let filed = fetch(Document.self).filter { mayRead($0.member) }
         qrReading = Task {
             for row in bulk.rows {
                 guard let bill = await QrBillScanner.read(row.file),

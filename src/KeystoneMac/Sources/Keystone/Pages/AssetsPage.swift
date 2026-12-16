@@ -39,8 +39,10 @@ private struct AssetsList: View {
                 VStack(alignment: .leading, spacing: Space.xl) {
                     tiles(held, today: today)
                         .gridProbe("tiles", area: "assets")
-                    LivePricesBar()
-                        .gridProbe("prices", area: "assets")
+                    if !model.isRestricted {
+                        LivePricesBar()
+                            .gridProbe("prices", area: "assets")
+                    }
                     DashboardCard("Your Assets") {
                         if ordered.count > 1 { SortMenu(list: .assets, options: SortOptions.assets(today: today)) }
                     } content: {

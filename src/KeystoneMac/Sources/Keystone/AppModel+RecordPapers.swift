@@ -18,7 +18,7 @@ extension AppModel {
         case .contract:
             let kind = RecordPapers.contractKind(record.subkind)
             let existing = contracts.first { contract in
-                InsurancePapers.names(name, insurer: contract.provider) && (kind == nil || contract.kind == kind)
+                mayRead(contract.member) && InsurancePapers.names(name, insurer: contract.provider) && (kind == nil || contract.kind == kind)
             }
             var draft = existing.map(ContractDraft.init(contract:)) ?? ContractDraft(kind: kind ?? .other)
             if existing == nil {

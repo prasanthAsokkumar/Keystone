@@ -8,9 +8,9 @@ struct SettingsView: View {
     @Environment(AppModel.self) private var model
 
     var body: some View {
-        @Bindable var model = model
-        TabView(selection: $model.settingsTab) {
-            ForEach(SettingsTab.allCases) { tab in
+        let tabs = model.settingsTabs
+        TabView(selection: Binding { tabs.contains(model.settingsTab) ? model.settingsTab : tabs[0] } set: { model.settingsTab = $0 }) {
+            ForEach(tabs) { tab in
                 page(tab)
                     .tabItem { Label(tab.title, systemImage: tab.symbol) }
                     .tag(tab)
@@ -29,6 +29,7 @@ struct SettingsView: View {
             case .documents: DocumentsSettings()
             case .reminders: RemindersSettings()
             case .backupLock: BackupLockSettings()
+            case .access: AccessSettings()
             case .appearance: AppearanceSettings()
             }
         }
@@ -41,7 +42,7 @@ struct SettingsView: View {
 
 /// The Settings tabs. Snapshot mode walks through every case.
 enum SettingsTab: String, CaseIterable, Identifiable {
-    case general, accounts, documents, reminders, backupLock, appearance
+    case general, accounts, documents, reminders, backupLock, access, appearance
 
     var id: String { rawValue }
 
@@ -52,6 +53,7 @@ enum SettingsTab: String, CaseIterable, Identifiable {
         case .documents: "Documents & AI"
         case .reminders: "Reminders & Calendar"
         case .backupLock: "Backup & Lock"
+        case .access: "Sign-Ins"
         case .appearance: "Appearance"
         }
     }
@@ -63,6 +65,7 @@ enum SettingsTab: String, CaseIterable, Identifiable {
         case .documents: "doc.text"
         case .reminders: "bell.badge"
         case .backupLock: "lock.shield"
+        case .access: "person.badge.key"
         case .appearance: "paintpalette"
         }
     }
