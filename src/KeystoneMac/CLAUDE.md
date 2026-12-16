@@ -27,6 +27,9 @@ SwiftData database and no server.
 ## Build and check
 
 - Build and install: `./build.sh`. Add `--open` to restart the app with the new build. The build shows warnings; fix them.
+- For other people: raise the version in `Info.plist.in`, then `./build.sh --dmg` makes `artifacts/Keystone-<version>.dmg`
+  (Apple silicon and Intel, signed ad hoc, not notarized; `tools/dmg-readme.txt` goes into it). Check the app in it with
+  `APP_BIN=<app>/Contents/MacOS/Keystone tools/selftest.sh`.
 - Unit tests: `swift test --scratch-path ~/Library/Developer/Keystone/test-build`.
 - Self-test (the app's real functions on a /tmp store): `tools/selftest.sh`. Exit 0 when every check passes. Add a check for every story with logic in `SelfTest.swift`.
 - After every UI change, take snapshots with sample data and look at them: `tools/snap.sh`.

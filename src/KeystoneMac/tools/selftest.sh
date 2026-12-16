@@ -1,5 +1,6 @@
 #!/bin/zsh
 # Runs the in-app self-test against a fresh store in /tmp. Exit code 0 when every check passed.
+# APP_BIN=<path to Contents/MacOS/Keystone> checks another copy, such as the one in a DMG.
 set -u
 rm -rf ~/Library/Saved\ Application\ State/ch.keystone.native.savedState
 store=/tmp/Keystone-self.store
@@ -13,7 +14,7 @@ docs=/tmp/Keystone-earlier-docs
 rm -rf $docs && mkdir -p "$docs/Lukas Meier/2026/Bill"
 print "Selftest bill for the earlier app" > "$docs/Lukas Meier/2026/Bill/2026-11-01 Selftest bill.txt"
 sqlite3 $earlier "UPDATE Documents SET RelativePath = 'Lukas Meier/2026/Bill/2026-11-01 Selftest bill.txt' WHERE Id = 1"
-APP_STORE=$store APP_EARLIER_DB=$earlier APP_EARLIER_DOCS=$docs ~/Applications/Keystone.app/Contents/MacOS/Keystone --selftest &
+APP_STORE=$store APP_EARLIER_DB=$earlier APP_EARLIER_DOCS=$docs "${APP_BIN:-$HOME/Applications/Keystone.app/Contents/MacOS/Keystone}" --selftest &
 app=$!
 # A run takes under a minute, more on a busy Mac. One that is still going after 5 has hung: record where, then stop it, so a loop of runs
 # never waits forever. The last PASS line printed shows the check it was in.

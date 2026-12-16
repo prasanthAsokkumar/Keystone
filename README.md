@@ -17,7 +17,7 @@ Everything stays on your Mac: no account, no cloud service, no tracking. The loc
 CoinGecko for the symbols you track, never for what you hold.
 
 Keystone is written in SwiftUI, in English and German (Swiss spelling), and is free and open source under the
-[MIT License](LICENSE). There is no download of this version yet: [build it from source](#build-and-install).
+[MIT License](LICENSE). To get it, see [Install](#install).
 
 ## Screenshots
 
@@ -144,16 +144,35 @@ Keystone never sends letters or mail and never pays anything. Nothing from the i
 | ⌘E / ⌘K | Edit the selected item / mark a bill paid |
 | ⌘L | Lock Keystone |
 
-## Build and install
+## Install
 
-You need macOS 26 or later and Xcode. From the repository's folder:
+Keystone needs macOS 26 or later, on a Mac with Apple silicon or Intel.
+
+**From a disk image** (`Keystone-<version>.dmg`)
+1. Open it and drag **Keystone** onto **Applications**.
+2. Open Keystone. The first time, macOS says it can't check the app, because Keystone isn't notarized by Apple (that needs
+   a paid developer account). Click **Done**.
+3. Open **System Settings ▸ Privacy & Security**, scroll down, click **Open Anyway** next to Keystone, and confirm.
+
+To update, drag the new version over the old one. Your data is kept, as it lives outside the app.
+
+There is no disk image of this version to download yet. You can make one from source.
+
+**From source,** with Xcode, in the repository's folder:
 
 ```bash
 cd src/KeystoneMac && ./build.sh --open
 ```
 
-This installs `~/Applications/Keystone.app` and opens it. For the local AI, install the Ollama app, run
-`ollama pull qwen2.5vl:7b` once (about 6 GB), and turn it on in **Settings ▸ Documents & AI**.
+This installs `~/Applications/Keystone.app` and opens it. To make a disk image for other people, which lands in
+`artifacts/`:
+
+```bash
+cd src/KeystoneMac && ./build.sh --dmg
+```
+
+**The local AI** is optional: install the Ollama app, run `ollama pull qwen2.5vl:7b` once (about 6 GB), and turn it on in
+**Settings ▸ Documents & AI**.
 
 | What | Where |
 | --- | --- |
