@@ -74,7 +74,7 @@ extension AppModel {
     func newDebt() {
         closeForms()
         debtForm = DebtDraft()
-        show(.debts)
+        sidebar = .debts
     }
 
     func edit(_ debt: Debt) {
@@ -107,7 +107,7 @@ extension AppModel {
         debt.member = member(draft.member)
         debt.notes = draft.notes
         save()
-        show(.debts)
+        sidebar = .debts
         highlighted = debt.persistentModelID
         debtForm = nil
         return debt

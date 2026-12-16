@@ -3,8 +3,14 @@ import SwiftData
 import SwiftUI
 import KeystoneKit
 
-/// Debts & Assets ▸ Net Worth: today's net worth, what it is made of, and the last two years (S-026).
-struct NetWorthTab: View {
+/// Net Worth: today's net worth, what it is made of, and the last two years (S-026).
+struct NetWorthPage: View {
+    var body: some View {
+        NetWorthContent().navigationTitle("Net Worth")
+    }
+}
+
+private struct NetWorthContent: View {
     @Environment(AppModel.self) private var model
 
     var body: some View {
@@ -37,9 +43,9 @@ struct NetWorthTab: View {
                             Divider()
                             part("Retirement Savings", "Latest statements", now.retirement, symbol: "shield.lefthalf.filled") { model.show(.pensionAccounts) }
                             Divider()
-                            part("Assets", "Latest values", now.assets, symbol: "chart.pie") { model.show(.assets) }
+                            part("Assets", "Latest values", now.assets, symbol: "chart.pie") { model.sidebar = .assets }
                             Divider()
-                            part("Debts", "Still owed", -now.debts, symbol: "creditcard") { model.show(.debts) }
+                            part("Debts", "Still owed", -now.debts, symbol: "creditcard") { model.sidebar = .debts }
                         }
                     }
                     .gridProbe("summary", area: "netWorth")
@@ -58,7 +64,7 @@ struct NetWorthTab: View {
     }
 }
 
-extension NetWorthTab {
+extension NetWorthContent {
     /// One part of net worth; double-click goes to where it comes from.
     private func part(_ title: LocalizedStringKey, _ detail: LocalizedStringKey, _ value: Decimal, symbol: String,
                       open: @escaping () -> Void) -> some View {

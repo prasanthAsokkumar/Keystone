@@ -69,10 +69,10 @@ extension AppModel {
             householdMember = id
             sidebar = .household
         case .debt(let id):
-            show(.debts)
+            sidebar = .debts
             if let debt: Debt = live(id) { edit(debt) }
         case .asset(let id):
-            show(.assets)
+            sidebar = .assets
             if let asset: Asset = live(id) { edit(asset) }
         }
     }

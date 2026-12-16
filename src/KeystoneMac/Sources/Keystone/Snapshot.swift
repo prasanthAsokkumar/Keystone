@@ -229,18 +229,13 @@ enum Snapshot {
         try await Task.sleep(for: .seconds(0.8))
         capture(to: "\(dir)/form-asset-\(mode).png")
         model.closeForms()
-        for tab in SidebarItem.debtsAndAssets.tabs {
-            model.show(tab)
-            try await Task.sleep(for: .seconds(0.8))
-            capture(to: "\(dir)/debtsAndAssets-\(tab.rawValue)-\(mode).png")
-        }
         // Live prices on, from made-up prices: snapshots never go online.
         model.priceFeedOverride = SnapshotPrices()
         model.settings.livePrices = true
-        model.show(.assets)
+        model.sidebar = .assets
         await model.updatePrices(force: true)
         try await Task.sleep(for: .seconds(0.8))
-        capture(to: "\(dir)/debtsAndAssets-assets-live-\(mode).png")
+        capture(to: "\(dir)/assets-live-\(mode).png")
         model.settings.livePrices = false
         model.priceFeedOverride = nil
         // Overview with cards folded and moved (S-063).
@@ -252,7 +247,7 @@ enum Snapshot {
         capture(to: "\(dir)/overview-folded-\(mode).png")
         model.settings.pageLayout = []
         model.save()
-        model.show(.debts)
+        model.sidebar = .debts
         if let fund = model.pensionAccounts.first(where: { $0.pillar == .pensionFund }) {
             model.edit(fund)
             try await Task.sleep(for: .seconds(0.8))

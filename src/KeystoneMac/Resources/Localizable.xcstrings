@@ -5176,16 +5176,6 @@
         }
       }
     },
-    "Debts & Assets": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Schulden & Vermögen"
-          }
-        }
-      }
-    },
     "Debt…": {
       "localizations": {
         "de": {

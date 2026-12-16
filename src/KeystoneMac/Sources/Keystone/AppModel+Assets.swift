@@ -64,7 +64,7 @@ extension AppModel {
     func newAsset(kind: AssetKind = .shares) {
         closeForms()
         assetForm = AssetDraft(kind: kind)
-        show(.assets)
+        sidebar = .assets
     }
 
     func edit(_ asset: Asset) {
@@ -105,7 +105,7 @@ extension AppModel {
             }
         }
         save()
-        show(.assets)
+        sidebar = .assets
         highlighted = asset.persistentModelID
         assetForm = nil
         return asset

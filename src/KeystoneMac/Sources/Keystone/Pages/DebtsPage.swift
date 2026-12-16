@@ -2,38 +2,24 @@ import SwiftData
 import SwiftUI
 import KeystoneKit
 
-/// Debts & Assets: debts (S-023, S-024), assets (S-025) and net worth (S-026), one tab each.
-struct DebtsAndAssetsPage: View {
+/// Debts: what is owed and when it is paid off (S-023, S-024).
+struct DebtsPage: View {
     @Environment(AppModel.self) private var model
 
     var body: some View {
-        let tab = model.tab(of: .debtsAndAssets) ?? .debts
-        Group {
-            switch tab {
-            case .debts: DebtsTab()
-            case .assets: AssetsTab()
-            case .netWorth: NetWorthTab()
-            default: PlaceholderPage(place: .debtsAndAssets, tab: tab)
-            }
-        }
-        .navigationTitle("Debts & Assets")
-        .navigationSubtitle(Text(tab.title))
-        .toolbar {
-            ToolbarItem {
-                if tab == .assets {
-                    Button("Add Asset", systemImage: "plus") { model.newAsset() }
-                        .help("Add shares, property or something else of value")
-                } else {
+        DebtsList()
+            .navigationTitle("Debts")
+            .toolbar {
+                ToolbarItem {
                     Button("Add Debt", systemImage: "plus") { model.newDebt() }
                         .help("Add a loan or other debt")
                 }
             }
-        }
     }
 }
 
 /// What is owed, next month's payments, when the household is debt-free, and one card per debt.
-private struct DebtsTab: View {
+private struct DebtsList: View {
     @Environment(AppModel.self) private var model
     @Query private var debts: [Debt]
 

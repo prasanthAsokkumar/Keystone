@@ -741,6 +741,14 @@ Acceptance:
 - [selftest] Copy and Move switch the folder with every paper opening; a folder that can't be used changes nothing.
 Status: done
 
+### S-070 Debts and Assets on their own pages
+As the user, I open Debts, Assets and Net Worth as separate places in the sidebar, instead of tabs of one page.
+Depends: S-023, S-025, S-026
+Acceptance:
+- [selftest] Adding a debt opens Debts and adding an asset opens Assets; every place keeps its own Go shortcut.
+- [snap] `debts`, `assets` and `netWorth` each show only their own things.
+Status: done (Net Worth adds up everything, so it belongs to neither; it has its own page)
+
 ## Dropped
 
 - 25-settings-reminders-calendar.png: the member list in Settings repeats the Household page; members are added only there (S-034).

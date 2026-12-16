@@ -32,7 +32,9 @@ toolbar's centre (`.principal`), not sidebar rows, so the sidebar stays as short
 | --- | --- | --- |
 | — | Overview (`square.grid.2x2`) | — |
 | Money | Transactions (`list.bullet.rectangle`) | Income · Expenses · Recurring · Transfers · Year |
-| | Debts & Assets (`chart.pie`) | Debts · Assets · Net Worth |
+| | Debts (`creditcard`) | — |
+| | Assets (`chart.pie`) | — |
+| | Net Worth (`chart.line.uptrend.xyaxis`) | — |
 | | Retirement (`shield.lefthalf.filled`) | Accounts · Plan for 65 |
 | | Planning (`target`) | Savings Goals (What If is Later) |
 | Paperwork | Documents (`doc.text`) | — |
@@ -77,8 +79,8 @@ reverse. Labels follow GLOSSARY.md (Title Case in English).
 | | Previous Tab / Next Tab | ⌘[ / ⌘] | |
 | | Show/Hide Toolbar, Customize Toolbar…, Enter Full Screen | system | `ToolbarCommands()` |
 | Go | Handle It | ⌘0 | Keeps ⌘1 … ⌘9 as they were |
-| | Overview, Transactions, Debts & Assets, Retirement, Planning, Documents, Insurance, Taxes, Contracts & Dates | ⌘1 … ⌘9 | Sidebar order |
-| | Household, Agenda, Notes | ⌃⌘1, ⌃⌘2, ⌃⌘3 | |
+| | Overview, Transactions, Debts, Retirement, Planning, Documents, Insurance, Taxes, Contracts & Dates | ⌘1 … ⌘9 | Sidebar order |
+| | Household, Agenda, Notes, Assets, Net Worth | ⌃⌘1 … ⌃⌘5 | Assets and Net Worth came later, so the others kept theirs |
 | Item | Handle It ▸ Cancel, Query a Bill, Pay in Instalments, Claim on a Warranty, More Time for the Tax Return | | The same menu as New Case on Cases (S-066) |
 | | Edit | ⌘E or Return | Acts on the selection on any page |
 | | Mark Paid / Mark Done | ⌘K | Bills, instalments, tasks |

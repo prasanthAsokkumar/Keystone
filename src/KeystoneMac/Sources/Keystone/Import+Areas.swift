@@ -81,7 +81,7 @@ extension AppModel {
         showImport = false
         let count = added.count + undoSteps.count
         guard count > 0 else { return }
-        if added.allSatisfy({ $0 is Debt }) && !added.isEmpty { show(.debts) }
+        if added.allSatisfy({ $0 is Debt }) && !added.isEmpty { sidebar = .debts }
         readTexts()
         registerUndo(String(localized: "Add from Earlier Keystone"),
                      notice: String(localized: "Brought over \(count) things from Earlier Keystone")) { model in

@@ -8,17 +8,17 @@ import KeystoneKit
 extension SelfTest {
     static func runM2(_ model: AppModel) async {
         // S-010 Places and tabs
-        check("S-010 the sidebar has thirteen places", SidebarItem.allCases.count == 13)
+        check("S-010 the sidebar has fifteen places", SidebarItem.allCases.count == 15)
         let shortcuts = SidebarItem.allCases.map { "\($0.shortcut.key.character)\($0.shortcut.modifiers.rawValue)" }
         check("S-010 every place has its own Go shortcut", Set(shortcuts).count == shortcuts.count)
-        model.show(.assets)
+        model.show(.dates)
         model.sidebar = .overview
-        model.sidebar = .debtsAndAssets
-        check("S-010 a place reopens the tab used last", model.tab(of: .debtsAndAssets) == .assets)
+        model.sidebar = .contracts
+        check("S-010 a place reopens the tab used last", model.tab(of: .contracts) == .dates)
         model.stepTab(by: 1)
-        check("S-010 Next Tab steps to the next tab", model.tab(of: .debtsAndAssets) == .netWorth)
+        check("S-010 Next Tab steps to the next tab", model.tab(of: .contracts) == .warranties)
         model.stepTab(by: 1)
-        check("S-010 Next Tab goes round", model.tab(of: .debtsAndAssets) == .debts)
+        check("S-010 Next Tab goes round", model.tab(of: .contracts) == .contracts)
         model.sidebar = .documents
         check("S-010 a place without tabs has nothing to step", !model.hasTabs)
         model.sidebar = .overview
@@ -338,7 +338,7 @@ extension SelfTest {
         // S-023 Add a debt and see when it's paid off
         let monthlyBefore = model.ledger().summary.recurringMonthlyExpenses
         model.newDebt()
-        check("S-023 Add Debt opens on Debts", model.tab(of: .debtsAndAssets) == .debts && model.sidebar == .debtsAndAssets)
+        check("S-023 Add Debt opens on Debts", model.sidebar == .debts)
         model.debtForm?.name = "Selftest loan"
         model.debtForm?.balanceText = "1200"
         model.debtForm?.paymentText = "400"
@@ -381,7 +381,7 @@ extension SelfTest {
     
         // S-025 Add an asset and record its value
         model.newAsset(kind: .fund)
-        check("S-025 Add Asset opens on Assets", model.tab(of: .debtsAndAssets) == .assets)
+        check("S-025 Add Asset opens on Assets", model.sidebar == .assets)
         model.assetForm?.name = "Selftest ETF"
         model.assetForm?.valueText = "10000"
         model.assetForm?.valueDate = Day.today.adding(years: -2).date()

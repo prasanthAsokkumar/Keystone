@@ -9,7 +9,8 @@ public enum NewThing: String, CaseIterable, Sendable {
     /// ⇧⌘N: the main thing of a place (and its tab), by their raw names in the app.
     public static func main(place: String, tab: String?) -> NewThing {
         switch place {
-        case "debtsAndAssets": tab == "assets" || tab == "netWorth" ? .asset : .debt
+        case "debts": .debt
+        case "assets", "netWorth": .asset
         case "retirement": .pensionAccount
         case "planning": .goal
         case "documents", "taxes": .document

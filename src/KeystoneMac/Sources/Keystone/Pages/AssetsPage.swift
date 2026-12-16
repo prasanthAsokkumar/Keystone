@@ -2,8 +2,23 @@ import SwiftData
 import SwiftUI
 import KeystoneKit
 
-/// Debts & Assets ▸ Assets: what everything is worth today and each asset's latest value (S-025).
-struct AssetsTab: View {
+/// Assets: what everything is worth today and each asset's latest value (S-025).
+struct AssetsPage: View {
+    @Environment(AppModel.self) private var model
+
+    var body: some View {
+        AssetsList()
+            .navigationTitle("Assets")
+            .toolbar {
+                ToolbarItem {
+                    Button("Add Asset", systemImage: "plus") { model.newAsset() }
+                        .help("Add shares, property or something else of value")
+                }
+            }
+    }
+}
+
+private struct AssetsList: View {
     @Environment(AppModel.self) private var model
     @Query private var assets: [Asset]
 
@@ -44,7 +59,7 @@ struct AssetsTab: View {
                 .padding(Space.margin)
                 .gridArea("assets")
             }
-            // Opening the tab brings the prices up to date (at most every 10 minutes).
+            // Opening the page brings the prices up to date (at most every 10 minutes).
             .task { await model.updatePrices(force: false) }
         }
     }
