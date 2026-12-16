@@ -8,6 +8,7 @@ extension AppModel {
 
     /// Looks in the inbox: copies of papers already filed move to `Deleted/`, the rest wait in `inboxFiles`.
     func checkInbox(now: Date = .now) {
+        guard folderProgress == nil else { return } // its files are on their way (S-069)
         try? FileManager.default.createDirectory(at: inboxFolder, withIntermediateDirectories: true)
         let ready = Inbox.ready(in: inboxFolder, now: now)
         let filed = Set(fetch(Document.self).map(\.fileHash).filter { !$0.isEmpty })

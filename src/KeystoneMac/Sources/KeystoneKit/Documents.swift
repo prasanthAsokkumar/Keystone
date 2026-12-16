@@ -144,7 +144,7 @@ public struct DocumentFiler: Sendable {
         return planned.caseInsensitiveCompare(unnumbered) == .orderedSame
     }
 
-    private func removeEmptyFolders(from folder: URL) {
+    func removeEmptyFolders(from folder: URL) {
         let rootPath = root.standardizedFileURL.path
         var current = folder.standardizedFileURL
         while current.path.hasPrefix(rootPath + "/"),

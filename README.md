@@ -90,7 +90,8 @@ Keystone never sends letters or mail and never pays anything. Nothing from the i
 
 ### Paperwork
 - **Documents:** filed as `Person/Year/Type/yyyy-MM-dd Title` in a folder you choose; add one or many at once;
-  duplicates are noticed; search inside PDFs, scans and photos; a guide to how long to keep each paper
+  duplicates are noticed; search inside PDFs, scans and photos; a guide to how long to keep each paper;
+  when you choose another folder, Keystone moves or copies the files there
 - **Bills:** Swiss QR-bills read exactly, due dates, paid status, instalments, and bills added to your expenses
 - **Insurance:** policies with premium and last day to cancel, health costs per year against the maximum, and the
   insurances common in Switzerland that you have or miss; filed policies and premium letters are recorded by themselves,

@@ -82,7 +82,9 @@ enum Store {
     /// Where documents are filed. Test and snapshot runs use a folder next to their /tmp store, never ~/Documents.
     static func documentsRoot(setting: String) -> URL {
         if let path = ProcessInfo.processInfo.environment["APP_DOCUMENTS"], !path.isEmpty { return URL(fileURLWithPath: path) }
-        if isOverridden { return url.deletingLastPathComponent().appending(path: url.deletingPathExtension().lastPathComponent + "-documents") }
+        // Switching the folder is tested too (S-069), but only ever between temporary folders.
+        let isTemporary = ["/tmp/", "/private/tmp/", FileManager.default.temporaryDirectory.path].contains { setting.hasPrefix($0) }
+        if isOverridden, !isTemporary { return url.deletingLastPathComponent().appending(path: url.deletingPathExtension().lastPathComponent + "-documents") }
         return setting.isEmpty ? DocumentFiler.defaultRoot() : URL(fileURLWithPath: setting)
     }
 

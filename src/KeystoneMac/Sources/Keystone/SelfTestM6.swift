@@ -7,6 +7,7 @@ import KeystoneKit
 extension SelfTest {
     static func runM6(_ model: AppModel) async {
         runDocumentsFolder(model)
+        await runFolderTransfer(model)
         runDrops(model)
         runScenario(model)
         await runLocalAI(model)

@@ -112,6 +112,12 @@ app's database run in `Task.detached` and hand plain values back.
 - The models a case links to carry the inverse relationship, so deleting them clears the link.
 - `AppModel+MoneyFound.swift` words the findings. Their ids are stable: Not a Problem and a case both hide by id.
 
+## Changing the documents folder (S-069)
+
+`FolderTransfer` (Kit) copies and compares file by file; `changeDocumentsFolder` (`AppModel+Folder.swift`) repeats until
+nothing new is left, switches the folder in the same turn, and only then removes the old files. Undo is cleared on a
+switch, as its paths belong to the old folder. Stores in /tmp accept only temporary folders.
+
 ## The inbox reads itself (S-068)
 
 - `checkInbox` (every 5 s) hands the scans to `readInbox` (`AppModel+Mail.swift`), which reads them one at a time: the

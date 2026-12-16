@@ -120,13 +120,8 @@ struct GeneralSettings: View {
 struct DocumentsSettings: View {
     @Environment(AppModel.self) private var model
     @Query private var settings: [HouseholdSettings]
-    /// A switch that would leave filed papers behind waits here for a yes (S-057).
-    @State private var pending: PendingFolder?
-
-    private struct PendingFolder {
-        let url: URL?
-        let change: DocumentsFolderChange
-    }
+    /// A switch that waits for what to do with the files (S-057, S-069).
+    @State private var pending: AppModel.FolderQuestion?
 
     var body: some View {
         let folder = model.documentsRoot.path(percentEncoded: false).replacingOccurrences(of: NSHomeDirectory(), with: "~")
@@ -144,32 +139,64 @@ struct DocumentsSettings: View {
                 Spacer()
                 if !(settings.first?.documentsFolder.isEmpty ?? true) {
                     Button("Use Default") { use(nil) }
+                        .disabled(model.folderProgress != nil)
                 }
                 Button("Choose…") { choose() }
+                    .disabled(model.folderProgress != nil)
+            }
+            if let progress = model.folderProgress {
+                HStack(spacing: Space.md) {
+                    ProgressView(value: Double(progress.done), total: Double(max(progress.total, 1))) {
+                        Text("Files copied: \(progress.done) of \(progress.total)").monospacedDigit()
+                    }
+                    Button("Stop") { model.folderProgress?.isStopping = true }
+                        .disabled(progress.isStopping)
+                        .help("Keep the old documents folder")
+                }
+            } else if let result = model.folderResult {
+                Label(result.text, systemImage: result.isProblem ? "exclamationmark.triangle" : "checkmark.circle")
+                    .foregroundStyle(result.isProblem ? Tone.warning : Tone.income)
             }
         } footer: {
-            Text("Files are filed as Member/Year/Type/Date Title. Changing the folder doesn’t move files already filed. Scans your phone saves into its Inbox folder are offered for filing.")
+            Text("Files are filed as Member/Year/Type/Date Title. When you choose another folder, Keystone asks whether to move or copy the files. Scans your phone saves into its Inbox folder are offered for filing: after a change, point the phone to the new one.")
                 .font(.footnote).foregroundStyle(.secondary)
         }
         LocalAISection()
-        .alert("Use This Folder?", isPresented: Binding { pending != nil } set: { if !$0 { pending = nil } }, presenting: pending) { folder in
-            Button("Use Folder") { model.setDocumentsFolder(folder.url) }
+        .alert("Use This Folder?", isPresented: Binding { pending != nil } set: { if !$0 { pending = nil } }, presenting: pending) { question in
+            if question.hasFiles {
+                Button("Move Files") { Task { await model.changeDocumentsFolder(to: question.url, files: .move) } }
+                Button("Copy Files") { Task { await model.changeDocumentsFolder(to: question.url, files: .copy) } }
+                Button("Leave Files") { switchOnly(to: question.url) }
+            } else {
+                Button("Use Folder") { switchOnly(to: question.url) }
+            }
             Button("Cancel", role: .cancel) {}
-        } message: { folder in
-            Text(missingMessage(folder.change))
+        } message: { question in
+            Text(message(question))
         }
     }
 
-    /// Switches at once when every filed paper is in the new folder; otherwise asks, because those papers won't open.
+    /// Asks when there are files to bring along or papers the new folder lacks; otherwise switches at once.
     private func use(_ url: URL?) {
-        let change = model.documentsFolderChange(to: url)
-        if change.losesFiles { pending = PendingFolder(url: url, change: change) } else { model.setDocumentsFolder(url) }
+        if let question = model.folderQuestion(for: url) { pending = question } else { switchOnly(to: url) }
     }
 
-    private func missingMessage(_ change: DocumentsFolderChange) -> String {
-        change.missing == change.filed
-            ? String(localized: "None of the \(change.filed) filed papers are in this folder, so they won’t open from Keystone. Nothing is moved: to keep them, move the documents folder there in Finder first.")
-            : String(localized: "\(change.missing) of \(change.filed) filed papers aren’t in this folder, so they won’t open from Keystone. Nothing is moved: to keep them, move them there in Finder first.")
+    private func switchOnly(to url: URL?) {
+        model.folderResult = nil
+        model.setDocumentsFolder(url)
+    }
+
+    private func message(_ question: AppModel.FolderQuestion) -> String {
+        let change = question.change
+        guard question.hasFiles else {
+            return String(localized: "\(change.missing) of \(change.filed) filed papers aren’t in this folder, and Keystone can’t find them in the old one either. They won’t open until their files are there.")
+        }
+        let files = String(localized: "Filed papers in the old folder: \(question.papers). Scans, deleted papers and backups: \(question.others).")
+        let choice = String(localized: "Move takes them to the new folder. Copy also keeps them in the old one.")
+        let leave = change.losesFiles
+            ? String(localized: "If you leave them, \(change.missing) of \(change.filed) filed papers won’t open from Keystone.")
+            : String(localized: "Every filed paper is in the new folder already, so you can also leave them.")
+        return [files, choice, leave].joined(separator: "\n\n")
     }
 
     private func choose() {

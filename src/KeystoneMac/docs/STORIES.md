@@ -615,7 +615,7 @@ Screens: 22-settings-general.png, 26-settings-documents-ai.png
 Acceptance:
 - [snap] `settings-general` (22) and `settings-documents-ai` (26) match; each tab's cards are its own (no swap).
 - [unit] Changing the documents folder moves nothing silently and keeps working paths.
-Status: done (DocumentsFolderChange counts filed papers the new folder lacks; Settings asks before such a switch; nothing is moved)
+Status: done (DocumentsFolderChange counts filed papers the new folder lacks; Settings asks before such a switch; S-069 moves or copies the files)
 
 ### S-058 Drag things where they belong
 As the user, I drag an entry onto Insurance/Taxes/Income/Expenses, a document onto a section or a person, and reorder policies, contracts, tasks, goals and debts.
@@ -729,6 +729,15 @@ Acceptance:
 - [selftest] A bill, a letter with a task and a confirmation are read from the inbox; Approve All does the ready ones and leaves the doubtful one; the confirmation settles the case and ends its contract; one Undo brings everything, the scans too, back.
 - [snap] `handleIt` shows papers ready and one that needs a look.
 Status: done (without the AI only QR-bills and known companies are recognised; appointments in letters aren't read yet)
+
+### S-069 Bring the files along to another documents folder
+As the user, when I choose another documents folder, Keystone asks whether to move or copy my files there, or leave them.
+Depends: S-011, S-052, S-053, S-057
+UX: an alert in Settings with Move Files, Copy Files, Leave Files and Cancel; then a bar with Stop, and the result in words.
+Acceptance:
+- [unit] Only Keystone's files come along (filed papers, Inbox, Deleted, Backups); nothing is removed before every file is copied and compared; a taken name is kept and the paper gets a number; a failure takes the copies back.
+- [selftest] Copy and Move switch the folder with every paper opening; a folder that can't be used changes nothing.
+Status: done
 
 ## Dropped
 

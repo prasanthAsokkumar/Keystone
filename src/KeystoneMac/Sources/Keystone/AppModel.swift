@@ -95,6 +95,9 @@ final class AppModel {
     var reminderTask: Task<Void, Never>?
     /// Backups (S-052): one at a time; `backupVersion` redraws Settings after each.
     var isBackingUp = false
+    /// The documents folder is changing and its files are on their way (S-069), and how the last change went.
+    var folderProgress: FolderProgress?
+    var folderResult: FolderResult?
     var backupError: String?
     var backupVersion = 0
     var backupTask: Task<Void, Never>?

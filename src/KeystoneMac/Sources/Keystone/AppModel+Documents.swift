@@ -549,20 +549,6 @@ extension AppModel {
     }
 }
 
-extension AppModel {
-    /// Sets the documents folder; nil goes back to `~/Documents/Keystone`.
-    func setDocumentsFolder(_ url: URL?) {
-        settings.documentsFolder = url?.path(percentEncoded: false) ?? ""
-        save()
-    }
-
-    /// What switching to this folder means for papers already filed; nil is the default folder. Moves nothing.
-    func documentsFolderChange(to url: URL?) -> DocumentsFolderChange {
-        let root = url ?? Store.documentsRoot(setting: "")
-        return DocumentsFolderChange.check(paths: fetch(Document.self).map(\.path), newRoot: root)
-    }
-}
-
 /// The list of many files dropped at once, each with guessed details, before anything is filed (S-014).
 struct BulkImport: Identifiable, Equatable {
     let id = UUID()

@@ -13,7 +13,7 @@ extension AppModel {
     /// Makes a backup now (off the main thread) and keeps the last 30. False when it failed; `backupError` says why.
     @discardableResult
     func backUpNow(now: Date = .now) async -> Bool {
-        guard !isBackingUp else { return false }
+        guard !isBackingUp, folderProgress == nil else { return false }
         isBackingUp = true
         defer { isBackingUp = false }
         saveNotesNow()
