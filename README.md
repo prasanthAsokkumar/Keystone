@@ -148,15 +148,14 @@ Keystone never sends letters or mail and never pays anything. Nothing from the i
 
 Keystone needs macOS 26 or later, on a Mac with Apple silicon or Intel.
 
-**From a disk image** (`Keystone-<version>.dmg`)
-1. Open it and drag **Keystone** onto **Applications**.
+**From a disk image**
+1. Download `Keystone-<version>.dmg` from the
+   [latest release](https://github.com/prasanthAsokkumar/Keystone/releases/latest), open it and drag **Keystone** onto **Applications**.
 2. Open Keystone. The first time, macOS says it can't check the app, because Keystone isn't notarized by Apple (that needs
    a paid developer account). Click **Done**.
 3. Open **System Settings ▸ Privacy & Security**, scroll down, click **Open Anyway** next to Keystone, and confirm.
 
 To update, drag the new version over the old one. Your data is kept, as it lives outside the app.
-
-There is no disk image of this version to download yet. You can make one from source.
 
 **From source,** with Xcode, in the repository's folder:
 
