@@ -5,13 +5,13 @@ SwiftData database and no server.
 
 ## Where this sits
 
-- The native rebuild of Keystone, in `src/KeystoneMac/` of the Keystone repo, next to the earlier .NET/Avalonia
-  app in `src/Keystone/` (its `CLAUDE.md` at the repo root describes every feature and Swiss rule).
-- `README.md` lists every feature for people; update it with each story that adds or changes one.
+- Keystone itself, in `src/KeystoneMac/` of the repo. The `CLAUDE.md` at the repo root has the Swiss rules and how to
+  work with the owner. The earlier .NET app was removed; `git show c1ed251:CLAUDE.md` describes it.
+- `README.md` at the repo root lists every feature for people; update it with each story that adds or changes one.
 - The plan: `docs/STORIES.md` (backlog, milestones M1–M7), `docs/GLOSSARY.md` (one name per thing),
   `docs/screens/INDEX.md` (every screen of the earlier app; the PNGs are local only).
 - Bundle id `ch.keystone.native`, data in `~/Library/Application Support/KeystoneMac/`, installed to
-  `~/Applications/Keystone.app`. The earlier app (`ch.keystone.app`, `/Applications/Keystone.app`) keeps its own.
+  `~/Applications/Keystone.app`. The earlier app was `ch.keystone.app` in `/Applications`.
 - No real names or financial data in code, tests or snapshots: seed data is the fictional Meier family.
 
 ## Layout

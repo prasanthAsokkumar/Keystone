@@ -30,7 +30,7 @@ sentence case), German keeps normal German capitalisation.
 | Case | One matter with a company or office, from letter to answer [Fall] | ticket, dispute, claim |
 | Follow-Up | The day to chase an answer that hasn't come [Nachfassen] | reminder (that's the notification), deadline |
 | Money Found | Things in the household's figures worth checking [Geld gefunden] | savings, insights, losses |
-| Earlier Keystone | The current .NET Keystone and its database [Bisheriges Keystone] | old app, legacy, Runway |
+| Earlier Keystone | The .NET Keystone (up to 1.2.0) and its database [Bisheriges Keystone] | old app, legacy, Runway |
 
 ## Actions
 

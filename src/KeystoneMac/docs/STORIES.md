@@ -1,7 +1,7 @@
 # Keystone (native) — user stories
 
 Source: [screens/INDEX.md](screens/INDEX.md) (62 screens of the current .NET/Avalonia Keystone) and the
-feature table in the repo's `CLAUDE.md`. There is no BRIEF.md or research yet; the old app is the spec.
+feature table in its `CLAUDE.md` (`git show c1ed251:CLAUDE.md`; that app has since been removed). There is no BRIEF.md or research yet; the old app is the spec.
 
 The user is the household's owner: one person on one Mac, keeping money, paperwork, deadlines, health and
 retirement of a Swiss household in order. Everything stays on the Mac.
