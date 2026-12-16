@@ -4,6 +4,8 @@ A native macOS app (SwiftUI, SwiftData) that keeps a Swiss household in order. E
 optional AI runs locally through Ollama.
 
 - The app is in `src/KeystoneMac/`. Read its `CLAUDE.md` first: build, tests, translations, design and git rules.
+- The iPhone app is in `src/KeystonePhone/` (S-073): `build.sh`, `strings.sh`, and KeystoneKit from the Mac app. Test it in the
+  simulator with a Mac app on a /tmp store started with `APP_PAIR="Anna Meier"`. How they sync: `src/KeystoneMac/docs/PHONE-SYNC.md`.
 - `README.md` here lists every feature for people. Update it with each story that adds or changes one.
 - `docs/screenshots/`: README pictures, always of the made-up Meier family.
 - `.github/workflows/ci.yml` runs the unit tests on every push to `main`.

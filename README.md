@@ -12,7 +12,7 @@
 
 Keystone does part of the work itself: it reads your mail, writes letters and looks for money worth checking.
 
-Everything stays on your Mac: no account, no cloud service, no tracking. The local AI is optional and runs through
+Everything stays on your Mac, and on the phones you pair with it: no account, no cloud service, no tracking. The local AI is optional and runs through
 [Ollama](https://ollama.com). Live prices are optional too, and off until you turn them on; they ask Yahoo Finance and
 CoinGecko for the symbols you track, never for what you hold.
 
@@ -109,6 +109,15 @@ Keystone never sends letters or mail and never pays anything. Nothing from the i
 - **Agenda:** tasks, also repeating, and appointments kept in step with a calendar in the Calendar app
 - **Notes:** by project, pinned, saved as you type
 
+### On your iPhone
+- **Today:** bills, tasks, appointments and deadlines; tick off tasks, and bills you have paid
+- **Documents** to search and open, **contracts and insurance** with their numbers, and **emergency details** with a call button
+- Scan a letter into the Mac's inbox, add an expense or a task
+- Syncs straight with the Mac over your own Wi-Fi, encrypted, while Keystone is open there. Away from home it shows the last
+  state and keeps what you add until you're back
+- A phone belongs to one person: an admin's gets everything, a member's only the things with their name
+- Locked with Face ID or the passcode; a phone removed on the Mac deletes its data at the next sync
+
 ### Local AI (optional, off by default)
 - Reads scans in the inbox and fills in the form when you file a paper
 - Suggests income and expenses from a document
@@ -134,6 +143,7 @@ Keystone never sends letters or mail and never pays anything. Nothing from the i
 
 ### Not there yet
 - Appointments aren't read from letters
+- The iPhone app has to be installed from source; there is no Android app
 - Adding many documents at once doesn't ask the AI; the inbox does
 
 ## Useful shortcuts
@@ -173,6 +183,16 @@ This installs `~/Applications/Keystone.app` and opens it. To make a disk image f
 ```bash
 cd src/KeystoneMac && ./build.sh --dmg
 ```
+
+**On an iPhone** (iOS 18 or later), from source: add your Apple ID in **Xcode ▸ Settings ▸ Accounts**, connect the iPhone with
+Developer Mode on, and run:
+
+```bash
+src/KeystonePhone/build.sh --phone
+```
+
+Then open **Settings ▸ People & Phones** on the Mac, choose **Add a Phone**, and scan the code with Keystone on the iPhone. With a
+free Apple ID the app has to be installed again every 7 days.
 
 **The local AI** is optional: install the Ollama app, run `ollama pull qwen2.5vl:7b` once (about 6 GB), and turn it on in
 **Settings ▸ Documents & AI**.
