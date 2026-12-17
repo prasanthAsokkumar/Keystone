@@ -49,7 +49,7 @@ extension AppModel {
     private func read(_ item: MailItem) async {
         let file = item.file
         let bill = await QrBillScanner.read(file)
-        let text = await Task.detached(priority: .utility) { DocumentText.read(file) }.value
+        let text = await DocumentText.read(file)
         var reading = MailReading(text: text, bill: bill), problem: String?
         if let ai {
             do {

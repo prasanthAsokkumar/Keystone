@@ -52,7 +52,7 @@ struct DocumentTextTests {
         CTLineDraw(CTLineCreateWithAttributedString(attributed), context)
     }
 
-    @Test func findsWordsInsideAPdf() throws {
+    @Test func findsWordsInsideAPdf() async throws {
         let url = folder().appending(path: "letter.pdf")
         var box = CGRect(x: 0, y: 0, width: 595, height: 842)
         let context = try #require(CGContext(url as CFURL, mediaBox: &box, nil))
@@ -60,11 +60,11 @@ struct DocumentTextTests {
         draw("Kündigung Fitnessabo Basel", in: context, height: 842)
         context.endPDFPage()
         context.closePDF()
-        let text = DocumentText.read(url)
+        let text = await DocumentText.read(url)
         #expect(DocumentSearch.matches("fitnessabo", in: [text]), "read: \(text)")
     }
 
-    @Test func recognisesWordsInAScan() throws {
+    @Test func recognisesWordsInAScan() async throws {
         let url = folder().appending(path: "scan.png")
         let (width, height) = (1400, 400)
         let context = try #require(CGContext(data: nil, width: width, height: height, bitsPerComponent: 8, bytesPerRow: 0,
@@ -77,7 +77,7 @@ struct DocumentTextTests {
         let destination = try #require(CGImageDestinationCreateWithURL(url as CFURL, UTType.png.identifier as CFString, 1, nil))
         CGImageDestinationAddImage(destination, image, nil)
         CGImageDestinationFinalize(destination)
-        let text = DocumentText.read(url)
+        let text = await DocumentText.read(url)
         #expect(DocumentSearch.matches("velowerkstatt", in: [text]), "read: \(text)")
     }
 }

@@ -363,7 +363,7 @@ extension AppModel {
         textReading = Task {
             while let document = fetch(Document.self).first(where: { !$0.textRead }) {
                 let url = document.path.isEmpty ? nil : filer.url(document.path)
-                let text = await Task.detached(priority: .utility) { url.map(DocumentText.read) ?? "" }.value
+                let text = if let url { await DocumentText.read(url) } else { "" }
                 document.text = text
                 document.textRead = true
                 save()

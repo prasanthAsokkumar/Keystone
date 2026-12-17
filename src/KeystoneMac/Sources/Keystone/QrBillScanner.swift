@@ -9,14 +9,14 @@ import Vision
 enum QrBillScanner {
     /// The QR-bill in the file, or nil. Runs off the main thread.
     nonisolated static func read(_ file: URL) async -> QrBill? {
-        await Task.detached(priority: .userInitiated) {
+        await VisionQueue.run {
             for image in images(of: file) {
                 for payload in codes(in: image) {
                     if let bill = QrBill.parse(payload) { return bill }
                 }
             }
             return nil
-        }.value
+        }
     }
 
     /// A PDF's first three pages, drawn sharp enough for a QR code, or the picture itself.

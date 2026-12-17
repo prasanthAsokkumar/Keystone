@@ -189,3 +189,12 @@ Symptom: found in review: the cover lay over the pages, but a form or document o
 Cause: an overlay on the root view is below every sheet, and `quickLookPreview` shows above everything.
 Fix: every sheet has `.coveredWhenLocked()`, and documents open in a sheet of our own.
 Rule: on the iPhone, give every new sheet `.coveredWhenLocked()`.
+
+## The tests hung on GitHub until its 6-hour limit
+
+Symptom: every test started and none finished on GitHub's 3-core Macs; here they passed.
+Cause: Vision's text recognition blocks its thread while other threads work for it. Run in Swift tasks, a few at once
+take every thread of the small pool and wait forever. The app read scans the same way.
+Fix: `VisionQueue` runs Vision on a thread of its own, one file at a time. The GitHub job stops after 30 minutes.
+Rule: never call Vision, or anything else that blocks, inside a Swift task; use `VisionQueue`. To imitate a small machine:
+`LIBDISPATCH_COOPERATIVE_POOL_STRICT=1 swift test`.

@@ -88,17 +88,17 @@ struct InboxTests {
         return context.makeImage()!
     }
 
-    @Test func photosAreReadWithTextRecognition() throws {
+    @Test func photosAreReadWithTextRecognition() async throws {
         defer { try? FileManager.default.removeItem(at: root) }
         try FileManager.default.createDirectory(at: root, withIntermediateDirectories: true)
         let url = root.appending(path: "photo.png")
         let destination = try #require(CGImageDestinationCreateWithURL(url as CFURL, UTType.png.identifier as CFString, 1, nil))
         CGImageDestinationAddImage(destination, Self.picture("Rechnung Novatec"), nil)
         #expect(CGImageDestinationFinalize(destination))
-        #expect(DocumentText.read(url).localizedCaseInsensitiveContains("Rechnung"))
+        #expect(await DocumentText.read(url).localizedCaseInsensitiveContains("Rechnung"))
     }
 
-    @Test func imageOnlyPdfsAreReadWithTextRecognition() throws {
+    @Test func imageOnlyPdfsAreReadWithTextRecognition() async throws {
         defer { try? FileManager.default.removeItem(at: root) }
         try FileManager.default.createDirectory(at: root, withIntermediateDirectories: true)
         let url = root.appending(path: "scan.pdf")
@@ -111,6 +111,6 @@ struct InboxTests {
         // A scan has pictures, not words: PDFKit finds no text in it.
         let words = PDFDocument(url: url)?.string ?? ""
         #expect(words.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
-        #expect(DocumentText.read(url).localizedCaseInsensitiveContains("Rechnung"))
+        #expect(await DocumentText.read(url).localizedCaseInsensitiveContains("Rechnung"))
     }
 }

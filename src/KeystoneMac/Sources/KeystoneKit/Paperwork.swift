@@ -67,8 +67,10 @@ public enum PaperTopic {
 
 /// Reads the words of a file so search finds them: a PDF's text, or for scans and photos macOS text recognition.
 public enum DocumentText {
-    /// The file's text, or "" when there is none. Slow for scans: call it off the main thread.
-    public static func read(_ file: URL) -> String {
+    /// The file's text, or "" when there is none. Scans take a while, one after the other.
+    public static func read(_ file: URL) async -> String { await VisionQueue.run { readNow(file) } }
+
+    private static func readNow(_ file: URL) -> String {
         let ext = file.pathExtension.lowercased()
         if ext == "pdf" {
             guard let pdf = PDFDocument(url: file) else { return "" }
