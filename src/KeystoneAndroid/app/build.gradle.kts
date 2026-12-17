@@ -11,7 +11,7 @@ android {
         applicationId = "ch.keystone.phone"
         minSdk = 30
         targetSdk = 36
-        versionCode = 1
+        versionCode = providers.gradleProperty("build").orNull?.toInt() ?: 1
         versionName = "0.1.0"
     }
     androidResources { localeFilters += listOf("en", "de") }

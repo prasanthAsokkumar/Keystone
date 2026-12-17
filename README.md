@@ -204,6 +204,9 @@ src/KeystoneAndroid/build.sh --phone
 
 `build.sh --apk` makes an APK in `artifacts/` instead. Then sign in as above. It needs no Google services.
 
+**Without a cable**, `src/firebase.sh "What's new"` sends both apps to your own testers with Firebase App Distribution. For the
+iPhone that needs a paid Apple Developer membership. Only the apps go to Firebase, never your data; the script says what it needs.
+
 **The local AI** is optional: install the Ollama app, run `ollama pull qwen2.5vl:7b` once (about 6 GB), and turn it on in
 **Settings ▸ Documents & AI**.
 

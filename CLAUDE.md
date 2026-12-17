@@ -9,6 +9,8 @@ optional AI runs locally through Ollama.
 - The Android app is in `src/KeystoneAndroid/` (S-074): Kotlin and Compose, its own code for the same format. `build.sh` runs tests
   and lint; its tools are in `~/Library/Developer/Keystone/android` (JDK, SDK, the `keystone` emulator). The emulator doesn't hear
   the Mac's Bonjour: `DebugPairing.kt` has the command to pair it.
+- `src/firebase.sh` sends both phone apps to the owner's testers (Firebase App Distribution). App ids and emails are in
+  `~/Library/Developer/Keystone/firebase.env`, never here. Sending is publishing: only when asked.
 - `README.md` here lists every feature for people. Update it with each story that adds or changes one.
 - `docs/screenshots/`: README pictures, always of the made-up Meier family.
 - `.github/workflows/ci.yml` runs the unit tests on every push to `main`.

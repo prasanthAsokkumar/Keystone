@@ -16,10 +16,10 @@ case "${1:-}" in
   --phone)
     device=$($ANDROID_HOME/platform-tools/adb devices | awk '$2 == "device" && $1 !~ /^emulator/ { print $1; exit }')
     [[ -n "$device" ]] || { echo "No Android phone found. Connect it with a cable, turn on USB debugging, and allow this Mac on the phone."; exit 1; }
-    ./gradlew -q assembleRelease
+    ./gradlew -q assembleRelease ${BUILD:+-Pbuild=$BUILD}
     $ANDROID_HOME/platform-tools/adb -s "$device" install -r app/build/outputs/apk/release/app-release.apk ;;
   --apk)
-    ./gradlew -q assembleRelease
+    ./gradlew -q assembleRelease ${BUILD:+-Pbuild=$BUILD}
     version=$(sed -nE 's/.*versionName = "(.*)"/\1/p' app/build.gradle.kts)
     mkdir -p ../../artifacts && cp app/build/outputs/apk/release/app-release.apk ../../artifacts/Keystone-Android-$version.apk
     echo "wrote artifacts/Keystone-Android-$version.apk" ;;
