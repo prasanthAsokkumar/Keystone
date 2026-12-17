@@ -13,7 +13,9 @@ if [[ "${1:-}" == --phone ]]; then
 import json, sys
 text = sys.stdin.read()
 for d in json.loads(text[text.index("{"):])["result"]["devices"]:
-    if d.get("hardwareProperties", {}).get("deviceType") == "iPhone" and d.get("connectionProperties", {}).get("pairingState") == "paired":
+    hardware = d.get("hardwareProperties", {})
+    # Simulators are listed too, as paired iPhones.
+    if hardware.get("deviceType") == "iPhone" and hardware.get("reality") != "simulated" and d.get("connectionProperties", {}).get("pairingState") == "paired":
         print(d["identifier"]); break')
   [[ -n "$device" ]] || { echo "No iPhone found. Connect it with a cable, trust this Mac, and turn on Developer Mode."; exit 1; }
   xcodebuild -project "$here/KeystonePhone.xcodeproj" -scheme KeystonePhone -configuration Release -destination generic/platform=iOS \
