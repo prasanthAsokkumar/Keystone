@@ -12,24 +12,29 @@ struct PairView: View {
             ScrollView {
                 VStack(spacing: 24) {
                     Image(systemName: "macbook.and.iphone").font(.system(size: 64)).foregroundStyle(.tint).padding(.top, 48)
-                    Text("Connect to Your Mac").font(.title.bold())
+                    Text("Sign In to Keystone").font(.title.bold())
                     VStack(alignment: .leading, spacing: 16) {
                         step(1, "Put this iPhone and the Mac on the same Wi-Fi.")
-                        step(2, "On the Mac, open Keystone ▸ Settings ▸ People & Phones.")
-                        step(3, "Choose Add a Phone and your name, then scan the code here.")
+                        step(2, "On the Mac, open Keystone and choose Window ▸ Sign In on a Phone.")
+                        step(3, "Choose your name there, then scan the QR code here.")
                     }
                     if let trouble = store.trouble { TroubleLabel(trouble: trouble, pairing: true) }
                     if store.isSyncing {
-                        ProgressView("Connecting…")
+                        ProgressView("Signing in…")
                     } else {
                         VStack(spacing: 12) {
-                            Button { scanning = true } label: { Label("Scan Code", systemImage: "qrcode.viewfinder").frame(maxWidth: .infinity) }
+                            Button { scanning = true } label: { Label("Scan QR Code", systemImage: "qrcode.viewfinder").frame(maxWidth: .infinity) }
                                 .buttonStyle(.borderedProminent)
-                            PasteButton(payloadType: String.self) { texts in
-                                Task { @MainActor in if let text = texts.first { _ = await store.pair(with: text) } }
+                                .controlSize(.large)
+                            HStack {
+                                Text("Camera doesn’t work?").font(.footnote).foregroundStyle(.secondary)
+                                PasteButton(payloadType: String.self) { texts in
+                                    Task { @MainActor in if let text = texts.first { _ = await store.pair(with: text) } }
+                                }
+                                .controlSize(.small)
+                                .tint(.secondary)
                             }
                         }
-                        .controlSize(.large)
                     }
                     Text("Your data goes straight from the Mac to this iPhone, encrypted. There is no cloud.")
                         .font(.footnote).foregroundStyle(.secondary).multilineTextAlignment(.center)
@@ -64,7 +69,7 @@ struct TroubleLabel: View {
             case .notFound: Text("Your Mac isn’t there. Is Keystone open on it, and are both on the same Wi-Fi? Allow Local Network for Keystone in the iPhone’s Settings.")
             case .refused:
                 if pairing { Text("That code doesn’t work, or has run out. Show a new one on the Mac.") }
-                else { Text("The Mac didn’t accept this iPhone. If it goes on, disconnect here and pair again.") }
+                else { Text("The Mac didn’t accept this iPhone. If it goes on, sign out here and in again.") }
             case .notKept: Text("This iPhone couldn’t keep what you added. Is its storage full?")
             case .removed: Text("This iPhone was removed on the Mac. Its data is deleted.")
             }
@@ -88,7 +93,7 @@ private struct CodeScannerSheet: View {
                     ContentUnavailableView("No Camera", systemImage: "camera", description: Text("Allow the camera for Keystone in Settings, or use Copy Code on the Mac and paste it here."))
                 }
             }
-            .navigationTitle("Scan Code")
+            .navigationTitle("Scan QR Code")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar { ToolbarItem(placement: .cancellationAction) { Button("Cancel") { dismiss() } } }
         }

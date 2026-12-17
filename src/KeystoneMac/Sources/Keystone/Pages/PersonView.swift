@@ -33,6 +33,7 @@ struct SidebarFooter: View {
             HStack(spacing: Space.sm) {
                 Label(model.member(id)?.name ?? "", systemImage: "person.crop.circle").lineLimit(1)
                 Spacer()
+                SignInPhoneButton()
                 Button("Sign Out", systemImage: "rectangle.portrait.and.arrow.right") { model.lock() }
                     .labelStyle(.iconOnly)
                     .buttonStyle(.borderless)
@@ -41,8 +42,25 @@ struct SidebarFooter: View {
             .padding(.horizontal, Space.lg)
             .padding(.bottom, Space.md)
         } else {
-            PersonPicker()
+            HStack(spacing: Space.sm) {
+                PersonPicker()
+                Spacer(minLength: 0)
+                SignInPhoneButton().padding(.bottom, Space.md)
+            }
+            .padding(.trailing, Space.lg)
         }
+    }
+}
+
+/// Shows the QR code a phone signs in with.
+private struct SignInPhoneButton: View {
+    @Environment(AppModel.self) private var model
+
+    var body: some View {
+        Button("Sign In on a Phone", systemImage: "qrcode") { model.signInOnPhone(in: .window) }
+            .labelStyle(.iconOnly)
+            .buttonStyle(.borderless)
+            .help("Show the QR code to sign in on a phone (⇧⌘L)")
     }
 }
 

@@ -146,6 +146,8 @@ final class AppModel {
 
     /// Phones (S-072): the code being shown, the Mac's end of the link, and why it isn't there.
     var phonePairing: PhonePairing?
+    /// Where Sign In on a Phone is open: the window or Settings.
+    var phoneSignIn: PhoneSignInPlace?
     @ObservationIgnored var phoneServer: PhoneServer?
     var phoneProblem: String?
 

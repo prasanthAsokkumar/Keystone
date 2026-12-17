@@ -36,6 +36,7 @@ struct ContentView: View {
         .sheet(item: $model.bulkImport) { _ in BulkImportSheet() }
         .sheet(item: $model.statementReview) { _ in StatementSheet() }
         .sheet(item: $model.caseSheet) { _ in CaseSheet() }
+        .sheet(item: model.phoneSheet(in: .window)) { _ in SignInPhoneSheet() }
         .onAppear { model.undoManager = undoManager }
         .onChange(of: undoManager) { model.undoManager = undoManager }
         .noInitialFocus()

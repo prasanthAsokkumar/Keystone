@@ -212,6 +212,16 @@
         }
       }
     },
+    "Camera doesn’t work?": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kamera geht nicht?"
+          }
+        }
+      }
+    },
     "Cancel": {
       "localizations": {
         "de": {
@@ -308,6 +318,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Wähle stattdessen ein PDF oder Bild."
+          }
+        }
+      }
+    },
+    "Choose your name there, then scan the QR code here.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Wähle dort deinen Namen und scanne den QR-Code hier."
           }
         }
       }
@@ -972,6 +992,16 @@
         }
       }
     },
+    "On the Mac, open Keystone and choose Window ▸ Sign In on a Phone.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Öffne Keystone auf dem Mac und wähle Fenster ▸ Auf einem Handy anmelden."
+          }
+        }
+      }
+    },
     "On the Mac, open Keystone ▸ Settings ▸ People & Phones.": {
       "localizations": {
         "de": {
@@ -1222,6 +1252,16 @@
         }
       }
     },
+    "Scan QR Code": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "QR-Code scannen"
+          }
+        }
+      }
+    },
     "Scan a Letter": {
       "localizations": {
         "de": {
@@ -1262,12 +1302,62 @@
         }
       }
     },
+    "Sign In to Keystone": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bei Keystone anmelden"
+          }
+        }
+      }
+    },
+    "Sign Out": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Abmelden"
+          }
+        }
+      }
+    },
+    "Sign Out and Delete": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Abmelden und löschen"
+          }
+        }
+      }
+    },
+    "Sign Out on This iPhone?": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Auf diesem iPhone abmelden?"
+          }
+        }
+      }
+    },
     "Signed In As": {
       "localizations": {
         "de": {
           "stringUnit": {
             "state": "translated",
             "value": "Angemeldet als"
+          }
+        }
+      }
+    },
+    "Signing in…": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Anmelden …"
           }
         }
       }
@@ -1398,6 +1488,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Der Mac hat dieses iPhone nicht angenommen. Wenn das so bleibt, trenne es hier und verbinde es neu."
+          }
+        }
+      }
+    },
+    "The Mac didn’t accept this iPhone. If it goes on, sign out here and in again.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Der Mac hat dieses iPhone nicht angenommen. Wenn das so bleibt, melde dich hier ab und wieder an."
           }
         }
       }

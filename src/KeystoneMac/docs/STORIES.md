@@ -793,6 +793,18 @@ Acceptance:
 - English and German, light and dark.
 Status: done (in the emulator; a real camera, fingerprint and finding the Mac on a real Wi-Fi need a real phone)
 
+### S-075 Sign in on a phone with the Mac's QR code
+As a household member, I sign in on my phone by scanning a QR code on the Mac, without looking for it in Settings.
+Depends: S-072, S-073, S-074
+UX: Window ▸ Sign In on a Phone… (⇧⌘L), the QR button at the bottom of the sidebar, or Settings ▸ People & Phones. An admin first
+says whose phone it is; a member signed in on the Mac gets the code for themselves at once. The phone opens on Sign In to Keystone
+with one button, Scan QR Code; pasting the code is for a broken camera. Sign Out on the phone deletes its data.
+Acceptance:
+- [selftest] An admin is asked first; a member can't show anyone else's code; signing out on the Mac takes the code away.
+- [snap] `phones-who`, `phones-code`, `phones-sidebar`.
+- [emulator] The Android app signs in by reading the real code with its camera.
+Status: done (the iPhone's camera needs a real iPhone)
+
 ## Dropped
 
 - 25-settings-reminders-calendar.png: the member list in Settings repeats the Household page; members are added only there (S-034).

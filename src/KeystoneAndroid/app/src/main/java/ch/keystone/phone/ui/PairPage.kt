@@ -45,9 +45,9 @@ fun PairPage(store: PhoneStore) {
                 Spacer(Modifier.width(8.dp))
                 Text(stringResource(R.string.scan_code))
             }
-            OutlinedButton({
+            TextButton({
                 scope.launch { store.pair(clipboard.getClipEntry()?.clipData?.takeIf { it.itemCount > 0 }?.getItemAt(0)?.text?.toString().orEmpty()) }
-            }, Modifier.fillMaxWidth().height(52.dp)) { Text(stringResource(R.string.paste)) }
+            }, Modifier.align(Alignment.CenterHorizontally)) { Text(stringResource(R.string.paste)) }
         }
         Text(stringResource(R.string.no_cloud), color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.bodySmall, textAlign = TextAlign.Center)
     }

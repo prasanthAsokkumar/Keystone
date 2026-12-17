@@ -111,11 +111,21 @@ extension SelfTest {
               && new.first?.hasPrefix("Scan Selftest Phone One ") == true && new.first?.hasSuffix(".pdf") == true)
         new.forEach { try? FileManager.default.removeItem(at: model.inboxFolder.appending(path: $0)) }
 
-        // Only an admin pairs and removes.
+        model.signInOnPhone(in: .window)
+        check("S-075 an admin is asked whose phone it is before a code shows", model.phoneSignIn == .window && model.phonePairing == nil)
+        model.endPairing()
+
+        // A member signs in only their own phone, and only an admin removes one.
         model.begin(me)
         model.pairPhone(for: nil)
         model.remove(phone)
-        check("S-072 a member can't pair or remove phones", model.phonePairing == nil && !phone.removed)
+        check("S-072 a member can't show the owner's code or remove phones", model.phonePairing == nil && !phone.removed)
+        model.pairPhone(for: other)
+        check("S-075 a member can't show someone else's code", model.phonePairing == nil)
+        model.signInOnPhone(in: .window)
+        check("S-075 a member gets the code for their own phone at once", model.phonePairing?.person == me.persistentModelID)
+        model.closeSheets()
+        check("S-075 signing out takes the code away", model.phonePairing == nil && model.phoneSignIn == nil)
         model.begin(nil)
 
         model.remove(phone)

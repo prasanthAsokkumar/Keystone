@@ -38,6 +38,11 @@ struct PhonePairing: Identifiable, Equatable {
     var paired: String?
 }
 
+enum PhoneSignInPlace: Identifiable {
+    case window, settings
+    var id: Self { self }
+}
+
 /// The phones' side of the Mac (S-072). A phone asks with its own key, whoever is signed in at the Mac, so nothing here
 /// may use `inView`, `mayRead` or `memberSession`: what a phone gets is decided by `PhoneScope` alone.
 extension AppModel {
@@ -68,11 +73,19 @@ extension AppModel {
         return SHA256.hash(data: data).prefix(12).map { String(format: "%02x", $0) }.joined()
     }
 
-    // MARK: Pairing (admins only)
+    // MARK: Signing in on a phone
 
-    /// Shows a code for one phone, good for five minutes.
+    /// Opens Sign In on a Phone. Someone signed in gets the code for themselves; an admin picks whose phone it is, so a
+    /// child's phone doesn't get everything by accident.
+    func signInOnPhone(in place: PhoneSignInPlace) {
+        guard !isLocked else { return }
+        if let own = memberSession { pairPhone(for: member(own)) } else if members.isEmpty { pairPhone(for: nil) } else { phonePairing = nil }
+        phoneSignIn = place
+    }
+
+    /// Shows a code for one phone, good for five minutes. A member only gets one for themselves.
     func pairPhone(for member: Member?, now: Date = .now) {
-        guard !isRestricted, !isLocked else { return }
+        guard !isLocked, !isRestricted || (member != nil && member?.persistentModelID == memberSession) else { return }
         if settings.phoneService.isEmpty {
             // A random name: everyone on the Wi-Fi can see it.
             settings.phoneService = "Keystone-" + UUID().uuidString.prefix(8).lowercased()
@@ -86,6 +99,7 @@ extension AppModel {
     /// Closes the code. Without any phone, the Mac stops listening.
     func endPairing() {
         phonePairing = nil
+        phoneSignIn = nil
         if fetch(PhoneDevice.self).isEmpty { stopPhones() }
     }
 

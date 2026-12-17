@@ -32,7 +32,7 @@ sentence case), German keeps normal German capitalisation.
 | Money Found | Things in the household's figures worth checking [Geld gefunden] | savings, insights, losses |
 | Earlier Keystone | The .NET Keystone (up to 1.2.0) and its database [Bisheriges Keystone] | old app, legacy, Runway |
 | Phone | A phone paired with this Mac, for one person [Handy] | device, client |
-| Pairing Code | The QR code that pairs one phone, once [Kopplungscode] | token, key |
+| QR Code | What the Mac shows to sign in one phone, once [QR-Code] | pairing code, token, key |
 
 ## Actions
 
@@ -49,6 +49,6 @@ sentence case), German keeps normal German capitalisation.
 | Mark as Sent | Say the letter was posted; files a copy [Als verschickt markieren] | Send (Keystone never sends) |
 | Sign In, Sign Out | Say who is using Keystone, with a code or as the Mac's owner [Anmelden, Abmelden] | Log in, Unlock (the app lock) |
 | Admin, Member | What a person may see: everything, or only their own things [Admin, Mitglied] | User, Role, Owner |
-| Pair, Remove | Connect a phone to this Mac, or end that and empty the phone [Verbinden, Entfernen] | Link, Register, Log in |
+| Sign In on a Phone, Remove | Let a phone in with the QR code, or end that and empty it; on the phone: Sign In, Sign Out [Auf einem Handy anmelden, Entfernen; Anmelden, Abmelden] | Pair, Link, Register, Log in |
 | Sync | Bring the phone and the Mac to the same state [Abgleichen] | Upload, Refresh |
 | Not a Problem | Hide one finding for good [Kein Problem] | Ignore, Dismiss |

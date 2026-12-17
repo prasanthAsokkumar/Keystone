@@ -117,6 +117,9 @@ struct KeystoneCommands: Commands {
             Button(model.settings.signInsOn ? String(localized: "Sign Out") : String(localized: "Lock Keystone")) { model.lock() }
                 .keyboardShortcut("l")
                 .disabled(!model.isLockOn || model.isLocked)
+            Button("Sign In on a Phone…") { model.signInOnPhone(in: .window) }
+                .keyboardShortcut("l", modifiers: [.command, .shift])
+                .disabled(model.isLocked)
         }
 
         CommandMenu("Go") {

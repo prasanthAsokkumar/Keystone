@@ -179,10 +179,22 @@ enum Snapshot {
             NSApp.appearance = NSAppearance(named: mode == "light" ? .aqua : .darkAqua)
             try? await Task.sleep(for: .seconds(1))
             capture(to: "\(dir)/phones-\(mode).png", window: NSApp.windows.first { $0.isVisible && $0 !== main && !$0.isSheet })
+            // The sidebar's bottom by itself: without Screen Recording a whole sidebar comes out blank.
+            let bar = NSWindow(contentRect: NSRect(x: 200, y: 200, width: Layout.sidebarIdeal, height: 80), styleMask: [.titled], backing: .buffered, defer: false)
+            bar.isReleasedWhenClosed = false
+            bar.contentView = NSHostingView(rootView: SidebarFooter().themed().environment(model).modelContainer(model.container))
+            bar.orderFront(nil)
+            try? await Task.sleep(for: .seconds(1))
+            capture(to: "\(dir)/phones-sidebar-\(mode).png", window: bar)
+            bar.close()
+            model.phoneSignIn = .settings
+            try? await Task.sleep(for: .seconds(1))
+            capture(to: "\(dir)/phones-who-\(mode).png", window: NSApp.windows.first { $0.isSheet && $0.isVisible })
             model.phonePairing = PhonePairing(person: nil, code: PairingCode(service: "Keystone-sample"), until: .now.addingTimeInterval(PairingCode.lifetime))
             try? await Task.sleep(for: .seconds(1))
             capture(to: "\(dir)/phones-code-\(mode).png", window: NSApp.windows.first { $0.isSheet && $0.isVisible })
             model.phonePairing = nil
+            model.phoneSignIn = nil
             try? await Task.sleep(for: .seconds(0.5))
         }
         model.context.delete(phone)

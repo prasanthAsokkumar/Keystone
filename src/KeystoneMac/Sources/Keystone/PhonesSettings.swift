@@ -7,7 +7,6 @@ import KeystoneKit
 struct PhonesSettings: View {
     @Environment(AppModel.self) private var model
     @Query private var phones: [PhoneDevice]
-    @Query(sort: \Member.createdAt) private var members: [Member]
 
     var body: some View {
         Section {
@@ -20,13 +19,8 @@ struct PhonesSettings: View {
                     if let last = phone.lastSync { Text("Last synced \(last.formatted(date: .abbreviated, time: .shortened))") }
                 }
             }
-            LabeledContent("Add a Phone") {
-                Menu("Show Code for") {
-                    Button("Owner of This Mac") { model.pairPhone(for: nil) }
-                    Divider()
-                    ForEach(members) { member in Button(member.name) { model.pairPhone(for: member) } }
-                }
-                .fixedSize()
+            LabeledContent("Sign In on a Phone") {
+                Button("Show QR Code…") { model.signInOnPhone(in: .settings) }
             }
             if let problem = model.phoneProblem {
                 Label("Phones can’t connect: \(problem)", systemImage: "exclamationmark.triangle").foregroundStyle(Tone.warning)
@@ -37,7 +31,7 @@ struct PhonesSettings: View {
             Text("Keystone on an iPhone or Android phone syncs with this Mac over your Wi-Fi while Keystone is open here, encrypted and without a cloud. An admin’s phone gets everything, a member’s only the things with their name.")
                 .font(.footnote).foregroundStyle(.secondary)
         }
-        .sheet(item: Binding { model.phonePairing } set: { if $0 == nil { model.endPairing() } }) { PairingSheet(pairing: $0) }
+        .sheet(item: model.phoneSheet(in: .settings)) { _ in SignInPhoneSheet() }
     }
 
     private func owner(of phone: PhoneDevice) -> String {
@@ -45,43 +39,28 @@ struct PhonesSettings: View {
     }
 }
 
-/// The code to scan with the phone, until it has paired or five minutes are over.
-struct PairingSheet: View {
+extension AppModel {
+    /// The sheet in the window or in Settings, never in both. Closing it ends the code.
+    func phoneSheet(in place: PhoneSignInPlace) -> Binding<PhoneSignInPlace?> {
+        Binding { self.phoneSignIn == place ? place : nil } set: { if $0 == nil { self.endPairing() } }
+    }
+}
+
+/// Sign In on a Phone: whose phone it is, then the QR code to scan, until the phone is in or five minutes are over.
+struct SignInPhoneSheet: View {
     @Environment(AppModel.self) private var model
-    let pairing: PhonePairing
+    @Query(sort: \Member.createdAt) private var members: [Member]
 
     var body: some View {
         VStack(spacing: Space.lg) {
-            if let name = pairing.paired {
-                Image(systemName: "checkmark.circle.fill").font(.largeTitle).foregroundStyle(Tone.income)
-                Text("“\(name)” is paired").font(.title3.weight(.semibold))
-            } else {
-                Text("Pair a Phone: \(model.member(pairing.person)?.name ?? String(localized: "Owner of This Mac"))").font(.title3.weight(.semibold))
-                TimelineView(.periodic(from: .now, by: 1)) { time in
-                    let left = pairing.until.timeIntervalSince(time.date)
-                    if left > 0 {
-                        VStack(spacing: Space.md) {
-                            if let image = Self.qrCode(pairing.code.text) {
-                                Image(decorative: image, scale: 1)
-                                    .interpolation(.none)
-                                    .resizable()
-                                    .frame(width: Layout.qrCodeSize, height: Layout.qrCodeSize)
-                                    .accessibilityLabel("Pairing code")
-                            }
-                            Text("Good for \(Duration.seconds(left).formatted(.time(pattern: .minuteSecond))) and one phone")
-                                .font(.callout).foregroundStyle(.secondary).monospacedDigit()
-                        }
-                    } else {
-                        Text("This code has run out. Show a new one.").foregroundStyle(Tone.warning)
-                    }
-                }
-                Text("Open Keystone on the phone, on the same Wi-Fi, and scan this code. Show it to nobody else.")
-                    .foregroundStyle(.secondary)
-                    .multilineTextAlignment(.center)
-                    .fixedSize(horizontal: false, vertical: true)
-            }
+            if let pairing = model.phonePairing {
+                if let name = pairing.paired {
+                    Image(systemName: "checkmark.circle.fill").font(.largeTitle).foregroundStyle(Tone.income)
+                    Text("“\(name)” is signed in").font(.title3.weight(.semibold))
+                } else { code(pairing) }
+            } else { people }
             HStack {
-                if pairing.paired == nil {
+                if let pairing = model.phonePairing, pairing.paired == nil {
                     Button("Copy Code") {
                         NSPasteboard.general.clearContents()
                         NSPasteboard.general.setString(pairing.code.text, forType: .string)
@@ -89,13 +68,68 @@ struct PairingSheet: View {
                     .help("To paste into the phone if its camera can’t scan")
                 }
                 Spacer()
-                Button(pairing.paired == nil ? "Cancel" : "Done") { model.endPairing() }
-                    .keyboardShortcut(pairing.paired == nil ? .cancelAction : .defaultAction)
+                Button(model.phonePairing?.paired == nil ? "Cancel" : "Done") { model.endPairing() }
+                    .keyboardShortcut(model.phonePairing?.paired == nil ? .cancelAction : .defaultAction)
             }
         }
         .padding(Space.xl)
         .frame(width: Layout.codeSheetWidth)
         .noInitialFocus()
+    }
+
+    /// No one is chosen to begin with: the owner's code opens everything.
+    private var people: some View {
+        VStack(spacing: Space.md) {
+            Text("Whose Phone Is It?").font(.title3.weight(.semibold))
+            VStack(spacing: Space.sm) {
+                person(String(localized: "Owner of This Mac"), seesAll: true) { model.pairPhone(for: nil) }
+                ForEach(members) { member in
+                    person(member.name, seesAll: member.accessRole == .admin) { model.pairPhone(for: member) }
+                }
+            }
+        }
+    }
+
+    private func person(_ name: String, seesAll: Bool, show: @escaping () -> Void) -> some View {
+        Button(action: show) {
+            HStack {
+                Text(name)
+                Spacer()
+                Text(seesAll ? "Sees everything" : "Sees their own things").foregroundStyle(.secondary)
+            }
+            .frame(maxWidth: .infinity)
+        }
+        .controlSize(.large)
+    }
+
+    @ViewBuilder
+    private func code(_ pairing: PhonePairing) -> some View {
+        Text("Sign In on a Phone: \(model.member(pairing.person)?.name ?? String(localized: "Owner of This Mac"))").font(.title3.weight(.semibold))
+        TimelineView(.periodic(from: .now, by: 1)) { time in
+            let left = pairing.until.timeIntervalSince(time.date)
+            if left > 0 {
+                VStack(spacing: Space.md) {
+                    if let image = Self.qrCode(pairing.code.text) {
+                        Image(decorative: image, scale: 1)
+                            .interpolation(.none)
+                            .resizable()
+                            .frame(width: Layout.qrCodeSize, height: Layout.qrCodeSize)
+                            .accessibilityLabel("QR code to sign in")
+                    }
+                    Text("Good for \(Duration.seconds(left).formatted(.time(pattern: .minuteSecond))) and one phone")
+                        .font(.callout).foregroundStyle(.secondary).monospacedDigit()
+                }
+            } else {
+                VStack(spacing: Space.md) {
+                    Text("This code has run out.").foregroundStyle(Tone.warning)
+                    Button("Show a New Code") { model.pairPhone(for: model.member(pairing.person)) }
+                }
+            }
+        }
+        Text("Open Keystone on the phone, on the same Wi-Fi, tap Scan QR Code, and point it here. Show the code to nobody else.")
+            .foregroundStyle(.secondary)
+            .multilineTextAlignment(.center)
+            .fixedSize(horizontal: false, vertical: true)
     }
 
     static func qrCode(_ text: String) -> CGImage? {

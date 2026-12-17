@@ -5,7 +5,7 @@ struct SettingsView: View {
     @Environment(PhoneStore.self) private var store
     @Environment(PhoneLock.self) private var lock
     @Environment(\.dismiss) private var dismiss
-    @State private var disconnecting = false
+    @State private var signingOut = false
 
     var body: some View {
         let data = store.data
@@ -29,7 +29,7 @@ struct SettingsView: View {
                     Text("Keystone’s data on this iPhone is encrypted while the iPhone is locked, and isn’t part of its backup.")
                 }
                 Section {
-                    Button("Disconnect This iPhone", role: .destructive) { disconnecting = true }
+                    Button("Sign Out", role: .destructive) { signingOut = true }
                 } footer: {
                     Text("Deletes everything of Keystone from this iPhone. The Mac keeps its data.")
                 }
@@ -37,8 +37,8 @@ struct SettingsView: View {
             .navigationTitle("Settings")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar { ToolbarItem(placement: .confirmationAction) { Button("Done") { dismiss() } } }
-            .confirmationDialog("Disconnect This iPhone?", isPresented: $disconnecting, titleVisibility: .visible) {
-                Button("Disconnect and Delete", role: .destructive) { store.unpair() }
+            .confirmationDialog("Sign Out on This iPhone?", isPresented: $signingOut, titleVisibility: .visible) {
+                Button("Sign Out and Delete", role: .destructive) { store.unpair() }
             } message: {
                 if store.waiting.isEmpty { Text("Everything of Keystone is deleted from this iPhone.") }
                 else { Text("\(store.waiting.count) not sent to the Mac yet would be lost.") }

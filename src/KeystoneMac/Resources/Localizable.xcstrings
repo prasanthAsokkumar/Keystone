@@ -2378,16 +2378,6 @@
         }
       }
     },
-    "Add a Phone": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Handy hinzufügen"
-          }
-        }
-      }
-    },
     "Add a change to see how it would move these.": {
       "localizations": {
         "de": {
@@ -11846,12 +11836,12 @@
         }
       }
     },
-    "Open Keystone on the phone, on the same Wi-Fi, and scan this code. Show it to nobody else.": {
+    "Open Keystone on the phone, on the same Wi-Fi, tap Scan QR Code, and point it here. Show the code to nobody else.": {
       "localizations": {
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Öffne Keystone auf dem Handy, im selben WLAN, und scanne diesen Code. Zeige ihn sonst niemandem."
+            "value": "Öffne Keystone auf dem Handy, im selben WLAN, tippe auf «QR-Code scannen» und halte es hierher. Zeige den Code sonst niemandem."
           }
         }
       }
@@ -12372,26 +12362,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Zusätzlich zum Plan bezahlt: Die Schuld endet früher."
-          }
-        }
-      }
-    },
-    "Pair a Phone: %@": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Handy verbinden: %@"
-          }
-        }
-      }
-    },
-    "Pairing code": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Kopplungscode"
           }
         }
       }
@@ -13358,6 +13328,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Anbieter, z. B. «VIAC 3a»"
+          }
+        }
+      }
+    },
+    "QR code to sign in": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "QR-Code zum Anmelden"
           }
         }
       }
@@ -14374,6 +14354,26 @@
         }
       }
     },
+    "Sees everything": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sieht alles"
+          }
+        }
+      }
+    },
+    "Sees their own things": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sieht die eigenen Sachen"
+          }
+        }
+      }
+    },
     "Send it registered: the day it arrives counts. After a claim or a higher premium you can often leave earlier. A guide, not advice.": {
       "localizations": {
         "de": {
@@ -14684,16 +14684,6 @@
         }
       }
     },
-    "Show Code for": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Code anzeigen für"
-          }
-        }
-      }
-    },
     "Show Everyone": {
       "localizations": {
         "de": {
@@ -14754,12 +14744,32 @@
         }
       }
     },
+    "Show QR Code…": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "QR-Code zeigen …"
+          }
+        }
+      }
+    },
     "Show Where It Comes From": {
       "localizations": {
         "de": {
           "stringUnit": {
             "state": "translated",
             "value": "Zeigen, woher es kommt"
+          }
+        }
+      }
+    },
+    "Show a New Code": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Neuen Code zeigen"
           }
         }
       }
@@ -14790,6 +14800,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Auf jeder Seite nur die Sachen einer Person zeigen"
+          }
+        }
+      }
+    },
+    "Show the QR code to sign in on a phone (⇧⌘L)": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "QR-Code zeigen, um ein Handy anzumelden (⇧⌘L)"
           }
         }
       }
@@ -14860,6 +14880,36 @@
           "stringUnit": {
             "state": "translated",
             "value": "Anmelden"
+          }
+        }
+      }
+    },
+    "Sign In on a Phone": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Auf einem Handy anmelden"
+          }
+        }
+      }
+    },
+    "Sign In on a Phone: %@": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Handy anmelden: %@"
+          }
+        }
+      }
+    },
+    "Sign In on a Phone…": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Auf einem Handy anmelden …"
           }
         }
       }
@@ -16034,12 +16084,12 @@
         }
       }
     },
-    "This code has run out. Show a new one.": {
+    "This code has run out.": {
       "localizations": {
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Dieser Code ist abgelaufen. Zeige einen neuen an."
+            "value": "Dieser Code ist abgelaufen."
           }
         }
       }
@@ -17300,6 +17350,16 @@
         }
       }
     },
+    "Whose Phone Is It?": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Wem gehört das Handy?"
+          }
+        }
+      }
+    },
     "Whose page to show": {
       "localizations": {
         "de": {
@@ -18384,12 +18444,12 @@
         }
       }
     },
-    "“%@” is paired": {
+    "“%@” is signed in": {
       "localizations": {
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "«%@» ist verbunden"
+            "value": "«%@» ist angemeldet"
           }
         }
       }

@@ -33,7 +33,7 @@ extension AppModel {
         statementReview = nil
         accountSheet = nil
         showImport = false
-        if phonePairing != nil { endPairing() }
+        if phoneSignIn != nil || phonePairing != nil { endPairing() }
         pickingDocuments = false
         pickingStatement = false
         searchText = ""
