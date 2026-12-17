@@ -13,6 +13,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.outlined.PlaylistAddCheck
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.Lock
+import androidx.compose.material.icons.outlined.CalendarMonth
 import androidx.compose.material.icons.outlined.CreditCard
 import androidx.compose.material.icons.outlined.Description
 import androidx.compose.material.icons.outlined.DocumentScanner
@@ -29,6 +30,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import ch.keystone.phone.PhoneLock
 import ch.keystone.phone.PhoneStore
@@ -51,7 +53,8 @@ private val dark = darkColorScheme(
 )
 
 private enum class Place(val title: Int, val icon: ImageVector) {
-    Today(R.string.today, Icons.Outlined.WbSunny), Documents(R.string.documents, Icons.Outlined.Description),
+    Today(R.string.today, Icons.Outlined.WbSunny), Appointments(R.string.appointments, Icons.Outlined.CalendarMonth),
+    Documents(R.string.documents, Icons.Outlined.Description),
     Contracts(R.string.contracts, Icons.Outlined.Draw), Emergency(R.string.emergency, Icons.Outlined.MedicalServices),
 }
 
@@ -82,6 +85,7 @@ private fun Pages(store: PhoneStore, lock: PhoneLock) {
         !store.isPaired -> PairPage(store)
         store.screen == Screen.AddExpense -> ExpensePage(store, close)
         store.screen == Screen.AddTask -> TaskPage(store, close)
+        store.screen == Screen.Appointment -> AppointmentPage(store, close)
         store.screen == Screen.Scan -> ScanPage(store, close)
         store.screen == Screen.Settings -> SettingsPage(store, lock, close)
         else -> covered.SaveableStateProvider("home") { Home(store) }
@@ -103,7 +107,7 @@ private fun Home(store: PhoneStore) {
         bottomBar = {
             NavigationBar {
                 Place.entries.forEach {
-                    NavigationBarItem(it == place, { place = it }, { Icon(it.icon, null) }, label = { Text(stringResource(it.title), maxLines = 1) })
+                    NavigationBarItem(it == place, { place = it }, { Icon(it.icon, null) }, label = { Text(stringResource(it.title), maxLines = 1, softWrap = false, overflow = TextOverflow.Visible) })
                 }
             }
         },
@@ -117,6 +121,8 @@ private fun Home(store: PhoneStore) {
                     item(R.string.scan_letter, Icons.Outlined.DocumentScanner, Screen.Scan)
                     item(R.string.add_expense, Icons.Outlined.CreditCard, Screen.AddExpense)
                     item(R.string.add_task, Icons.AutoMirrored.Outlined.PlaylistAddCheck, Screen.AddTask)
+                    if (store.data.takesAppointments) DropdownMenuItem({ Text(stringResource(R.string.add_appointment)) },
+                        { adding = false; store.edit(null) }, leadingIcon = { Icon(Icons.Outlined.CalendarMonth, null) })
                 }
             }
         },
@@ -124,6 +130,7 @@ private fun Home(store: PhoneStore) {
         Box(Modifier.padding(inside)) {
             when (place) {
                 Place.Today -> TodayPage(store)
+                Place.Appointments -> AppointmentsPage(store)
                 Place.Documents -> DocumentsPage(store)
                 Place.Contracts -> ContractsPage(store.data)
                 Place.Emergency -> EmergencyPage(store.data)

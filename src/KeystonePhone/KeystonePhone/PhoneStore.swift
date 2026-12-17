@@ -8,7 +8,19 @@ final class PhoneStore {
     /// This phone on its Mac. The key is in the keychain.
     struct Pairing: Codable { var phone: UUID; var service: String }
 
-    enum Adding: String, Identifiable { case expense, task, scan, settings; var id: String { rawValue } }
+    /// The sheet on show; an appointment is the one to change, or nil for a new one.
+    enum Adding: Identifiable {
+        case expense, task, scan, settings, appointment(PhoneSnapshot.Meeting?)
+        var id: String {
+            switch self {
+            case .expense: "expense"
+            case .task: "task"
+            case .scan: "scan"
+            case .settings: "settings"
+            case .appointment(let meeting): "appointment \(meeting?.id ?? "")"
+            }
+        }
+    }
     enum Trouble: Equatable { case notFound, refused, removed, notKept }
 
     private(set) var pairing: Pairing?

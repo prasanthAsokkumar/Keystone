@@ -41,6 +41,7 @@ struct MainView: View {
         @Bindable var store = store
         TabView(selection: $store.tab) {
             Tab("Today", systemImage: "sun.max", value: PhoneTab.today) { TodayView() }
+            Tab("Appointments", systemImage: "calendar", value: PhoneTab.appointments) { AppointmentsView() }
             Tab("Documents", systemImage: "doc.text", value: PhoneTab.documents) { DocumentsView() }
             Tab("Contracts", systemImage: "signature", value: PhoneTab.contracts) { ContractsView() }
             Tab("Emergency", systemImage: "cross.case", value: PhoneTab.people) { PeopleView() }
@@ -50,6 +51,7 @@ struct MainView: View {
                 switch what {
                 case .expense: ExpenseForm()
                 case .task: TaskForm()
+                case .appointment(let meeting): AppointmentForm(editing: meeting)
                 case .scan: ScanSheet()
                 case .settings: SettingsView()
                 }
@@ -59,4 +61,4 @@ struct MainView: View {
     }
 }
 
-enum PhoneTab: Hashable { case today, documents, contracts, people }
+enum PhoneTab: Hashable { case today, appointments, documents, contracts, people }

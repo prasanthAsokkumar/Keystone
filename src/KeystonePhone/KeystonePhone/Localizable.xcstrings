@@ -52,6 +52,46 @@
       }
     },
     "0.00": {},
+    "1 Day Before": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "1 Tag vorher"
+          }
+        }
+      }
+    },
+    "1 Hour Before": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "1 Stunde vorher"
+          }
+        }
+      }
+    },
+    "15 Minutes Before": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "15 Minuten vorher"
+          }
+        }
+      }
+    },
+    "2 Days Before": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "2 Tage vorher"
+          }
+        }
+      }
+    },
     "Accident": {
       "localizations": {
         "de": {
@@ -68,6 +108,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Hinzufügen"
+          }
+        }
+      }
+    },
+    "Add Appointment": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Termin hinzufügen"
           }
         }
       }
@@ -102,6 +152,36 @@
         }
       }
     },
+    "All Day": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ganztägig"
+          }
+        }
+      }
+    },
+    "All day": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ganztägig"
+          }
+        }
+      }
+    },
+    "All day until %@": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ganztägig bis %@"
+          }
+        }
+      }
+    },
     "Allergies": {
       "localizations": {
         "de": {
@@ -132,12 +212,52 @@
         }
       }
     },
+    "Appointment": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Termin"
+          }
+        }
+      }
+    },
+    "Appointments": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Termine"
+          }
+        }
+      }
+    },
+    "Appointments added here or on the Mac show here.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hier oder auf dem Mac erfasste Termine erscheinen hier."
+          }
+        }
+      }
+    },
     "Ask for Face ID or Passcode": {
       "localizations": {
         "de": {
           "stringUnit": {
             "state": "translated",
             "value": "Face ID oder Code verlangen"
+          }
+        }
+      }
+    },
+    "At the Start": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Zu Beginn"
           }
         }
       }
@@ -422,6 +542,36 @@
         }
       }
     },
+    "Delete": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Löschen"
+          }
+        }
+      }
+    },
+    "Delete Appointment": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Termin löschen"
+          }
+        }
+      }
+    },
+    "Delete “%@”?": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "«%@» löschen?"
+          }
+        }
+      }
+    },
     "Deletes everything of Keystone from this iPhone. The Mac keeps its data.": {
       "localizations": {
         "de": {
@@ -558,6 +708,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Notfallkontakt"
+          }
+        }
+      }
+    },
+    "Ends": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ende"
           }
         }
       }
@@ -742,6 +902,26 @@
         }
       }
     },
+    "It has to end after it starts.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Es muss nach dem Beginn enden."
+          }
+        }
+      }
+    },
+    "It is deleted on the Mac too, and in the calendar it syncs with.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Er wird auch auf dem Mac gelöscht, und im Kalender, mit dem er abgeglichen wird."
+          }
+        }
+      }
+    },
     "Keystone only notes it. It never pays anything.": {
       "localizations": {
         "de": {
@@ -922,6 +1102,26 @@
         }
       }
     },
+    "New Appointment": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Neuer Termin"
+          }
+        }
+      }
+    },
+    "No Appointments": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Keine Termine"
+          }
+        }
+      }
+    },
     "No Camera": {
       "localizations": {
         "de": {
@@ -952,12 +1152,32 @@
         }
       }
     },
+    "No Reminder": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Keine Erinnerung"
+          }
+        }
+      }
+    },
     "Nobody Here Yet": {
       "localizations": {
         "de": {
           "stringUnit": {
             "state": "translated",
             "value": "Noch niemand hier"
+          }
+        }
+      }
+    },
+    "Notes": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Notizen"
           }
         }
       }
@@ -1222,6 +1442,16 @@
         }
       }
     },
+    "Reminder on the Mac": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Erinnerung am Mac"
+          }
+        }
+      }
+    },
     "Rent": {
       "localizations": {
         "de": {
@@ -1238,6 +1468,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Lohn"
+          }
+        }
+      }
+    },
+    "Save": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Speichern"
           }
         }
       }
@@ -1358,6 +1598,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Anmelden …"
+          }
+        }
+      }
+    },
+    "Starts": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Beginn"
           }
         }
       }
@@ -1562,6 +1812,16 @@
         }
       }
     },
+    "To add or change appointments here, update Keystone on the Mac.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Um hier Termine zu erfassen oder zu ändern, aktualisiere Keystone auf dem Mac."
+          }
+        }
+      }
+    },
     "Today": {
       "localizations": {
         "de": {
@@ -1642,6 +1902,16 @@
         }
       }
     },
+    "What": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Was"
+          }
+        }
+      }
+    },
     "What For": {
       "localizations": {
         "de": {
@@ -1668,6 +1938,26 @@
           "stringUnit": {
             "state": "translated",
             "value": "Was zu tun ist, zum Beispiel Pass erneuern"
+          }
+        }
+      }
+    },
+    "What, like Dentist check-up": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Was, zum Beispiel Zahnarztkontrolle"
+          }
+        }
+      }
+    },
+    "Where": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Wo"
           }
         }
       }

@@ -805,6 +805,18 @@ Acceptance:
 - [emulator] The Android app signs in by reading the real code with its camera.
 Status: done (the iPhone's camera needs a real iPhone)
 
+### S-076 Manage appointments on a phone
+As a household member, I see all my coming appointments on my phone, and add, change or delete them there.
+Depends: S-043, S-073, S-074
+UX: an Appointments tab, by month. A tap opens one, also from Today; "+" adds one; Delete asks first, as the phone has no Undo. Without
+the Mac, changes wait. The reminder is the Mac's, and is called that. With an older Mac the tab only shows, and says to update it.
+Acceptance:
+- [unit] Changes show before the Mac has them; a whole day stays the same day abroad.
+- [selftest] Added once; changed by the phone's own id; nobody else's can be touched; a deleted one leaves the calendar, without a notice on the Mac.
+- [simulator, emulator] Add, change and delete, also with the Mac off; a phone paired with 2.3.0 goes on after the update.
+- English and German, light and dark.
+Status: done (phones don't remind by themselves; past appointments are only on the Mac)
+
 ## Dropped
 
 - 25-settings-reminders-calendar.png: the member list in Settings repeats the Household page; members are added only there (S-034).

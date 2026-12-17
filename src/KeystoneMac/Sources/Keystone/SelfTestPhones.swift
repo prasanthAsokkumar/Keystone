@@ -101,6 +101,48 @@ extension SelfTest {
         _ = send([pay(), pay()])
         check("S-072 the same part ticked on two phones is paid once", parts.partsInOrder.map { $0.paidOn != nil } == [true, false])
 
+        // Appointments (S-076).
+        func held(_ title: String) -> [Appointment] { model.fetch(Appointment.self).filter { $0.title == title } }
+        let at = Calendar.current.startOfDay(for: .now).addingTimeInterval(40 * 86_400 + 36_000)
+        var visit = PhoneChange(kind: .appointment, title: " Telefontest Zahnarzt ", person: AppModel.phoneID(other))
+        visit.start = at; visit.end = at.addingTimeInterval(1800); visit.place = "Praxis"; visit.notes = "Karte"; visit.remind = 60
+        var backwards = visit
+        backwards.id = UUID(); backwards.end = at
+        _ = send([visit, backwards]); _ = send([visit])
+        let visits = held("Telefontest Zahnarzt")
+        check("S-076 an appointment from the phone is added once, theirs, and one that ends as it starts isn't", visits.count == 1 && visits.first?.member === me
+              && visits.first?.start == at && visits.first?.place == "Praxis" && visits.first?.notes == "Karte" && visits.first?.remindMinutesBefore == 60)
+        made += visits
+        let shown = model.answer(phone: id, PhoneRequest(kind: .sync)).snapshot
+        check("S-076 the phone gets it whole, also when it's weeks away", shown?.takesAppointments == true
+              && shown?.appointments.contains { $0.title == "Telefontest Zahnarzt" && $0.notes == "Karte" && $0.remind == 60 && $0.person == AppModel.phoneID(me) } == true)
+        var moved = PhoneChange(kind: .appointmentChanged, day: today.adding(days: 50), target: visit.id.uuidString, title: "Telefontest Ferien")
+        moved.isAllDay = true; moved.lastDay = today.adding(days: 52)
+        _ = send([moved])
+        check("S-076 it can be changed by the id the phone gave it, here to three whole days", held("Telefontest Zahnarzt").isEmpty && visits.first?.title == "Telefontest Ferien"
+              && visits.first?.isAllDay == true && visits.first.map { Day($0.start) } == today.adding(days: 50) && visits.first.map { Day($0.end) } == today.adding(days: 52)
+              && visits.first?.remindMinutesBefore == nil)
+        let theirs = AppModel.phoneID(item(Appointment.self, 1)), shared = AppModel.phoneID(item(Appointment.self, 2))
+        _ = send([theirs, shared].flatMap { target in
+            var change = moved
+            change.id = UUID(); change.target = target
+            return [change, PhoneChange(kind: .appointmentDeleted, target: target)]
+        })
+        check("S-076 nobody else's, nor a shared one, can be changed or deleted", held("Telefontest theirs").count == 1 && held("Telefontest shared").count == 1)
+        let mine = item(Appointment.self, 0)
+        mine.calendarEventKey = "selftest-event"
+        model.notice = nil
+        _ = send([PhoneChange(kind: .appointmentDeleted, target: AppModel.phoneID(mine))])
+        made.removeAll { $0 === mine }
+        check("S-076 their own is deleted, with its event in the calendar, and nobody at the Mac is told its name", held("Telefontest own").isEmpty
+              && model.settings.deletedEventKeys.contains("selftest-event") && model.notice == nil)
+        model.settings.deletedEventKeys.removeAll { $0 == "selftest-event" }
+        let quick = PhoneChange(kind: .task, title: "Telefontest schnell")
+        _ = send([quick, PhoneChange(kind: .taskDone, day: today, target: quick.id.uuidString)])
+        let quickly = model.fetch(TaskItem.self).filter { $0.title == "Telefontest schnell" }
+        check("S-076 a task added and ticked before the first sync arrives ticked", quickly.count == 1 && quickly.first?.isDone == true)
+        made += quickly
+
         // Scans.
         let scan = PhoneChange(kind: .scan, fileName: "../../outside.pdf", file: Data("selftest scan from a phone".utf8))
         let script = PhoneChange(kind: .scan, fileName: "run.command", file: Data("x".utf8))

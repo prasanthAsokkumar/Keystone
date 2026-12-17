@@ -51,6 +51,13 @@ amounts are JSON numbers; a day is `{"year":2026,"month":12,"day":16}`.
 | `taskDone` | `target`, `day` |
 | `billPaid` | `target`, `day`, `due`: the due day that was shown, so an instalment isn't ticked twice |
 | `scan` | `file` (PDF or picture), `fileName`; it lands in the Mac's Inbox |
+| `appointment` | `title`, `place`, `notes`, `remind` (minutes before, on the Mac), `person` (admins only); timed: `start`, `end`; all day: `isAllDay`, `day`, `lastDay` |
+| `appointmentChanged` | `target`, and the whole appointment as above: what is missing is emptied |
+| `appointmentDeleted` | `target` |
+
+A `target` is an id from the snapshot, or the id of the change that added the thing, if the phone hasn't heard the Mac's id yet.
+Send the appointment kinds only when the snapshot says `takesAppointments`: an older Mac can't read them.
+An all-day appointment carries `firstDay` and `lastDay`; use those, since its `start` and `end` are midnights where the Mac is.
 
 Send scans one per request: a frame holds 64 MB, and base64 adds a third.
 

@@ -2,27 +2,6 @@ import Foundation
 import SwiftData
 import KeystoneKit
 
-/// How long before an appointment to be reminded.
-enum ReminderLead: Int, CaseIterable, Identifiable {
-    case none = -1, atStart = 0, fifteenMinutes = 15, oneHour = 60, oneDay = 1440, twoDays = 2880
-
-    var id: Int { rawValue }
-    var minutes: Int? { self == .none ? nil : rawValue }
-
-    init(minutes: Int?) { self = minutes.flatMap(ReminderLead.init(rawValue:)) ?? (minutes == nil ? .none : .oneHour) }
-
-    var title: String {
-        switch self {
-        case .none: String(localized: "No Reminder")
-        case .atStart: String(localized: "At the Start")
-        case .fifteenMinutes: String(localized: "15 Minutes Before")
-        case .oneHour: String(localized: "1 Hour Before")
-        case .oneDay: String(localized: "1 Day Before")
-        case .twoDays: String(localized: "2 Days Before")
-        }
-    }
-}
-
 /// What the appointment form holds while someone types (S-043).
 struct AppointmentDraft: Equatable {
     var editing: PersistentIdentifier?
@@ -149,14 +128,19 @@ extension AppModel {
         return appointment
     }
 
-    func delete(_ appointment: Appointment) {
+    /// Deletes it without Undo or a notice, also for a phone. The caller saves.
+    func remove(_ appointment: Appointment) {
         if appointmentForm?.editing == appointment.persistentModelID { appointmentForm = nil }
+        // Its event goes at the next sync too.
+        if let key = appointment.calendarEventKey { settings.deletedEventKeys.append(key) }
+        context.delete(appointment)
+    }
+
+    func delete(_ appointment: Appointment) {
         let c = (appointment.title, appointment.place, appointment.notes, appointment.start, appointment.end, appointment.isAllDay,
                  appointment.member, appointment.remindMinutesBefore, appointment.createdAt,
                  appointment.calendarID, appointment.calendarEventKey, appointment.syncedAt)
-        context.delete(appointment)
-        // Its event goes at the next sync too; Undo keeps it.
-        if let key = c.10 { settings.deletedEventKeys.append(key) }
+        remove(appointment)
         save()
         scheduleCalendarSync()
         registerUndo(String(localized: "Delete Appointment"), notice: String(localized: "Deleted “\(c.0)”")) { model in

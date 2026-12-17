@@ -16,6 +16,8 @@ final class PhoneDevice {
     var lastSync: Date?
     /// The latest changes applied, so one sent twice (the answer got lost) counts once.
     var applied: [String] = []
+    /// What its changes added, as "change id=item's phoneID": it may tick or change something before it heard the item's own id.
+    var added: [String] = []
     /// Removed here: at its next contact the phone is told to delete what it has, then it's gone for good.
     var removed: Bool = false
     var createdAt: Date = Date.now
@@ -107,6 +109,7 @@ extension AppModel {
         guard !isRestricted else { return }
         phone.removed = true
         phone.applied = []
+        phone.added = []
         save()
     }
 
@@ -227,8 +230,11 @@ extension AppModel {
             .init(id: Self.phoneID($0), title: $0.title, due: $0.due, owner: $0.member?.name)
         }
         all.appointments = mine(Appointment.self, \.member).filter { !$0.time.hasPassed(now: now) }.sorted { $0.start < $1.start }.map {
-            .init(id: Self.phoneID($0), title: $0.title, place: $0.place, start: $0.start, end: $0.end, isAllDay: $0.isAllDay, owner: $0.member?.name)
+            .init(id: Self.phoneID($0), title: $0.title, place: $0.place, start: $0.start, end: $0.end, isAllDay: $0.isAllDay, owner: $0.member?.name,
+                  firstDay: $0.isAllDay ? Day($0.start) : nil, lastDay: $0.isAllDay ? Day($0.end) : nil, person: $0.member.map(Self.phoneID),
+                  notes: $0.notes, remind: $0.remindMinutesBefore)
         }
+        all.takesAppointments = true
         let entries = mine(Entry.self, \.member).filter { $0.kind == .expense }
         all.expenses = entries.filter { !$0.recurrence.isRecurring && $0.date <= today && $0.date >= today.adding(days: -60) }.sorted { $0.date > $1.date }.map {
             .init(id: Self.phoneID($0), title: $0.summary, category: $0.category, amount: $0.amount, day: $0.date, owner: $0.member?.name)
@@ -245,15 +251,23 @@ extension AppModel {
         var done: [UUID] = []
         for change in changes {
             if phone.applied.contains(change.id.uuidString) { done.append(change.id); continue }
-            guard apply(change, scope: scope) else { continue }
+            var change = change
+            if let target = change.target, let known = phone.added.last(where: { $0.hasPrefix(target + "=") }) { change.target = String(known.dropFirst(target.count + 1)) }
+            var new: (any PersistentModel)?
+            guard apply(change, scope: scope, new: &new) else { continue }
+            if let new {
+                // Its lasting id comes with saving.
+                save()
+                phone.added = (phone.added + ["\(change.id.uuidString)=\(Self.phoneID(new))"]).suffix(200)
+            }
             phone.applied = (phone.applied + [change.id.uuidString]).suffix(1000)
             done.append(change.id)
         }
         return done
     }
 
-    /// False only when it should be tried again, like a scan that couldn't be written.
-    private func apply(_ change: PhoneChange, scope: PhoneScope) -> Bool {
+    /// False only when it should be tried again, like a scan that couldn't be written. `new` is what it added and may be changed again.
+    private func apply(_ change: PhoneChange, scope: PhoneScope, new: inout (any PersistentModel)?) -> Bool {
         let title = (change.title ?? "").trimmingCharacters(in: .whitespacesAndNewlines)
         let owner = scope.member ?? members.first { Self.phoneID($0) == change.person }
         switch change.kind {
@@ -267,6 +281,7 @@ extension AppModel {
             let task = TaskItem(title: title, due: change.day)
             context.insert(task)
             task.member = owner
+            new = task
         case .taskDone:
             guard let task = fetch(TaskItem.self).first(where: { Self.phoneID($0) == change.target }), scope.holds(task.member), !task.isDone else { return true }
             finish(task, on: change.day ?? .today)
@@ -275,8 +290,39 @@ extension AppModel {
                   bill.nextDueDate == change.due else { return true }
             payNext(bill, on: change.day ?? .today)
         case .scan: return keepScan(change, from: scope.name)
+        case .appointment:
+            guard !title.isEmpty, let time = change.time() else { return true }
+            let appointment = Appointment(title: title, start: time.start, end: time.end)
+            context.insert(appointment)
+            fill(appointment, title, time, change, owner: owner)
+            new = appointment
+        case .appointmentChanged:
+            guard !title.isEmpty, let time = change.time(), let appointment = appointment(change.target, scope) else { return true }
+            fill(appointment, title, time, change, owner: owner)
+        case .appointmentDeleted:
+            guard let appointment = appointment(change.target, scope) else { return true }
+            // No Undo or notice: whoever sits at the Mac didn't do it, and may not see it.
+            remove(appointment)
+            scheduleCalendarSync()
         }
         return true
+    }
+
+    private func appointment(_ id: String?, _ scope: PhoneScope) -> Appointment? {
+        fetch(Appointment.self).first { Self.phoneID($0) == id && scope.holds($0.member) }
+    }
+
+    private func fill(_ appointment: Appointment, _ title: String, _ time: AppointmentTime, _ change: PhoneChange, owner: Member?) {
+        appointment.title = title
+        appointment.start = time.start
+        appointment.end = time.end
+        appointment.isAllDay = time.isAllDay
+        appointment.place = (change.place ?? "").trimmingCharacters(in: .whitespaces)
+        appointment.notes = change.notes ?? ""
+        appointment.remindMinutesBefore = change.remind
+        appointment.member = owner
+        appointment.updatedAt = .now
+        scheduleCalendarSync()
     }
 
     /// A scan joins the Mac's Inbox under a name of our own, where an admin approves it (S-068).

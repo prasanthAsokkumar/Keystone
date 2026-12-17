@@ -74,24 +74,25 @@ fun TaskPage(store: PhoneStore, close: () -> Unit) {
 }
 
 @Composable
-private fun Form(title: String, close: () -> Unit, isReady: Boolean, save: () -> Unit, content: @Composable ColumnScope.(FocusRequester) -> Unit) {
+fun Form(title: String, close: () -> Unit, isReady: Boolean, save: () -> Unit, action: Int = R.string.add, startsTyping: Boolean = true,
+         content: @Composable ColumnScope.(FocusRequester) -> Unit) {
     val first = remember { FocusRequester() }
-    LaunchedEffect(Unit) { first.requestFocus() }
-    FullPage(title, close, closes = true, action = { TextButton(save, enabled = isReady) { Text(stringResource(R.string.add)) } }) {
+    LaunchedEffect(Unit) { if (startsTyping) first.requestFocus() }
+    FullPage(title, close, closes = true, action = { TextButton(save, enabled = isReady) { Text(stringResource(action)) } }) {
         Column(it.verticalScroll(rememberScrollState()).padding(16.dp), Arrangement.spacedBy(16.dp)) { content(first) }
     }
 }
 
 /** Whose it is; only an admin's phone asks. */
 @Composable
-private fun PersonChoice(people: List<Snapshot.Person>, person: String?, choose: (String?) -> Unit) {
+fun PersonChoice(people: List<Snapshot.Person>, person: String?, choose: (String?) -> Unit) {
     val shared = stringResource(R.string.shared)
     Choice(R.string.person, listOf<String?>(null) + people.map { it.id }, person, { id -> people.firstOrNull { it.id == id }?.name ?: shared }, choose)
 }
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-private fun <T> Choice(label: Int, all: List<T>, chosen: T, name: @Composable (T) -> String, choose: (T) -> Unit) {
+fun <T> Choice(label: Int, all: List<T>, chosen: T, name: @Composable (T) -> String, choose: (T) -> Unit) {
     var open by remember { mutableStateOf(false) }
     ExposedDropdownMenuBox(open, { open = it }) {
         OutlinedTextField(name(chosen), {}, Modifier.fillMaxWidth().menuAnchor(ExposedDropdownMenuAnchorType.PrimaryNotEditable), readOnly = true,
@@ -104,9 +105,9 @@ private fun <T> Choice(label: Int, all: List<T>, chosen: T, name: @Composable (T
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-private fun DayField(label: Int, day: LocalDate?, latest: LocalDate? = null, canClear: Boolean = false, choose: (LocalDate?) -> Unit) {
+fun DayField(label: Int, day: LocalDate?, latest: LocalDate? = null, canClear: Boolean = false, modifier: Modifier = Modifier.fillMaxWidth(), choose: (LocalDate?) -> Unit) {
     var open by remember { mutableStateOf(false) }
-    OutlinedTextField(day?.text() ?: stringResource(R.string.no_date), {}, Modifier.fillMaxWidth(), readOnly = true, label = { Text(stringResource(label)) }, trailingIcon = {
+    OutlinedTextField(day?.text() ?: stringResource(R.string.no_date), {}, modifier, readOnly = true, label = { Text(stringResource(label)) }, trailingIcon = {
         Row {
             if (canClear && day != null) IconButton({ choose(null) }) { Icon(Icons.Filled.Close, stringResource(R.string.clear)) }
             IconButton({ open = true }) { Icon(Icons.Outlined.CalendarMonth, stringResource(label)) }

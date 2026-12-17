@@ -4,6 +4,7 @@ import java.math.BigDecimal
 import java.time.Instant
 import java.time.LocalDate
 import java.time.ZoneId
+import java.time.ZonedDateTime
 
 /** One line of the first page. */
 data class Due(val id: String, val kind: Kind, val title: String, val owner: String?, val day: LocalDate) {
@@ -33,8 +34,8 @@ fun Snapshot.due(today: LocalDate, zone: ZoneId = ZoneId.systemDefault()): List<
         }
         for (task in tasks) if (task.due != null && task.due <= soon) add(Due(task.id, Due.Kind.Task, task.title, task.owner, task.due))
         for (meeting in appointments) {
-            val first = meeting.start.atZone(zone).toLocalDate()
-            val last = meeting.end.atZone(zone).toLocalDate()
+            val first = meeting.starts(zone).toLocalDate()
+            val last = meeting.ends(zone).toLocalDate()
             if (last < today || first > soon) continue
             add(Due(meeting.id, Due.Kind.Appointment(meeting.start, meeting.isAllDay), meeting.title, meeting.owner, maxOf(first, today)))
         }
@@ -42,6 +43,19 @@ fun Snapshot.due(today: LocalDate, zone: ZoneId = ZoneId.systemDefault()): List<
         for (contract in contracts) if (ahead(contract.cancelBy, NOTICE_DAYS)) add(Due(contract.id, Due.Kind.CancelContract, contract.provider, contract.owner, contract.cancelBy!!))
         for (date in dates) if (ahead(date.day, date.leadDays.toLong())) add(Due(date.id, Due.Kind.Date(date.kind), date.title, date.owner, date.day))
     }.sortedWith(compareBy({ it.day }, { it.title }))
+}
+
+/** Appointments that haven't ended, soonest first. */
+fun Snapshot.upcoming(now: ZonedDateTime = ZonedDateTime.now()): List<Snapshot.Meeting> =
+    appointments.filter { !it.hasPassed(now) }.sortedWith(compareBy({ it.starts(now.zone).toInstant() }, { it.title }))
+
+/** Whether the appointment has a time, and doesn't end before it starts. */
+fun Change.isPossible(): Boolean = if (isAllDay == true) day != null && (lastDay ?: day) >= day else start != null && end != null && end > start
+
+private fun Change.meeting(id: String, owner: String?, zone: ZoneId = ZoneId.systemDefault()): Snapshot.Meeting {
+    val last = lastDay ?: day
+    return Snapshot.Meeting(id, title.orEmpty(), place.orEmpty(), start ?: day!!.atStartOfDay(zone).toInstant(), end ?: last!!.atStartOfDay(zone).toInstant(),
+        isAllDay == true, owner, day, last, person, notes, remind)
 }
 
 /** The snapshot as it will look once the Mac has these changes, so the phone shows them at once. */
@@ -59,5 +73,9 @@ fun Snapshot.applying(changes: List<Change>): Snapshot = changes.fold(this) { no
             paper.copy(left = (total - (paper.next ?: total)).takeIf { it > BigDecimal.ZERO }, next = null, due = null)
         })
         Change.Kind.scan -> now
+        Change.Kind.appointment -> if (change.isPossible()) now.copy(appointments = now.appointments + change.meeting(change.id, owner)) else now
+        Change.Kind.appointmentChanged -> if (!change.isPossible()) now
+            else now.copy(appointments = now.appointments.map { if (it.id == change.target) change.meeting(it.id, owner) else it })
+        Change.Kind.appointmentDeleted -> now.copy(appointments = now.appointments.filter { it.id != change.target })
     }
 }

@@ -3,6 +3,8 @@ package ch.keystone.phone.core
 import java.math.BigDecimal
 import java.time.Instant
 import java.time.LocalDate
+import java.time.ZoneId
+import java.time.ZonedDateTime
 import java.time.temporal.ChronoUnit
 import java.util.Base64
 import java.util.UUID
@@ -74,12 +76,15 @@ class Reply(
 data class Change(
     val kind: Kind, val day: Day? = null, val target: String? = null, val due: Day? = null, val title: String? = null, val amount: Amount? = null,
     val category: String? = null, val person: String? = null, val fileName: String? = null, val file: Bytes? = null,
+    // An appointment, whole: start and end for a timed one, day and lastDay for all day. remind: minutes before that the Mac reminds.
+    val start: Moment? = null, val end: Moment? = null, val isAllDay: Boolean? = null, val lastDay: Day? = null, val place: String? = null,
+    val notes: String? = null, val remind: Int? = null,
     // Upper case, as the Mac writes it back.
     val id: String = UUID.randomUUID().toString().uppercase(),
 ) {
     @Suppress("EnumEntryName")
     @Serializable
-    enum class Kind { expense, task, taskDone, billPaid, scan }
+    enum class Kind { expense, task, taskDone, billPaid, scan, appointment, appointmentChanged, appointmentDeleted }
 }
 
 @Serializable
@@ -88,6 +93,8 @@ data class Snapshot(
     val people: List<Person> = emptyList(), val documents: List<Paper> = emptyList(), val policies: List<Policy> = emptyList(),
     val contracts: List<Agreement> = emptyList(), val dates: List<DateItem> = emptyList(), val tasks: List<Job> = emptyList(),
     val appointments: List<Meeting> = emptyList(), val expenses: List<Expense> = emptyList(), val categories: List<String> = emptyList(),
+    /** Whether the Mac takes appointments from the phone: one older than S-076 says nothing. */
+    val takesAppointments: Boolean = false,
 ) {
     @Serializable
     data class Person(val id: String, val name: String, val birthDate: Day? = null, val bloodType: String = "", val allergies: String = "",
@@ -107,7 +114,14 @@ data class Snapshot(
     data class Job(val id: String, val title: String, val due: Day? = null, val owner: String? = null)
     @Serializable
     data class Meeting(val id: String, val title: String, val place: String = "", val start: Moment, val end: Moment, val isAllDay: Boolean,
-                       val owner: String? = null)
+                       val owner: String? = null, val firstDay: Day? = null, val lastDay: Day? = null, val person: String? = null,
+                       val notes: String? = null, val remind: Int? = null) {
+        /** An all-day one keeps its days wherever the phone is; its start and end are the Mac's midnights. */
+        fun starts(zone: ZoneId): ZonedDateTime = firstDay?.takeIf { isAllDay }?.atStartOfDay(zone) ?: start.atZone(zone)
+        /** For an all-day one, the midnight its last day begins. */
+        fun ends(zone: ZoneId): ZonedDateTime = lastDay?.takeIf { isAllDay }?.atStartOfDay(zone) ?: end.atZone(zone)
+        fun hasPassed(now: ZonedDateTime) = (if (isAllDay) ends(now.zone).toLocalDate().plusDays(1).atStartOfDay(now.zone) else ends(now.zone)) <= now
+    }
     @Serializable
     data class Expense(val id: String, val title: String, val category: String, val amount: Amount, val day: Day, val owner: String? = null)
 }

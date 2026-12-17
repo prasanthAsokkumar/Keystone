@@ -37,3 +37,13 @@ public struct AppointmentTime: Sendable, Equatable {
         return base.addingTimeInterval(-Double(minutesBefore) * 60)
     }
 }
+
+/// How long before an appointment to be reminded.
+public enum ReminderLead: Int, CaseIterable, Identifiable, Sendable {
+    case none = -1, atStart = 0, fifteenMinutes = 15, oneHour = 60, oneDay = 1440, twoDays = 2880
+
+    public var id: Int { rawValue }
+    public var minutes: Int? { self == .none ? nil : rawValue }
+
+    public init(minutes: Int?) { self = minutes.flatMap(ReminderLead.init(rawValue:)) ?? (minutes == nil ? .none : .oneHour) }
+}

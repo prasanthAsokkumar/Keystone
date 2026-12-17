@@ -92,6 +92,26 @@ class CoreTest {
         assertEquals("Anna Meier", changed.expenses.first().owner)
     }
 
+    @Test fun appointmentsCanBeAddedChangedAndDeletedBeforeTheMacHasThem() {
+        val zone = ZoneId.of("Europe/Zurich")
+        val start = Instant.parse("2026-12-20T09:00:00Z")
+        val visit = Change(Change.Kind.appointment, title = "Dentist", start = start, end = start.plusSeconds(1800), place = "Praxis")
+        val moved = Change(Change.Kind.appointmentChanged, target = visit.id, title = "Trip", isAllDay = true, day = today, lastDay = today.plusDays(2))
+        val added = snapshot.applying(listOf(visit)).appointments.single()
+        assertEquals(listOf("Dentist", "Praxis", "Anna Meier", visit.id), listOf(added.title, added.place, added.owner, added.id))
+        val after = snapshot.applying(listOf(visit, moved))
+        assertEquals("Trip", after.upcoming(today.plusDays(2).atTime(23, 0).atZone(zone)).single().title)
+        assert(after.upcoming(today.plusDays(3).atStartOfDay(zone)).isEmpty())
+        assert(snapshot.applying(listOf(visit, moved, Change(Change.Kind.appointmentDeleted, target = visit.id))).appointments.isEmpty())
+        assert(!visit.copy(end = start).isPossible() && !moved.copy(lastDay = today.minusDays(1)).isPossible())
+    }
+
+    @Test fun aWholeDayStaysTheSameDayAbroad() {
+        val midnight = today.atStartOfDay(ZoneId.of("Europe/Zurich")).toInstant()
+        val fair = Snapshot.Meeting("fair", "Fair", "", midnight, midnight, true, firstDay = today, lastDay = today)
+        assertEquals(today, snapshot.copy(appointments = listOf(fair)).due(today, ZoneId.of("America/New_York")).first { it.id == "fair" }.day)
+    }
+
     @Test fun amountsAndDaysArriveExactlyAndUnknownThingsDoNoHarm() {
         val text = Json.encodeToString(Snapshot.serializer(), snapshot)
         assertEquals(snapshot, Json.decodeFromString(Snapshot.serializer(), text))

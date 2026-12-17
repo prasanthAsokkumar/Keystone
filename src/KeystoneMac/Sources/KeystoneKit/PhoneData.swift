@@ -48,12 +48,13 @@ public struct PhoneReply: Codable, Sendable {
 
 /// Something done on the phone. The Mac applies each id once, however often it arrives.
 public struct PhoneChange: Codable, Equatable, Identifiable, Sendable {
-    public enum Kind: String, Codable, Sendable { case expense, task, taskDone, billPaid, scan }
+    public enum Kind: String, Codable, Sendable { case expense, task, taskDone, billPaid, scan, appointment, appointmentChanged, appointmentDeleted }
     public var id = UUID()
     public var kind: Kind
-    /// The day it happened: the expense's date, the day a bill was paid or a task done; a new task's due day.
+    /// The day it happened: the expense's date, the day a bill was paid or a task done; a new task's due day; an
+    /// all-day appointment's first day.
     public var day: Day?
-    /// The task or bill it is about.
+    /// The task, bill or appointment it is about; also the id of the change that added it, if the phone doesn't know better yet.
     public var target: String?
     /// The due day of the bill, or bill part, that was ticked: if the Mac has moved on since, nothing is ticked twice.
     public var due: Day?
@@ -65,6 +66,15 @@ public struct PhoneChange: Codable, Equatable, Identifiable, Sendable {
     /// A scan's PDF or picture.
     public var fileName: String?
     public var file: Data?
+    /// An appointment, whole, also when only a part of it changed. `start` and `end` for a timed one, `day` and `lastDay` for all day.
+    public var start: Date?
+    public var end: Date?
+    public var isAllDay: Bool?
+    public var lastDay: Day?
+    public var place: String?
+    public var notes: String?
+    /// Minutes before it that the Mac reminds; nil for no reminder.
+    public var remind: Int?
 
     public init(kind: Kind, day: Day? = nil, target: String? = nil, due: Day? = nil, title: String? = nil, amount: Decimal? = nil,
                 category: String? = nil, person: String? = nil, fileName: String? = nil, file: Data? = nil) {
@@ -97,6 +107,8 @@ public struct PhoneSnapshot: Codable, Equatable, Sendable {
     /// One-time expenses of the last weeks.
     public var expenses: [Expense] = []
     public var categories: [String] = []
+    /// Whether the Mac takes appointments from the phone: one older than S-076 says nothing.
+    public var takesAppointments: Bool?
 
     public init(madeAt: Date, person: String, isAdmin: Bool) {
         self.madeAt = madeAt
@@ -164,8 +176,21 @@ public struct PhoneSnapshot: Codable, Equatable, Sendable {
 
     public struct Meeting: Codable, Equatable, Identifiable, Sendable {
         public var id: String, title: String, place: String, start: Date, end: Date, isAllDay: Bool, owner: String?
-        public init(id: String, title: String, place: String, start: Date, end: Date, isAllDay: Bool, owner: String?) {
+        /// The days of an all-day one, the same wherever the phone is; its `start` and `end` are the Mac's midnights.
+        public var firstDay: Day?, lastDay: Day?
+        /// Whose it is, by id.
+        public var person: String?
+        public var notes: String?, remind: Int?
+        public init(id: String, title: String, place: String, start: Date, end: Date, isAllDay: Bool, owner: String?, firstDay: Day? = nil,
+                    lastDay: Day? = nil, person: String? = nil, notes: String? = nil, remind: Int? = nil) {
             self.id = id; self.title = title; self.place = place; self.start = start; self.end = end; self.isAllDay = isAllDay; self.owner = owner
+            self.firstDay = firstDay; self.lastDay = lastDay; self.person = person; self.notes = notes; self.remind = remind
+        }
+
+        /// When it is, by the phone's calendar.
+        public func time(calendar: Calendar = .current) -> AppointmentTime {
+            AppointmentTime(start: isAllDay ? firstDay?.date(calendar: calendar) ?? start : start,
+                            end: isAllDay ? lastDay?.date(calendar: calendar) ?? end : end, isAllDay: isAllDay)
         }
     }
 
@@ -209,7 +234,8 @@ extension PhoneSnapshot {
             lines.append(PhoneDue(id: task.id, kind: .task, title: task.title, owner: task.owner, day: day))
         }
         for meeting in appointments {
-            let first = Day(meeting.start, calendar: calendar), last = Day(meeting.end, calendar: calendar)
+            let time = meeting.time(calendar: calendar)
+            let first = Day(time.start, calendar: calendar), last = Day(time.end, calendar: calendar)
             guard last >= today, first <= today.adding(days: AttentionWindow.billDays) else { continue }
             lines.append(PhoneDue(id: meeting.id, kind: .appointment(start: meeting.start, isAllDay: meeting.isAllDay), title: meeting.title,
                                   owner: meeting.owner, day: max(first, today)))
@@ -250,9 +276,41 @@ extension PhoneSnapshot {
                 result.documents[index].due = nil
                 result.documents[index].next = nil
             case .scan: break
+            case .appointment:
+                if let time = change.time() { result.appointments.append(result.meeting(id, change, time, owner: owner)) }
+            case .appointmentChanged:
+                guard let time = change.time(), let index = result.appointments.firstIndex(where: { $0.id == change.target }) else { continue }
+                result.appointments[index] = result.meeting(result.appointments[index].id, change, time, owner: owner)
+            case .appointmentDeleted:
+                result.appointments.removeAll { $0.id == change.target }
             }
         }
         return result
+    }
+}
+
+extension PhoneSnapshot {
+    /// Appointments that haven't ended, soonest first.
+    public func upcoming(now: Date = .now, calendar: Calendar = .current) -> [Meeting] {
+        appointments.map { ($0, $0.time(calendar: calendar)) }.filter { !$0.1.hasPassed(now: now, calendar: calendar) }
+            .sorted { ($0.1.start, $0.0.title) < ($1.1.start, $1.0.title) }.map(\.0)
+    }
+
+    private func meeting(_ id: String, _ change: PhoneChange, _ time: AppointmentTime, owner: String?) -> Meeting {
+        Meeting(id: id, title: change.title ?? "", place: change.place ?? "", start: time.start, end: time.end, isAllDay: time.isAllDay, owner: owner,
+                firstDay: change.day, lastDay: change.lastDay ?? change.day, person: change.person, notes: change.notes, remind: change.remind)
+    }
+}
+
+extension PhoneChange {
+    /// When the appointment is, with an all-day one at this calendar's midnights; nil when it can't be, like ending before it starts.
+    public func time(calendar: Calendar = .current) -> AppointmentTime? {
+        if isAllDay == true {
+            guard let day, case let last = lastDay ?? day, last >= day else { return nil }
+            return AppointmentTime(start: day.date(calendar: calendar), end: last.date(calendar: calendar), isAllDay: true)
+        }
+        guard let start, let end, end > start else { return nil }
+        return AppointmentTime(start: start, end: end, isAllDay: false)
     }
 }
 

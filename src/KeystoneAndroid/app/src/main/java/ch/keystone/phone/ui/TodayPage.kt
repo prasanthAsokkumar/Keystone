@@ -1,5 +1,6 @@
 package ch.keystone.phone.ui
 
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.material.icons.Icons
@@ -43,6 +44,9 @@ fun TodayPage(store: PhoneStore) {
     }
     // A task can be ticked again on the Mac; a bill wrongly marked paid isn't paid.
     val ask = { line: Due -> if (line.kind == Due.Kind.Task) tick(line) else paying = line }
+    val edit = { line: Due ->
+        if (line.kind is Due.Kind.Appointment && data.takesAppointments) ({ store.edit(data.appointments.first { it.id == line.id }) }) else null
+    }
 
     Column {
         PullToRefreshBox(false, store::sync, Modifier.weight(1f)) {
@@ -54,7 +58,7 @@ fun TodayPage(store: PhoneStore) {
                 fun section(title: Int, lines: List<Due>) {
                     if (lines.isEmpty()) return
                     item { SectionTitle(stringResource(title)) }
-                    item { Group { lines.forEachIndexed { i, line -> if (i > 0) Line(); DueRow(line, today, data.isAdmin, onTick = { ask(line) }) } } }
+                    item { Group { lines.forEachIndexed { i, line -> if (i > 0) Line(); DueRow(line, today, data.isAdmin, onOpen = edit(line), onTick = { ask(line) }) } } }
                 }
                 section(R.string.overdue, due.filter { it.day < today })
                 section(R.string.today, due.filter { it.day == today })
@@ -84,7 +88,7 @@ fun TodayPage(store: PhoneStore) {
 }
 
 @Composable
-private fun DueRow(line: Due, today: LocalDate, showsOwner: Boolean, showsDay: Boolean = true, onTick: () -> Unit) {
+private fun DueRow(line: Due, today: LocalDate, showsOwner: Boolean, showsDay: Boolean = true, onOpen: (() -> Unit)? = null, onTick: () -> Unit) {
     val kind = line.kind
     val day = line.day.text()
     val what = when (kind) {
@@ -98,7 +102,7 @@ private fun DueRow(line: Due, today: LocalDate, showsOwner: Boolean, showsDay: B
         is Due.Kind.Date -> day
     }
     val detail = listOfNotNull(what, line.owner.takeIf { showsOwner }).joinToString(" · ")
-    Row(Modifier.fillMaxWidth().heightIn(min = 64.dp).padding(end = 16.dp), verticalAlignment = Alignment.CenterVertically) {
+    Row((if (onOpen != null) Modifier.clickable(onClick = onOpen) else Modifier).fillMaxWidth().heightIn(min = 64.dp).padding(end = 16.dp), verticalAlignment = Alignment.CenterVertically) {
         Box(Modifier.width(56.dp), Alignment.Center) {
             when (kind) {
                 is Due.Kind.Bill, Due.Kind.Task -> IconButton(onTick) {

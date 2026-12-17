@@ -67,13 +67,28 @@ private struct DueRow: View {
             } else {
                 Image(systemName: symbol).foregroundStyle(.secondary).frame(width: 28).accessibilityHidden(true)
             }
-            VStack(alignment: .leading, spacing: 2) {
-                Text(line.title)
-                if !detail.isEmpty { Text(detail).font(.subheadline).foregroundStyle(line.isOverdue(today: today) ? Color.red : .secondary) }
+            if let meeting {
+                Button { store.adding = .appointment(meeting) } label: { words.frame(maxWidth: .infinity, alignment: .leading).contentShape(.rect) }
+                    .buttonStyle(.plain)
+            } else {
+                words
+                Spacer(minLength: 8)
             }
-            Spacer(minLength: 8)
             if case .bill(let amount) = line.kind { Text(Money.exact(amount)).monospacedDigit() }
         }
+    }
+
+    private var words: some View {
+        VStack(alignment: .leading, spacing: 2) {
+            Text(line.title)
+            if !detail.isEmpty { Text(detail).font(.subheadline).foregroundStyle(line.isOverdue(today: today) ? Color.red : .secondary) }
+        }
+    }
+
+    /// The appointment a tap opens.
+    private var meeting: PhoneSnapshot.Meeting? {
+        guard case .appointment = line.kind, store.data.takesAppointments == true else { return nil }
+        return store.data.appointments.first { $0.id == line.id }
     }
 
     private var canTick: Bool { switch line.kind { case .bill, .task: true; default: false } }
@@ -152,6 +167,9 @@ private struct PhoneToolbar: ViewModifier {
                     Button("Scan a Letter", systemImage: "doc.viewfinder") { store.adding = .scan }
                     Button("Add Expense", systemImage: "creditcard") { store.adding = .expense }
                     Button("Add Task", systemImage: "checklist") { store.adding = .task }
+                    if store.data.takesAppointments == true {
+                        Button("Add Appointment", systemImage: "calendar.badge.plus") { store.adding = .appointment(nil) }
+                    }
                 }
             }
         }

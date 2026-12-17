@@ -91,7 +91,7 @@ struct TaskForm: View {
 }
 
 /// Whose it is; only an admin's phone asks.
-private struct PersonPicker: View {
+struct PersonPicker: View {
     let people: [PhoneSnapshot.Person]
     @Binding var person: String?
 

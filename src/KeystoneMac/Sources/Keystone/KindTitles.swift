@@ -174,3 +174,16 @@ extension Categories {
         return shown?.key ?? normalize(trimmed)
     }
 }
+
+extension ReminderLead {
+    nonisolated var title: LocalizedStringResource {
+        switch self {
+        case .none: "No Reminder"
+        case .atStart: "At the Start"
+        case .fifteenMinutes: "15 Minutes Before"
+        case .oneHour: "1 Hour Before"
+        case .oneDay: "1 Day Before"
+        case .twoDays: "2 Days Before"
+        }
+    }
+}

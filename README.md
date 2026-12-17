@@ -112,6 +112,7 @@ Keystone never sends letters or mail and never pays anything. Nothing from the i
 ### On your phone (iPhone or Android)
 - **Today:** bills, tasks, appointments and deadlines; tick off tasks, and bills you have paid
 - **Documents** to search and open, **contracts and insurance** with their numbers, and **emergency details** with a call button
+- **Appointments:** all that are coming up, by month; add, change or delete them, also while the Mac is off
 - Scan a letter into the Mac's inbox, add an expense or a task
 - Syncs straight with the Mac over your own Wi-Fi, encrypted, while Keystone is open there. Away from home it shows the last
   state and keeps what you add until you're back

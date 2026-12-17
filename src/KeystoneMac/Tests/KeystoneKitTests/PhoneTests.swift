@@ -82,6 +82,33 @@ struct PhoneTests {
         #expect(changed.expenses.first?.title == "Bread" && changed.expenses.first?.owner == "Anna Meier")
     }
 
+    @Test func appointmentsCanBeAddedChangedAndDeletedBeforeTheMacHasThem() throws {
+        let start = Date(timeIntervalSince1970: 1_800_100_000)
+        var visit = PhoneChange(kind: .appointment, title: "Dentist")
+        visit.start = start; visit.end = start.addingTimeInterval(1800); visit.place = "Praxis"
+        var moved = PhoneChange(kind: .appointmentChanged, target: visit.id.uuidString, title: "Dentist again")
+        moved.start = start.addingTimeInterval(86_400); moved.end = start.addingTimeInterval(90_000)
+        let added = snapshot.applying([visit])
+        #expect(added.appointments.map(\.title) == ["Dentist"] && added.appointments[0].owner == "Anna Meier" && added.appointments[0].place == "Praxis")
+        let after = snapshot.applying([visit, moved])
+        #expect(after.appointments.map(\.title) == ["Dentist again"] && after.appointments[0].id == visit.id.uuidString)
+        #expect(after.upcoming(now: start).count == 1 && after.upcoming(now: start.addingTimeInterval(90_000)).isEmpty)
+        #expect(snapshot.applying([visit, moved, PhoneChange(kind: .appointmentDeleted, target: visit.id.uuidString)]).appointments.isEmpty)
+        visit.end = start
+        #expect(visit.time() == nil)
+        #expect(try PhoneCoding.decode(PhoneChange.self, from: PhoneCoding.encode(moved)) == moved)
+    }
+
+    @Test func aWholeDayStaysTheSameDayAbroad() {
+        var zurich = Calendar(identifier: .gregorian), newYork = zurich
+        zurich.timeZone = TimeZone(identifier: "Europe/Zurich")!; newYork.timeZone = TimeZone(identifier: "America/New_York")!
+        var s = snapshot
+        s.appointments = [.init(id: "a", title: "Fair", place: "", start: today.date(calendar: zurich), end: today.date(calendar: zurich), isAllDay: true, owner: nil,
+                                firstDay: today, lastDay: today)]
+        #expect(s.due(today: today, calendar: newYork).first { $0.id == "a" }?.day == today)
+        #expect(Day(s.appointments[0].time(calendar: newYork).start, calendar: newYork) == today)
+    }
+
     @Test func amountsAndDaysArriveExactly() throws {
         let back = try PhoneCoding.decode(PhoneSnapshot.self, from: PhoneCoding.encode(snapshot))
         #expect(back == snapshot)
