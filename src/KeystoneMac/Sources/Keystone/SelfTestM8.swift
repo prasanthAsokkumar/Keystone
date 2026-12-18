@@ -2,10 +2,11 @@ import Foundation
 import SwiftData
 import KeystoneKit
 
-/// M8's checks: the big bills reserve (S-079).
+/// M8's checks: the big bills reserve (S-079) and medical bills to claim back (S-080).
 extension SelfTest {
     static func runM8(_ model: AppModel) async {
         reserve(model, today: .today)
+        claims(model, today: .today)
         model.notice = nil
         model.undoManager?.removeAllActions()
         model.save()
@@ -53,6 +54,41 @@ extension SelfTest {
         model.context.delete(pot)
         model.settings.reserveAccount = savedAccount
         model.settings.reserveTransfer = savedTransfer
+        model.save()
+    }
+
+    private static func claims(_ model: AppModel, today: Day) {
+        func add(_ title: String, daysAgo: Int) -> Document {
+            let bill = Document(title: title, kind: .bill, date: today.adding(days: -daysAgo))
+            bill.amount = 240
+            bill.paidOn = today
+            model.context.insert(bill)
+            return bill
+        }
+        let before = model.claims(today: today).map(\.document)
+        let doctor = add("Selftest Arztpraxis", daysAgo: 40), vet = add("Selftest Tierarzt", daysAgo: 40)
+        let old = add("Selftest Spital", daysAgo: 6 * 366)
+        model.save()
+        let found = model.claims(today: today).map(\.document)
+        check("S-080 a doctor's bill is found, the vet's and one past 5 years aren't",
+              found.count == before.count + 1 && found.contains { $0 === doctor })
+        func inAttention() -> Bool { model.needsAttention(today: today).contains { $0.target == .claims } }
+        check("S-080 a bill not sent for a month needs attention", inAttention())
+        model.markClaimSent(doctor)
+        check("S-080 Mark as Sent keeps the day", doctor.claimSentOn == today && model.claimStage(doctor) == .waiting(since: today))
+        let paidBefore = model.claimsPaidBack(in: today.year)
+        model.finishClaim(doctor, paidBack: 190)
+        check("S-080 what was paid back counts, and the bill is done",
+              model.claimsPaidBack(in: today.year) == paidBefore + 190 && model.claimStage(doctor) == .done
+              && !model.claims(today: today).contains { $0.document === doctor })
+        model.reopenClaim(doctor)
+        check("S-080 a claim can be opened again", model.claimStage(doctor) == .toSend && model.claimsPaidBack(in: today.year) == paidBefore)
+        model.trackClaim(vet)
+        check("S-080 any bill can be claimed by hand", model.claims(today: today).contains { $0.document === vet })
+        model.nothingToClaim(model.claims(today: today).map(\.document))
+        check("S-080 all can be put aside at once", model.claims(today: today).isEmpty && !inAttention())
+        model.reopenClaims(before)
+        [doctor, vet, old].forEach(model.context.delete)
         model.save()
     }
 }

@@ -158,7 +158,8 @@ extension AppModel {
         }
         let medical = expenses("Medical costs")
         if !medical.isEmpty {
-            let costs = medical.reduce(Decimal(0)) { $0 + $1.amount }
+            // What the health insurer paid back wasn't a cost (S-080).
+            let costs = max(0, medical.reduce(Decimal(0)) { $0 + $1.amount } - claimsPaidBack(in: year))
             let net = incomeTotal - beforeMedical
             deductions.append(TaxLine(label: String(localized: "Medical costs"),
                                       detail: String(localized: "\(Money.text(costs)) paid, of which the part above \(Money.text(TaxRules.medicalThreshold(netIncome: net))) counts"),

@@ -472,6 +472,9 @@ enum SeedData {
         add("Tax assessment 2025", .notice, from: "Steuerverwaltung Basel-Stadt", member: nil, daysAgo: 60)
         add("Leistungsabrechnung Physiotherapie", .bill, from: "Helsana", member: anna, daysAgo: 25, amount: 186.50, dueIn: 5)
         add("Leistungsabrechnung Kinderarzt", .bill, from: "Helsana", member: sofia, daysAgo: 90, amount: 42.80, dueIn: -60, paidDaysAgo: 62)
+        add("Physiotherapie Rücken", .bill, from: "Physiopraxis Rhein", member: lukas, daysAgo: 48, amount: 288, dueIn: -18, paidDaysAgo: 20)
+        add("Eye examination", .bill, from: "Augenklinik Basel", member: sofia, daysAgo: 75, amount: 164.35, dueIn: -45, paidDaysAgo: 47)
+        model.fetch(Document.self).first { $0.title == "Eye examination" }?.claimSentOn = today.adding(days: -52)
         add("Tax bill 2025", .bill, from: "Steuerverwaltung Basel-Stadt", member: nil, daysAgo: 70, amount: 4_800, dueIn: -40)
         if let taxBill = model.fetch(Document.self).first(where: { $0.title == "Tax bill 2025" }) {
             taxBill.instalments = InstalmentPlan.split(total: 4_800, count: 6, first: today.adding(days: -40)).enumerated().map { index, plan in

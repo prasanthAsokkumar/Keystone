@@ -146,7 +146,7 @@ extension AppModel {
         func remind(_ id: String, _ title: LocalizedStringResource, _ detail: String) {
             result.reminders.append(.init(id: id, title: String(localized: title), detail: detail))
         }
-        let medical = total("Medical costs")
+        let medical = max(0, total("Medical costs") - claimsPaidBack(in: year))
         let threshold = TaxRules.medicalThreshold(netIncome: facts.salaries.reduce(facts.otherIncome) { $0 + $1.amount } - facts.deductions - facts.childcare - facts.commuting - facts.meals)
         if medical < threshold {
             remind("medical", "Medical and dental costs",

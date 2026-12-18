@@ -852,6 +852,18 @@ Acceptance:
 - [snap] `planning`, light and dark, English and German.
 Status: done (the account's whole balance counts, also money saved there for something else)
 
+### S-080 Claim medical bills back
+As the user, I see which medical bills still have to go to the health insurer, and what came back.
+Depends: S-012, S-017, S-039
+UX: the card Medical Bills on Insurance. A bill from a doctor, hospital or pharmacy appears by itself; any other from its context menu
+under Documents. Mark as Sent, then Enter Answer with what was paid back. Needs Your Attention after 30 days unsent or 45 days without
+an answer. Members see their own.
+Acceptance:
+- [unit] Vets, premiums and the insurer's own bills stay out; claims run out after 5 years.
+- [selftest] What was paid back lowers the year's medical costs on Taxes; None to Claim clears the list, with Undo.
+- [snap] `claims`, light and dark, English and German.
+Status: done (only filed bills, not bookings from a statement; the insurer's answer is entered by hand)
+
 ## Dropped
 
 - 25-settings-reminders-calendar.png: the member list in Settings repeats the Household page; members are added only there (S-034).

@@ -3,7 +3,7 @@ import SwiftUI
 import KeystoneKit
 
 /// Insurance: premiums, the next notice deadline, and every policy with its cancel-by date (S-017).
-/// Health costs (S-018) and Your Cover (S-019) are cards on this page too.
+/// Health costs (S-018), medical bills to claim back (S-080) and Your Cover (S-019) are cards on this page too.
 struct InsurancePage: View {
     @Environment(AppModel.self) private var model
     @Query private var policies: [InsurancePolicy]
@@ -31,6 +31,7 @@ struct InsurancePage: View {
                     return switch key {
                     case "policies": AnyView(policiesCard(today: today))
                     case "healthCosts": AnyView(HealthCostsCard().gridProbe("health-costs", area: "insurance"))
+                    case "claims": AnyView(ClaimsCard().gridProbe("claims", area: "insurance"))
                     case "cover": AnyView(YourCoverCard().gridProbe("cover", area: "insurance"))
                     default: nil
                     }

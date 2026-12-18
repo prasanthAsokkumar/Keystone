@@ -238,6 +238,14 @@ final class Document {
     var paymentReference: String = ""
     /// The expense made from this bill (S-012).
     @Relationship(deleteRule: .nullify) var expense: Entry?
+    /// A medical bill at the health insurer (S-080): when it was sent, when the answer came, and what was paid back.
+    var claimSentOn: Day?
+    var claimDoneOn: Day?
+    var claimPaidBack: Decimal?
+    /// The insurer got it directly, or it isn't covered.
+    var claimNotNeeded: Bool = false
+    /// Followed although it doesn't look like a medical bill.
+    var claimTracked: Bool = false
     /// The file's words, so search finds them (S-016); read in the background after filing.
     var text: String = ""
     var textRead: Bool = false

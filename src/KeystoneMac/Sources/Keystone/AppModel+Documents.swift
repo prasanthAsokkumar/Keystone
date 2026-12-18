@@ -469,9 +469,11 @@ private struct DocumentCopy {
     let dueDate, paidOn: Day?
     let expense: Entry?
     let parts: [(dueDate: Day, amount: Decimal, paidOn: Day?, expense: Entry?)]
+    let claim: ClaimCopy
     let createdAt: Date
 
     init(_ document: Document) {
+        claim = ClaimCopy(document)
         parts = document.partsInOrder.map { ($0.dueDate, $0.amount, $0.paidOn, $0.expense) }
         title = document.title; sender = document.sender; notes = document.notes; path = document.path
         fileHash = document.fileHash; paymentIban = document.paymentIban; paymentReference = document.paymentReference
@@ -486,6 +488,7 @@ private struct DocumentCopy {
         document.amount = amount; document.dueDate = dueDate; document.paidOn = paidOn; document.expense = expense
         document.createdAt = createdAt
         context.insert(document)
+        claim.restore(to: document)
         document.instalments = parts.map { saved in
             let part = Instalment(dueDate: saved.dueDate, amount: saved.amount)
             part.paidOn = saved.paidOn

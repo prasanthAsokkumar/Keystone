@@ -19228,6 +19228,304 @@
           }
         }
       }
+    },
+    "“%@” is done, with nothing paid back": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "«%@» ist erledigt, ohne Rückzahlung"
+          }
+        }
+      }
+    },
+    "“%@” is on Insurance, under Medical Bills": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "«%@» steht unter Versicherungen bei den Arztrechnungen"
+          }
+        }
+      }
+    },
+    "“%@” is with the insurer": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "«%@» ist bei der Krankenkasse"
+          }
+        }
+      }
+    },
+    "%@ paid back for “%@”": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "new",
+            "value": "%1$@ paid back for “%2$@”"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ zurückerhalten für «%2$@»"
+          }
+        }
+      }
+    },
+    "%lld medical bills not sent to the insurer · %@": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "new",
+            "value": "%1$lld medical bills not sent to the insurer · %2$@"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$lld Arztrechnungen nicht eingereicht · %2$@"
+          }
+        }
+      }
+    },
+    "1 medical bill not sent to the insurer · %@": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "1 Arztrechnung nicht eingereicht · %@"
+          }
+        }
+      }
+    },
+    "Bills from doctors, hospitals and pharmacies show here until the health insurer has answered.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Rechnungen von Ärzten, Spitälern und Apotheken stehen hier, bis die Krankenkasse geantwortet hat."
+          }
+        }
+      }
+    },
+    "Claim from Health Insurer": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bei der Krankenkasse einreichen"
+          }
+        }
+      }
+    },
+    "Enter an amount up to the bill’s %@.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Gib einen Betrag bis zu den %@ der Rechnung ein."
+          }
+        }
+      }
+    },
+    "Enter Answer": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Antwort erfassen"
+          }
+        }
+      }
+    },
+    "Enter Answer…": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Antwort erfassen…"
+          }
+        }
+      }
+    },
+    "Enter what the health insurer paid back": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Erfasse, was die Krankenkasse zurückbezahlt hat"
+          }
+        }
+      }
+    },
+    "Leave it empty if nothing came back, for example below the deductible.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Leer lassen, wenn nichts zurückkam, zum Beispiel unter der Franchise."
+          }
+        }
+      }
+    },
+    "Medical Bills": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Arztrechnungen"
+          }
+        }
+      }
+    },
+    "No answer from the insurer on %lld medical bills · %@": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "new",
+            "value": "No answer from the insurer on %1$lld medical bills · %2$@"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Keine Antwort der Krankenkasse zu %1$lld Arztrechnungen · %2$@"
+          }
+        }
+      }
+    },
+    "No answer from the insurer on 1 medical bill · %@": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Keine Antwort der Krankenkasse zu 1 Arztrechnung · %@"
+          }
+        }
+      }
+    },
+    "None to Claim": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nichts davon einreichen"
+          }
+        }
+      }
+    },
+    "Not Sent Yet": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Noch nicht eingereicht"
+          }
+        }
+      }
+    },
+    "Nothing to Claim": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nichts einzureichen"
+          }
+        }
+      }
+    },
+    "Nothing to claim for “%@”": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nichts einzureichen für «%@»"
+          }
+        }
+      }
+    },
+    "Nothing to claim for %lld bills": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nichts einzureichen für %lld Rechnungen"
+          }
+        }
+      }
+    },
+    "Open Document": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dokument öffnen"
+          }
+        }
+      }
+    },
+    "Paid Back in %@": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ zurückerhalten"
+          }
+        }
+      }
+    },
+    "Say that you sent the bill to your health insurer": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vermerkt, dass du die Rechnung der Krankenkasse geschickt hast"
+          }
+        }
+      }
+    },
+    "Send bills below the deductible too: they count towards it. A claim runs out 5 years after the bill. Some hospitals and pharmacies bill the insurer directly. A guide, not advice.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Reiche auch Rechnungen unter der Franchise ein: Sie werden angerechnet. Der Anspruch erlischt 5 Jahre nach der Rechnung. Manche Spitäler und Apotheken rechnen direkt mit der Krankenkasse ab. Eine Orientierung, keine Beratung."
+          }
+        }
+      }
+    },
+    "Take all these bills off the list, for example when they were settled long ago": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nimmt alle diese Rechnungen von der Liste, zum Beispiel wenn sie längst erledigt sind"
+          }
+        }
+      }
+    },
+    "To send again": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Wieder einzureichen"
+          }
+        }
+      }
+    },
+    "What did the insurer pay back?": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Was hat die Krankenkasse zurückbezahlt?"
+          }
+        }
+      }
     }
   },
   "version": "1.0"

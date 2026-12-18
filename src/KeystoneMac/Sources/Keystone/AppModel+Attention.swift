@@ -119,6 +119,9 @@ extension AppModel {
             }
         }
 
+        // Medical bills to send to the health insurer, and answers that haven't come (S-080).
+        lines += claimsAttention(today: today)
+
         // Important dates inside their own lead time.
         for date in importantDates where inView(date.member) {
             let next = date.next(today: today)

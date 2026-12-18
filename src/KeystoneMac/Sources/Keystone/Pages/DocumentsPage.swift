@@ -248,6 +248,9 @@ struct DocumentsPage: View {
                 }
                 Button("Edit") { model.edit(document) }
                 Button("Add Warranty…") { model.newWarranty(receipt: document) }
+                if document.kind.isPayable, !model.isClaimable(document) {
+                    Button("Claim from Health Insurer") { model.trackClaim(document) }
+                }
                 if model.ai != nil {
                     Button("Suggest Entries…") { model.suggestEntries(from: document) }
                         .disabled(!model.filer.exists(document.path))
