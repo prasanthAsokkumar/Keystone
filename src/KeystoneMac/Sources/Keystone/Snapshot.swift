@@ -40,6 +40,23 @@ enum Snapshot {
                     capture(to: "\(dir)/\(page.rawValue)-\(mode).png")
                 }
             }
+            // S-078: Ways to Pay Less Tax as a whole, in a window of its own, with two deductions entered ("taxSavings").
+            for mode in ["light", "dark"] where only == nil || only?.contains("taxSavings") == true {
+                let kept = model.settings.taxExtras
+                model.setTaxExtra(1_440, .commuting, for: model.taxYear)
+                model.setTaxExtra(3_200, .meals, for: model.taxYear)
+                let card = NSHostingView(rootView: TaxSavingsCard(year: model.taxYear).padding(Space.margin).frame(width: Layout.reviewSheetWidth)
+                    .fixedSize(horizontal: false, vertical: true).background(.background).environment(model))
+                let window = NSWindow(contentRect: NSRect(origin: .zero, size: card.fittingSize), styleMask: [.titled], backing: .buffered, defer: false)
+                window.isReleasedWhenClosed = false
+                window.appearance = NSAppearance(named: mode == "light" ? .aqua : .darkAqua)
+                window.contentView = card
+                window.orderFront(nil)
+                try? await Task.sleep(for: .seconds(0.8))
+                capture(to: "\(dir)/taxSavings-\(mode).png", window: window)
+                window.close()
+                model.settings.taxExtras = kept
+            }
             // S-051: the lock screen ("locked").
             for mode in ["light", "dark"] where only == nil || only?.contains("locked") == true {
                 NSApp.appearance = NSAppearance(named: mode == "light" ? .aqua : .darkAqua)

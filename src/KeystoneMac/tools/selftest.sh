@@ -14,7 +14,8 @@ docs=/tmp/Keystone-earlier-docs
 rm -rf $docs && mkdir -p "$docs/Lukas Meier/2026/Bill"
 print "Selftest bill for the earlier app" > "$docs/Lukas Meier/2026/Bill/2026-11-01 Selftest bill.txt"
 sqlite3 $earlier "UPDATE Documents SET RelativePath = 'Lukas Meier/2026/Bill/2026-11-01 Selftest bill.txt' WHERE Id = 1"
-APP_STORE=$store APP_EARLIER_DB=$earlier APP_EARLIER_DOCS=$docs "${APP_BIN:-$HOME/Applications/Keystone.app/Contents/MacOS/Keystone}" --selftest &
+# In English whatever language the app is set to: some checks read its texts. The language comes first, or "(en)" opens as a file.
+APP_STORE=$store APP_EARLIER_DB=$earlier APP_EARLIER_DOCS=$docs "${APP_BIN:-$HOME/Applications/Keystone.app/Contents/MacOS/Keystone}" -AppleLanguages "(en)" --selftest &
 app=$!
 # A run takes under a minute, more on a busy Mac. One that is still going after 5 has hung: record where, then stop it, so a loop of runs
 # never waits forever. The last PASS line printed shows the check it was in.

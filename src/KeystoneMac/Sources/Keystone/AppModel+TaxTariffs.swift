@@ -17,16 +17,21 @@ extension AppModel {
 
     private func age(_ member: Member, endOf year: Int) -> Int? { member.birthDate.map { year - $0.year } }
 
-    func taxBreakdown(_ year: Int) -> TaxBreakdown? {
+    func taxBreakdown(_ year: Int) -> TaxBreakdown? { taxCommune == nil ? nil : taxBreakdown(year, facts: taxYearReport(year).facts) }
+
+    /// The tax with these figures: the year's own, or the year's with one thing changed.
+    func taxBreakdown(_ year: Int, facts: TaxFacts) -> TaxBreakdown? {
         guard let commune = taxCommune else { return nil }
-        let facts = taxYearReport(year).facts
         guard facts.otherIncome > 0 || facts.salaries.contains(where: { $0.amount > 0 }) else { return nil }
         let adults = taxAdults(year), children = taxChildAges(year)
         let churches = adults.map { TaxChurch(rawValue: $0.taxChurch) ?? .none }
         func input(couple: Bool, salaries: [Double], children: [Int], share: Double, churches: [TaxChurch]) -> TaxCase {
-            TaxCase(commune: commune.id, isCouple: couple, childAges: children, salaries: salaries,
+            var input = TaxCase(commune: commune.id, isCouple: couple, childAges: children, salaries: salaries,
                     otherIncome: facts.otherIncome.double * share, deductions: facts.deductions.double * share, childcare: facts.childcare.double * share,
                     premiums: facts.premiums.double * share, rent: facts.rent.double * share, wealth: facts.wealth.double * share, churches: churches)
+            input.commuting = facts.commuting.double * share
+            input.meals = facts.meals.double * share
+            return input
         }
         guard adults.count > 1, settings.taxSeparately else {
             return TaxTariffs.shared.breakdown(input(couple: adults.count > 1, salaries: facts.salaries.map(\.amount.double), children: children, share: 1, churches: churches))

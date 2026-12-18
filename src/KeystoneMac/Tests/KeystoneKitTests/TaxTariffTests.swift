@@ -66,6 +66,32 @@ struct TaxTariffTests {
         #expect(total { $0.salaries = [] } == 0)
     }
 
+    @Test func commutingAndMealsUpToTheirCaps() {
+        func total(_ commune: Int, commuting: Double = 0, meals: Double = 0) -> Double {
+            var input = TaxCase(commune: commune, salaries: [90_000], premiums: 5_000)
+            input.commuting = commuting
+            input.meals = meals
+            return TaxTariffs.shared.breakdown(input)!.total
+        }
+        #expect(total(2701, commuting: 1_000) < total(2701))
+        // Basel takes up to 3,200, the federation 3,300.
+        #expect(total(2701, commuting: 3_300) == total(2701, commuting: 20_000))
+        #expect(total(2701, meals: 3_200) == total(2701, meals: 9_000))
+        // Ticino has no cap.
+        #expect(total(5002, commuting: 8_000) < total(5002, commuting: 5_000))
+        // Schwyz's flat deduction holds them already, so only the federal tax falls.
+        let before = TaxTariffs.shared.breakdown(TaxCase(commune: 1372, salaries: [90_000], premiums: 5_000))!
+        var input = TaxCase(commune: 1372, salaries: [90_000], premiums: 5_000)
+        input.commuting = 2_000
+        let after = TaxTariffs.shared.breakdown(input)!
+        #expect(after.canton == before.canton && after.federal < before.federal)
+        // Without a salary there is no way to work.
+        var retired = TaxCase(commune: 2701, salaries: [], otherIncome: 60_000)
+        let plain = TaxTariffs.shared.breakdown(retired)!
+        retired.commuting = 3_000
+        #expect(TaxTariffs.shared.breakdown(retired)! == plain)
+    }
+
     @Test func communeFromAnAddress() {
         let tariffs = TaxTariffs.shared
         #expect(tariffs.year == 2026 && tariffs.communes.count > 2_000)

@@ -76,7 +76,7 @@ struct TaxResultCard: View {
 
     private func note(_ estimate: TaxEstimate) -> LocalizedStringKey {
         if case .tariffs = estimate.source {
-            return "Worked out on this Mac from the published rates and the usual deductions. Not counted: commuting and meals, a home’s rental value, and reliefs for low incomes. A guide, not tax advice."
+            return "Worked out on this Mac from the published rates and the usual deductions. Not counted: a home’s rental value and upkeep, and reliefs for low incomes. A guide, not tax advice."
         }
         return "A rough estimate from your own rate. Choose your commune to use its tax rates. A guide, not tax advice."
     }

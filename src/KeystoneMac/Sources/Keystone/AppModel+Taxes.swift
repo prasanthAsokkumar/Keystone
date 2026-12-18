@@ -39,6 +39,8 @@ struct TaxFacts {
     /// Everything deductible but childcare and premiums, which have caps of their own.
     var deductions: Decimal = 0
     var childcare: Decimal = 0
+    var commuting: Decimal = 0
+    var meals: Decimal = 0
     var premiums: Decimal = 0
     var rent: Decimal = 0
     var wealth: Decimal = 0
@@ -145,6 +147,15 @@ extension AppModel {
                                       detail: interest.map { "\($0.0) \(Money.text($0.1))" }.joined(separator: " · "),
                                       amount: amount, note: String(localized: "Deductible as debt interest.")))
         }
+        // Entered by hand, as no booking says them (S-078).
+        let extras = taxExtras(year)
+        for kind in TaxExtra.allCases {
+            guard let amount = extras[kind] else { continue }
+            let counted = kind.counted(amount, earners: salary.count)
+            beforeMedical += counted
+            deductions.append(TaxLine(label: String(localized: kind.title), detail: String(localized: "Entered under Ways to Pay Less Tax"), amount: counted,
+                                      note: counted < amount ? String(localized: "\(Money.text(amount)) was entered; only part of it can be deducted.") : ""))
+        }
         let medical = expenses("Medical costs")
         if !medical.isEmpty {
             let costs = medical.reduce(Decimal(0)) { $0 + $1.amount }
@@ -200,9 +211,11 @@ extension AppModel {
         )
         func sum(_ category: String) -> Decimal { expenses(category).reduce(0) { $0 + $1.amount } }
         let childcare = sum("Childcare")
+        let commuting = extras[.commuting] ?? 0, meals = TaxExtra.meals.counted(extras[.meals] ?? 0, earners: salary.count)
+        let countedCommuting = TaxExtra.commuting.counted(commuting, earners: salary.count)
         let facts = TaxFacts(salaries: salary, otherIncome: other.reduce(0) { $0 + $1.amount },
-                             deductions: deductions.filter(\.inEstimate).reduce(0) { $0 + $1.amount } - childcare,
-                             childcare: childcare, premiums: sum("Health insurance"), rent: sum("Rent"), wealth: assets.reduce(0) { $0 + $1.amount })
+                             deductions: deductions.filter(\.inEstimate).reduce(0) { $0 + $1.amount } - childcare - countedCommuting - meals,
+                             childcare: childcare, commuting: commuting, meals: meals, premiums: sum("Health insurance"), rent: sum("Rent"), wealth: assets.reduce(0) { $0 + $1.amount })
         return TaxYearReport(year: year, isOver: today > end, income: sections.0, deductions: sections.1, assets: sections.2,
                              papers: taxPapers(year: year, salaried: salary.map(\.member), buyIns: deductions.contains { $0.label == String(localized: "Pension fund buy-ins") },
                                                premiums: !premiums.isEmpty, accounts: ledger.accounts), facts: facts)

@@ -22,6 +22,7 @@ struct TaxesPage: View {
                 HStack(alignment: .top, spacing: Space.lg) {
                     VStack(alignment: .leading, spacing: Space.lg) {
                         TaxResultCard(year: report.year)
+                        TaxSavingsCard(year: report.year)
                         ForEach(report.sections) { section in
                             TaxSectionCard(section: section)
                         }

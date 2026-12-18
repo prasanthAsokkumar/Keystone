@@ -18657,26 +18657,16 @@
     },
     "With the %@ tax rates, about %@ a month.": {
       "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "new",
-            "value": "With the %1$@ tax rates, about %2$@ a month."
-          }
-        },
         "de": {
           "stringUnit": {
             "state": "translated",
             "value": "Mit den Steuersätzen %1$@, etwa %2$@ pro Monat."
           }
-        }
-      }
-    },
-    "Worked out on this Mac from the published rates and the usual deductions. Not counted: commuting and meals, a home’s rental value, and reliefs for low incomes. A guide, not tax advice.": {
-      "localizations": {
-        "de": {
+        },
+        "en": {
           "stringUnit": {
-            "state": "translated",
-            "value": "Auf diesem Mac berechnet, mit den veröffentlichten Steuersätzen und den üblichen Abzügen. Nicht berücksichtigt: Arbeitsweg und Verpflegung, Eigenmietwert und Entlastungen für tiefe Einkommen. Eine Orientierung, keine Steuerberatung."
+            "state": "new",
+            "value": "With the %1$@ tax rates, about %2$@ a month."
           }
         }
       }
@@ -18697,6 +18687,374 @@
           "stringUnit": {
             "state": "translated",
             "value": "Keine"
+          }
+        }
+      }
+    },
+    "%@ recorded; they count above %@. Costs of a disability count from the first franc.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "new",
+            "value": "%1$@ recorded; they count above %2$@. Costs of a disability count from the first franc."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ erfasst; sie zählen ab %2$@. Kosten einer Behinderung zählen ab dem ersten Franken."
+          }
+        }
+      }
+    },
+    "%@ was entered; only part of it can be deducted.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ wurden eingetragen; nur ein Teil davon ist abziehbar."
+          }
+        }
+      }
+    },
+    "%@: buy in %@": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "new",
+            "value": "%1$@: buy in %2$@"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@: %2$@ einkaufen"
+          }
+        }
+      }
+    },
+    "%@: pay %@ more into pillar 3a": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "new",
+            "value": "%1$@: pay %2$@ more into pillar 3a"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@: noch %2$@ in die Säule 3a einzahlen"
+          }
+        }
+      }
+    },
+    "≈ %@ less tax": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "≈ %@ weniger Steuern"
+          }
+        }
+      }
+    },
+    "A gap in pillar 3a from 2025 on": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Eine Lücke in der Säule 3a ab 2025"
+          }
+        }
+      }
+    },
+    "Alimony and Support": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Alimente und Unterstützung"
+          }
+        }
+      }
+    },
+    "Alimony paid, or support for someone in need. Your canton decides what counts.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bezahlte Alimente oder Unterstützung für jemanden in Not. Dein Kanton entscheidet, was zählt."
+          }
+        }
+      }
+    },
+    "Also Think Of": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Denk auch an"
+          }
+        }
+      }
+    },
+    "Courses for your job that you paid yourself, not a first education. Up to CHF 13,000 a year per person.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Selbst bezahlte Kurse für den Beruf, keine Erstausbildung. Bis CHF 13’000 pro Jahr und Person."
+          }
+        }
+      }
+    },
+    "Custody Fees": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Depotgebühren"
+          }
+        }
+      }
+    },
+    "Did you pay any of these in %@?": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hast du %@ etwas davon bezahlt?"
+          }
+        }
+      }
+    },
+    "Each saving is worked out on its own; together they save a little less. Deduct only what you can prove. A guide, not tax advice.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Jede Ersparnis ist einzeln berechnet; zusammen sparen sie etwas weniger. Zieh nur ab, was du belegen kannst. Eine Orientierung, keine Steuerberatung."
+          }
+        }
+      }
+    },
+    "Entered under Ways to Pay Less Tax": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Unter «Weniger Steuern bezahlen» eingetragen"
+          }
+        }
+      }
+    },
+    "Expenses of %@ may be deductible": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ausgaben von %@ sind vielleicht abziehbar"
+          }
+        }
+      }
+    },
+    "From CHF 100 a year in total, to recognised charities.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ab insgesamt CHF 100 pro Jahr, an anerkannte Hilfswerke."
+          }
+        }
+      }
+    },
+    "If you paid in less than the limit in an earlier year, you may be able to make up for it now. Ask your 3a provider.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Wenn du in einem früheren Jahr weniger als das Maximum eingezahlt hast, kannst du es jetzt vielleicht nachholen. Frag deinen 3a-Anbieter."
+          }
+        }
+      }
+    },
+    "It has to arrive by 31 December %@. Recorded payments are already taken off.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Das Geld muss bis 31. Dezember %@ eintreffen. Erfasste Zahlungen sind schon abgezogen."
+          }
+        }
+      }
+    },
+    "Job Training": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Weiterbildung"
+          }
+        }
+      }
+    },
+    "Maintenance and many energy-saving works are deductible. Keep the bills.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Unterhalt und viele energiesparende Arbeiten sind abziehbar. Bewahre die Rechnungen auf."
+          }
+        }
+      }
+    },
+    "Meals at Work": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Essen bei der Arbeit"
+          }
+        }
+      }
+    },
+    "Medical and dental costs": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Arzt- und Zahnarztkosten"
+          }
+        }
+      }
+    },
+    "Paid care for children under 14 while the parents work.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bezahlte Betreuung für Kinder unter 14, während die Eltern arbeiten."
+          }
+        }
+      }
+    },
+    "Show: %@": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Anzeigen: %@"
+          }
+        }
+      }
+    },
+    "The 35% withheld on interest and dividends": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Die 35% Verrechnungssteuer auf Zinsen und Dividenden"
+          }
+        }
+      }
+    },
+    "The extra cost when you can’t eat at home: up to CHF 3,200 a year per person, CHF 1,600 with a subsidised canteen.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Die Mehrkosten, wenn du nicht zu Hause essen kannst: bis CHF 3’200 pro Jahr und Person, CHF 1’600 mit verbilligter Kantine."
+          }
+        }
+      }
+    },
+    "They look like donations or childcare but are in another category.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sie sehen nach Spenden oder Kinderbetreuung aus, sind aber in einer anderen Kategorie."
+          }
+        }
+      }
+    },
+    "Up to %@ is possible by your last statement. Capital can’t be withdrawn for 3 years afterwards.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Laut deinem letzten Ausweis sind bis %@ möglich. Danach kannst du 3 Jahre lang kein Kapital beziehen."
+          }
+        }
+      }
+    },
+    "Upkeep of your home": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Unterhalt deines Eigenheims"
+          }
+        }
+      }
+    },
+    "Usually what public transport costs, for the whole year. The federation and most cantons have a cap.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Meist die Kosten des öffentlichen Verkehrs, fürs ganze Jahr. Bund und die meisten Kantone haben ein Maximum."
+          }
+        }
+      }
+    },
+    "Way to Work": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Arbeitsweg"
+          }
+        }
+      }
+    },
+    "Ways to Pay Less Tax": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Weniger Steuern bezahlen"
+          }
+        }
+      }
+    },
+    "What the bank charges to hold and manage investments, not for trades.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Was die Bank für Aufbewahrung und Verwaltung der Anlagen verlangt, nicht für Käufe und Verkäufe."
+          }
+        }
+      }
+    },
+    "Worked out on this Mac from the published rates and the usual deductions. Not counted: a home’s rental value and upkeep, and reliefs for low incomes. A guide, not tax advice.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Auf diesem Mac berechnet, mit den veröffentlichten Steuersätzen und den üblichen Abzügen. Nicht berücksichtigt: Eigenmietwert und Unterhalt eines Eigenheims sowie Entlastungen für tiefe Einkommen. Eine Orientierung, keine Steuerberatung."
+          }
+        }
+      }
+    },
+    "You get it back if you declare the accounts and shares.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Du bekommst sie zurück, wenn du Konten und Wertschriften angibst."
           }
         }
       }

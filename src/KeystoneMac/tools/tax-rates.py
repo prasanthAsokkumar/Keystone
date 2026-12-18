@@ -96,6 +96,7 @@ def deductions(table):
         "single": first("SozLedig"), "couple": first("SozVerheiratet"), "parent": first("SozAlleinerzieher"),
         "children": [[*BANDS[i], rule(d[i])[0]] for i in BANDS if i in d],
         "rent": one("MaxAbzMiete"),
+        "commuting": one("Fahrkosten"), "meals": one("VerpflOhneVerb"),
     }
     if "SozKinderAnzahl1Oder2" in d:
         out["children"] = [[0, 99, rule(d["SozKinderAnzahl1Oder2"])[0]]]
@@ -114,6 +115,8 @@ def quirks(canton, d, c):
     if canton == "SZ": d["parent"], d["relief"] = [12000, 0, 0, 0], [30, 35000, 70000, 25000]
     if canton == "GE": d["insuranceSingle"] = d["insuranceCouple"] = 1_000_000
     if canton == "JU": d["insuranceCouple"], d["laterForAll"] = d["insuranceCouple"] + 790, True
+    # Their flat job deduction already covers the way to work and meals.
+    if canton in ("SZ", "JU"): d["jobCoversAll"] = True
     if canton == "VS":
         d["laterChild"] = 1240
         c["incomeIndex"], c["communeIndex"] = 2.011, 2.07

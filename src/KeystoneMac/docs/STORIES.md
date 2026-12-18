@@ -828,6 +828,19 @@ Acceptance:
 - [snap] `taxes`, light and dark, English and German. No web request: the rates are bundled.
 Status: done (not counted: commuting, meals, a home's rental value, most reliefs for low incomes; property counts at the value entered)
 
+### S-078 Ways to pay less tax
+As the user, I see which deductions I may be missing and about how much tax each one saves.
+Depends: S-067, S-077
+UX: a card under Your Tax. First what can still be done, the largest saving first: pillar 3a per earner, pension fund buy-ins (up to
+10,000 at a time), expenses in the wrong category. Then fields for what no booking shows: way to work, meals, training, support,
+custody fees. Last, things to think of without a figure. Paying in is only suggested until 31 December.
+Acceptance:
+- [unit] Way to work and meals count up to the caps of the federation and the canton.
+- [selftest] The saving shown is the difference it makes to the tax; a field counts only in its year; clearing it brings the old tax back.
+- [snap] `taxSavings`, light and dark, English and German.
+Status: done (no figure for a home's upkeep; with one return each, deductions are split equally; Schwyz and Jura: the flat job
+deduction is taken to hold the way to work and meals)
+
 ## Dropped
 
 - 25-settings-reminders-calendar.png: the member list in Settings repeats the Household page; members are added only there (S-034).

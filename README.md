@@ -100,7 +100,7 @@ Keystone never sends letters or mail and never pays anything. Nothing from the i
   and other dates, and warranties with their receipt; offered filled in when you file such a paper
 - **Taxes:** a year's income, deductions and assets, the certificates to collect, the tax bills and papers, a summary to
   copy, and about how much tax the year costs: federal, canton, commune and church, with the rates of all 2,110 communes
-  built in, so nothing goes online
+  built in, so nothing goes online; and ways to pay less, such as pillar 3a, buy-ins or the way to work, with what each saves
 
 ### Home
 - **Household:** a profile per member with health basics to copy for a doctor or babysitter

@@ -195,6 +195,8 @@ final class HouseholdSettings {
     var taxCommune: Int = 0
     /// Two adults who aren't married each file their own return.
     var taxSeparately: Bool = false
+    /// Deductions entered on Taxes (S-078), one line each: "2026 commuting 1200".
+    var taxExtras: [String] = []
     /// Your address on letters (S-066), street and town on their own lines.
     var letterAddress: String = ""
     /// The name last signed with.

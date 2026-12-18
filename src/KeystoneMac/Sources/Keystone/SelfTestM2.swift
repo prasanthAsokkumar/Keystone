@@ -537,6 +537,24 @@ extension SelfTest {
             check("S-077 two returns add up to another tax than one", model.taxBreakdown(taxYear) != basel)
             model.settings.taxSeparately = false
         }
+
+        // S-078 Ways to pay less tax
+        let savedExtras = model.settings.taxExtras
+        model.settings.taxExtras = []
+        let plain = model.taxBreakdown(taxYear)?.total ?? 0
+        model.setTaxExtra(1_000, .commuting, for: taxYear)
+        let withWay = model.taxBreakdown(taxYear)?.total ?? 0
+        check("S-078 the way to work lowers the tax, and only in its year", withWay < plain && model.taxExtras(taxYear - 1).isEmpty)
+        let shown = model.taxSavings(taxYear).entered[.commuting] ?? 0
+        check("S-078 the saving shown is the difference it makes", abs(shown - (plain - withWay)) < 0.5)
+        model.setTaxExtra(90_000, .meals, for: taxYear)
+        check("S-078 meals count up to their cap", model.taxYearReport(taxYear).facts.meals <= 3_200 * Decimal(max(1, model.taxYearReport(taxYear).facts.salaries.count)))
+        model.setTaxExtra(nil, .commuting, for: taxYear)
+        model.setTaxExtra(nil, .meals, for: taxYear)
+        check("S-078 clearing a field brings the old tax back", model.settings.taxExtras.isEmpty && model.taxBreakdown(taxYear)?.total == plain)
+        check("S-078 nothing to pay in is suggested for a year that is over",
+              model.taxSavings(taxYear - 1).steps.allSatisfy { if case .payPillar3a = $0.action { false } else { true } })
+        model.settings.taxExtras = savedExtras
         model.settings.taxCommune = savedCommune
         model.settings.letterAddress = savedAddress
         model.settings.taxRate = savedRate

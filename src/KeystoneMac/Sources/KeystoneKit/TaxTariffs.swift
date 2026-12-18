@@ -31,6 +31,9 @@ public struct TaxCase: Sendable {
     /// Pillar 3a, buy-ins, debt interest, medical costs above 5%, donations: the same for canton and federation.
     public var deductions: Double
     public var childcare: Double
+    /// The way to work and meals there, both up to a cap per earner.
+    public var commuting = 0.0
+    public var meals = 0.0
     /// Health insurance premiums, deductible up to a cap.
     public var premiums: Double
     /// Rent for the year; only Zug deducts part of it.
@@ -84,7 +87,7 @@ public struct TaxBreakdown: Sendable, Equatable {
 /// The tariffs, deductions and multipliers of the federation, all cantons and all communes, bundled with the app, so
 /// working out a tax never goes online (S-077). `tools/tax-rates.py` fetches them once a year.
 ///
-/// Not covered: reliefs for low incomes (they matter most in Vaud), Valais communes' own indexing, commuting and meal costs, the rental value of a home you own.
+/// Not covered: reliefs for low incomes (they matter most in Vaud), Valais communes' own indexing, the rental value of a home you own.
 public struct TaxTariffs: Sendable {
     public static let shared = TaxTariffs(json: TaxRatesData.json)
 
@@ -227,8 +230,8 @@ private struct Rule: Decodable {
 
 private struct Deductions: Decodable {
     let job, second, childcare, single, couple, parent: Rule?
-    let insuranceSingle, insuranceCouple, insuranceChild, ownCare, rent, rentPercent, everyone, laterChild, parentChild: Double?
-    let secondOfAll, laterForAll: Bool?
+    let insuranceSingle, insuranceCouple, insuranceChild, ownCare, commuting, meals, rent, rentPercent, everyone, laterChild, parentChild: Double?
+    let secondOfAll, laterForAll, jobCoversAll: Bool?
     /// [percent, single, couple, per child]: part of what the income falls short of the rest.
     let relief: [Double]?
     /// [from age, to age, amount]
@@ -238,7 +241,12 @@ private struct Deductions: Decodable {
         let salaries = input.salaries.filter { $0 > 0 }
         let income = salaries.reduce(0, +) + input.otherIncome
         func job(_ salary: Double) -> Double { min(salary, self.job?.amount(of: salary) ?? 0) }
-        var rest = income - input.deductions - salaries.reduce(0) { $0 + job($1) }
+        let earners = Double(salaries.count)
+        let flat = salaries.reduce(0) { $0 + job($1) }
+        // A canton without a cap takes the actual cost of the way to work.
+        let way = min(input.commuting, commuting.map { $0 * earners } ?? .infinity) + min(input.meals, (meals ?? 0) * earners)
+        let work = earners == 0 ? 0 : jobCoversAll == true ? max(flat, way) : flat + way
+        var rest = income - input.deductions - work
         let kids = Double(input.childAges.count)
         rest -= min(input.premiums, ((input.isCouple ? insuranceCouple : insuranceSingle) ?? 0) + kids * (insuranceChild ?? 0))
         if input.isCouple, salaries.count > 1, let second {
