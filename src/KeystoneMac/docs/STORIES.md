@@ -864,6 +864,18 @@ Acceptance:
 - [snap] `claims`, light and dark, English and German.
 Status: done (only filed bills, not bookings from a statement; the insurer's answer is entered by hand)
 
+### S-081 See what we may be entitled to
+As the user, I see benefits that fit my household and often have to be asked for.
+Depends: S-034, S-067
+UX: a card under Worth Checking on Money Found: premium reduction, child and training allowance, parental leave pay, missing AHV years,
+forgotten pension money, care credits, supplementary benefits. Each opens its official page in the browser. Checked hides it until it
+is worth checking again (a year; 4 years for AHV), Doesn't Apply for good.
+Acceptance:
+- [unit] Chosen by age; comes back on its day.
+- [selftest] A birth brings up parental leave and the allowance with the child's name; Show All Again brings everything back.
+- [snap] `entitlements`, light and dark, English and German.
+Status: done (no figure for premium reduction, as each canton sets its own limits; no canton's own allowance amounts)
+
 ## Dropped
 
 - 25-settings-reminders-calendar.png: the member list in Settings repeats the Household page; members are added only there (S-034).

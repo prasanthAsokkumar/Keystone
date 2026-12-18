@@ -19229,6 +19229,32 @@
         }
       }
     },
+    "“%@” comes back on %@": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "new",
+            "value": "“%1$@” comes back on %2$@"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "«%1$@» kommt am %2$@ wieder"
+          }
+        }
+      }
+    },
+    "“%@” is checked": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "«%@» ist geprüft"
+          }
+        }
+      }
+    },
     "“%@” is done, with nothing paid back": {
       "localizations": {
         "de": {
@@ -19261,32 +19287,32 @@
     },
     "%@ paid back for “%@”": {
       "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "new",
-            "value": "%1$@ paid back for “%2$@”"
-          }
-        },
         "de": {
           "stringUnit": {
             "state": "translated",
             "value": "%1$@ zurückerhalten für «%2$@»"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "new",
+            "value": "%1$@ paid back for “%2$@”"
           }
         }
       }
     },
     "%lld medical bills not sent to the insurer · %@": {
       "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "new",
-            "value": "%1$lld medical bills not sent to the insurer · %2$@"
-          }
-        },
         "de": {
           "stringUnit": {
             "state": "translated",
             "value": "%1$lld Arztrechnungen nicht eingereicht · %2$@"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "new",
+            "value": "%1$lld medical bills not sent to the insurer · %2$@"
           }
         }
       }
@@ -19301,12 +19327,112 @@
         }
       }
     },
+    "After the birth of %@, a working mother is paid for 14 weeks and the other parent for 2, to take within 6 months. It can be claimed up to 5 years later.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nach der Geburt von %@ erhält eine erwerbstätige Mutter 14 Wochen lang Geld und der andere Elternteil 2 Wochen, zu beziehen innert 6 Monaten. Einfordern kannst du es bis 5 Jahre danach."
+          }
+        }
+      }
+    },
+    "All checked.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Alles geprüft."
+          }
+        }
+      }
+    },
+    "All checked. The next one comes back on %@.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Alles geprüft. Das Nächste kommt am %@ wieder."
+          }
+        }
+      }
+    },
+    "Also show what you checked or what doesn’t apply": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Zeigt auch, was du geprüft hast oder was nicht zutrifft"
+          }
+        }
+      }
+    },
     "Bills from doctors, hospitals and pharmacies show here until the health insurer has answered.": {
       "localizations": {
         "de": {
           "stringUnit": {
             "state": "translated",
             "value": "Rechnungen von Ärzten, Spitälern und Apotheken stehen hier, bis die Krankenkasse geantwortet hat."
+          }
+        }
+      }
+    },
+    "Cantons lower health insurance premiums for low and middle incomes, and children’s the most. In many cantons you have to apply, some with a deadline. Ask your canton.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Die Kantone verbilligen die Krankenkassenprämien bei tiefen und mittleren Einkommen, am stärksten für Kinder. In vielen Kantonen musst du einen Antrag stellen, teils mit Frist. Frag deinen Kanton."
+          }
+        }
+      }
+    },
+    "Care Credits": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Betreuungsgutschriften"
+          }
+        }
+      }
+    },
+    "Checked": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Geprüft"
+          }
+        }
+      }
+    },
+    "Checked: %@": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Geprüft: %@"
+          }
+        }
+      }
+    },
+    "Child Allowance": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kinderzulage"
+          }
+        }
+      }
+    },
+    "Chosen by the ages in your household; Keystone can’t tell whether you qualify. Read More opens the official page in your browser and sends nothing about you. A guide, not advice.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nach dem Alter der Personen in deinem Haushalt ausgewählt; ob du Anspruch hast, kann Keystone nicht sagen. «Mehr erfahren» öffnet die offizielle Seite im Browser und sendet nichts über dich. Eine Orientierung, keine Beratung."
           }
         }
       }
@@ -19361,12 +19487,124 @@
         }
       }
     },
+    "Everything shows again": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Alles wird wieder angezeigt"
+          }
+        }
+      }
+    },
+    "For %@, if pension and income don’t cover the cost of living. It is a right, not welfare, and you have to apply for it.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Für %@, wenn Rente und Einkommen die Lebenskosten nicht decken. Es ist ein Recht, keine Sozialhilfe, und du musst es beantragen."
+          }
+        }
+      }
+    },
+    "For %@, while in training and at most until 25: at least %@ a month each. Missing months are paid up to 5 years back.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "new",
+            "value": "For %1$@, while in training and at most until 25: at least %2$@ a month each. Missing months are paid up to 5 years back."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Für %1$@, während der Ausbildung und höchstens bis 25: mindestens je %2$@ pro Monat. Fehlende Monate werden bis 5 Jahre rückwirkend bezahlt."
+          }
+        }
+      }
+    },
+    "For %@: at least %@ a month each until 16, more in some cantons. Check that it is on a parent’s payslip. Missing months are paid up to 5 years back.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "new",
+            "value": "For %1$@: at least %2$@ a month each until 16, more in some cantons. Check that it is on a parent’s payslip. Missing months are paid up to 5 years back."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Für %1$@: mindestens je %2$@ pro Monat bis 16, in manchen Kantonen mehr. Prüfe, ob sie auf der Lohnabrechnung eines Elternteils steht. Fehlende Monate werden bis 5 Jahre rückwirkend bezahlt."
+          }
+        }
+      }
+    },
+    "For %@: each missing year lowers the pension by about 2.3%%, and can be paid in only for the last 5 years. The account statement that shows gaps is free.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Für %@: Jedes fehlende Jahr senkt die Rente um etwa 2,3%% und lässt sich nur für die letzten 5 Jahre nachzahlen. Der Kontoauszug, der Lücken zeigt, ist kostenlos."
+          }
+        }
+      }
+    },
+    "Forgotten Pension Money": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vergessene Pensionskassengelder"
+          }
+        }
+      }
+    },
+    "from %@": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ab %@"
+          }
+        }
+      }
+    },
+    "If you look after a relative who gets a helplessness allowance and lives close by, it counts for your AHV pension. You have to apply every year.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Wenn du Verwandte betreust, die eine Hilflosenentschädigung erhalten und in der Nähe wohnen, zählt das für deine AHV-Rente. Du musst es jedes Jahr anmelden."
+          }
+        }
+      }
+    },
     "Leave it empty if nothing came back, for example below the deductible.": {
       "localizations": {
         "de": {
           "stringUnit": {
             "state": "translated",
             "value": "Leer lassen, wenn nichts zurückkam, zum Beispiel unter der Franchise."
+          }
+        }
+      }
+    },
+    "Mark as Checked": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Als geprüft markieren"
+          }
+        }
+      }
+    },
+    "Maternity and Parental Leave Pay": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mutterschafts- und Elternentschädigung"
           }
         }
       }
@@ -19381,18 +19619,38 @@
         }
       }
     },
+    "Missing AHV Years": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Fehlende AHV-Jahre"
+          }
+        }
+      }
+    },
+    "Money You May Be Entitled To": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Geld, das dir zustehen könnte"
+          }
+        }
+      }
+    },
     "No answer from the insurer on %lld medical bills · %@": {
       "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "new",
-            "value": "No answer from the insurer on %1$lld medical bills · %2$@"
-          }
-        },
         "de": {
           "stringUnit": {
             "state": "translated",
             "value": "Keine Antwort der Krankenkasse zu %1$lld Arztrechnungen · %2$@"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "new",
+            "value": "No answer from the insurer on %1$lld medical bills · %2$@"
           }
         }
       }
@@ -19467,12 +19725,62 @@
         }
       }
     },
+    "Open the official page in your browser": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Öffnet die offizielle Seite im Browser"
+          }
+        }
+      }
+    },
     "Paid Back in %@": {
       "localizations": {
         "de": {
           "stringUnit": {
             "state": "translated",
             "value": "%@ zurückerhalten"
+          }
+        }
+      }
+    },
+    "Pension money from an earlier job can be left behind in a vested benefits account. A search at the Second Pillar Central Office is free.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pensionskassengeld aus einer früheren Stelle kann auf einem Freizügigkeitskonto liegen geblieben sein. Die Suche bei der Zentralstelle 2. Säule ist kostenlos."
+          }
+        }
+      }
+    },
+    "Premium Reduction": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Prämienverbilligung"
+          }
+        }
+      }
+    },
+    "Read More": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mehr erfahren"
+          }
+        }
+      }
+    },
+    "Read More: %@": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mehr erfahren: %@"
           }
         }
       }
@@ -19497,6 +19805,16 @@
         }
       }
     },
+    "Supplementary Benefits": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ergänzungsleistungen"
+          }
+        }
+      }
+    },
     "Take all these bills off the list, for example when they were settled long ago": {
       "localizations": {
         "de": {
@@ -19507,12 +19825,32 @@
         }
       }
     },
+    "Take it off the list until it is worth checking again": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nimmt es von der Liste, bis sich eine neue Prüfung lohnt"
+          }
+        }
+      }
+    },
     "To send again": {
       "localizations": {
         "de": {
           "stringUnit": {
             "state": "translated",
             "value": "Wieder einzureichen"
+          }
+        }
+      }
+    },
+    "Training Allowance": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ausbildungszulage"
           }
         }
       }

@@ -45,17 +45,13 @@ enum Snapshot {
                 let kept = model.settings.taxExtras
                 model.setTaxExtra(1_440, .commuting, for: model.taxYear)
                 model.setTaxExtra(3_200, .meals, for: model.taxYear)
-                let card = NSHostingView(rootView: TaxSavingsCard(year: model.taxYear).padding(Space.margin).frame(width: Layout.reviewSheetWidth)
-                    .fixedSize(horizontal: false, vertical: true).background(.background).environment(model))
-                let window = NSWindow(contentRect: NSRect(origin: .zero, size: card.fittingSize), styleMask: [.titled], backing: .buffered, defer: false)
-                window.isReleasedWhenClosed = false
-                window.appearance = NSAppearance(named: mode == "light" ? .aqua : .darkAqua)
-                window.contentView = card
-                window.orderFront(nil)
-                try? await Task.sleep(for: .seconds(0.8))
-                capture(to: "\(dir)/taxSavings-\(mode).png", window: window)
-                window.close()
+                await captureCard(TaxSavingsCard(year: model.taxYear), "taxSavings", mode, model, to: dir)
                 model.settings.taxExtras = kept
+            }
+            // Cards further down their page, as a whole: medical bills (S-080) and what may be owed to the household (S-081).
+            for mode in ["light", "dark"] {
+                if only?.contains("claims") ?? true { await captureCard(ClaimsCard(), "claims", mode, model, to: dir) }
+                if only?.contains("entitlements") ?? true { await captureCard(EntitlementsCard(), "entitlements", mode, model, to: dir) }
             }
             // S-051: the lock screen ("locked").
             for mode in ["light", "dark"] where only == nil || only?.contains("locked") == true {
@@ -455,6 +451,20 @@ enum Snapshot {
         guard let image = renderer.cgImage else { return }
         let rep = NSBitmapImageRep(cgImage: image)
         try? rep.representation(using: .png, properties: [:])?.write(to: URL(fileURLWithPath: path))
+    }
+
+    /// One card in a window of its own, so it is seen whole.
+    private static func captureCard(_ view: some View, _ name: String, _ mode: String, _ model: AppModel, to dir: String) async {
+        let card = NSHostingView(rootView: view.padding(Space.margin).frame(width: Layout.reviewSheetWidth)
+            .fixedSize(horizontal: false, vertical: true).background(.background).environment(model).modelContext(model.context))
+        let window = NSWindow(contentRect: NSRect(origin: .zero, size: card.fittingSize), styleMask: [.titled], backing: .buffered, defer: false)
+        window.isReleasedWhenClosed = false
+        window.appearance = NSAppearance(named: mode == "light" ? .aqua : .darkAqua)
+        window.contentView = card
+        window.orderFront(nil)
+        try? await Task.sleep(for: .seconds(0.8))
+        capture(to: "\(dir)/\(name)-\(mode).png", window: window)
+        window.close()
     }
 
     private static func capture(to path: String, window: NSWindow? = nil) {

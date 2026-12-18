@@ -1,7 +1,8 @@
 import SwiftUI
 import KeystoneKit
 
-/// Money Found (S-067): things in the household's figures worth checking, each with one thing to do about it.
+/// Money Found (S-067): things in the household's figures worth checking, each with one thing to do about it, and
+/// what the household may be entitled to (S-081).
 struct MoneyFoundTab: View {
     @Environment(AppModel.self) private var model
 
@@ -9,24 +10,20 @@ struct MoneyFoundTab: View {
         let _ = model.dataVersion // redraws after every save
         let found = model.moneyFound()
         let hidden = model.settings.dismissedFindings.count
-        if found.isEmpty {
-            ContentUnavailableView {
-                Label("Nothing Found", systemImage: "checkmark.circle")
-            } description: {
-                Text("Keystone looks for price rises, double charges, double cover and missed deductions. Bank statements show it the most.")
-            } actions: {
-                Button("Import Bank Statement…") { model.importStatement() }
-                if hidden > 0 { Button("Show All Again") { model.bringBackFindings() } }
-            }
-        } else {
-            PageScroll {
-                VStack(alignment: .leading, spacing: Space.xl) {
-                    DashboardCard("Worth Checking") {
-                        if hidden > 0 {
-                            Button("Show All Again") { model.bringBackFindings() }
-                                .help("Also show what you marked as not a problem")
-                        }
-                    } content: {
+        PageScroll {
+            VStack(alignment: .leading, spacing: Space.xl) {
+                DashboardCard("Worth Checking") {
+                    if hidden > 0 {
+                        Button("Show All Again") { model.bringBackFindings() }
+                            .help("Also show what you marked as not a problem")
+                    }
+                } content: {
+                    if found.isEmpty {
+                        Text("Nothing Found").font(.body.weight(.medium))
+                        Text("Keystone looks for price rises, double charges, double cover and missed deductions. Bank statements show it the most.")
+                            .foregroundStyle(.secondary)
+                        Button("Import Bank Statement…") { model.importStatement() }
+                    } else {
                         let total = AppModel.moneyFoundTotal(found.map { ($0.amount, $0.isYearly) })
                         if !total.isEmpty {
                             VStack(alignment: .leading, spacing: Space.xs) {
@@ -35,15 +32,16 @@ struct MoneyFoundTab: View {
                             }
                         }
                         MoneyFoundList(found: found)
+                        GuideNote("Found in your entries, policies and contracts on this Mac. Tax amounts use your average rate. A guide, not advice.")
                     }
-                    .gridProbe("found", area: "moneyFound")
-                    GuideNote("Found in your entries, policies and contracts on this Mac. Tax amounts use your average rate. A guide, not advice.")
-                        .gridProbe("note", area: "moneyFound")
                 }
-                .frame(maxWidth: Layout.contentMaxWidth, alignment: .leading)
-                .padding(Space.margin)
-                .gridArea("moneyFound")
+                .gridProbe("found", area: "moneyFound")
+                EntitlementsCard()
+                    .gridProbe("entitlements", area: "moneyFound")
             }
+            .frame(maxWidth: Layout.contentMaxWidth, alignment: .leading)
+            .padding(Space.margin)
+            .gridArea("moneyFound")
         }
     }
 }

@@ -2,11 +2,12 @@ import Foundation
 import SwiftData
 import KeystoneKit
 
-/// M8's checks: the big bills reserve (S-079) and medical bills to claim back (S-080).
+/// M8's checks: the big bills reserve (S-079), medical bills to claim back (S-080) and what the household may be entitled to (S-081).
 extension SelfTest {
     static func runM8(_ model: AppModel) async {
         reserve(model, today: .today)
         claims(model, today: .today)
+        entitlements(model, today: .today)
         model.notice = nil
         model.undoManager?.removeAllActions()
         model.save()
@@ -89,6 +90,28 @@ extension SelfTest {
         check("S-080 all can be put aside at once", model.claims(today: today).isEmpty && !inAttention())
         model.reopenClaims(before)
         [doctor, vet, old].forEach(model.context.delete)
+        model.save()
+    }
+
+    private static func entitlements(_ model: AppModel, today: Day) {
+        let saved = model.settings.entitlements
+        model.settings.entitlements = []
+        let baby = Member(name: "Selftest Baby", birthDate: today.adding(days: -30))
+        model.context.insert(baby)
+        model.save()
+        let open = model.openEntitlements(today: today)
+        check("S-081 a birth brings up parental leave and allowances, with the child's name",
+              open.contains { $0.item == .parentLeave } && open.contains { $0.item == .familyAllowance && $0.detail.contains("Selftest Baby") })
+        check("S-081 every item has an official page", Entitlement.allCases.allSatisfy { $0.page?.scheme == "https" })
+        model.markChecked(.premiumReduction, today: today)
+        check("S-081 Checked takes it away until next year", !model.openEntitlements(today: today).contains { $0.item == .premiumReduction }
+              && model.openEntitlements(today: today.adding(months: 12)).contains { $0.item == .premiumReduction })
+        model.doesNotApply(.careCredits)
+        check("S-081 Doesn't Apply takes it away for good", !model.openEntitlements(today: today.adding(months: 120)).contains { $0.item == .careCredits })
+        model.bringBackEntitlements()
+        check("S-081 all can be shown again", model.openEntitlements(today: today).count == open.count)
+        model.context.delete(baby)
+        model.settings.entitlements = saved
         model.save()
     }
 }

@@ -61,6 +61,8 @@ The screenshots show page contents only, with a made-up family and sample data.
 - Prices that went up, insurances that cover the same thing twice, double charges, regular charges you may have
   forgotten, costs that go on after their contract ended, missed tax deductions, and repairs a warranty covered
 - Each shows what it is worth and a way to act, or Not a Problem to hide it for good
+- **Money you may be entitled to:** premium reduction, child allowances, missing AHV years, forgotten pension money and
+  more, chosen by the ages in your household, each with its official page
 
 Keystone never sends letters or mail and never pays anything. Nothing from the inbox is filed before you approve it.
 

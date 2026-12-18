@@ -52,4 +52,5 @@ sentence case), German keeps normal German capitalisation.
 | Admin, Member | What a person may see: everything, or only their own things [Admin, Mitglied] | User, Role, Owner |
 | Sign In on a Phone, Remove | Let a phone in with the QR code, or end that and empty it; on the phone: Sign In, Sign Out [Auf einem Handy anmelden, Entfernen; Anmelden, Abmelden] | Pair, Link, Register, Log in |
 | Sync | Bring the phone and the Mac to the same state [Abgleichen] | Upload, Refresh |
+| Checked | Hide one entitlement until it is worth checking again [Geprüft] | Done, Dismiss |
 | Not a Problem | Hide one finding for good [Kein Problem] | Ignore, Dismiss |
