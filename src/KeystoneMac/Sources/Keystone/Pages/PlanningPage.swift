@@ -2,7 +2,7 @@ import SwiftData
 import SwiftUI
 import KeystoneKit
 
-/// Planning: savings goals and the emergency fund (S-030), and what-if scenarios (S-059).
+/// Planning: the big bills reserve (S-079), savings goals and the emergency fund (S-030), and what-if scenarios (S-059).
 struct PlanningPage: View {
     @Environment(AppModel.self) private var model
 
@@ -27,7 +27,8 @@ private struct GoalsTab: View {
 
     var body: some View {
         let ordered = model.sorted(goals, list: .goals, options: SortOptions.goals)
-        if ordered.isEmpty {
+        let reserve = model.billReserve()
+        if ordered.isEmpty && reserve.plan.bills.isEmpty {
             ContentUnavailableView {
                 Label("No Savings Goals", systemImage: "target")
             } description: {
@@ -40,6 +41,8 @@ private struct GoalsTab: View {
             let ledger = model.ledger()
             PageScroll {
                 VStack(alignment: .leading, spacing: Space.xl) {
+                    BillReserveCard(reserve: reserve)
+                        .gridProbe("reserve", area: "planning")
                     EmergencyFundCard(living: ledger.summary.livingCostsPerMonth)
                         .gridProbe("emergency", area: "planning")
                     DashboardCard("Savings Goals") {
@@ -47,6 +50,7 @@ private struct GoalsTab: View {
                         Button("Add Goal", systemImage: "plus") { model.newGoal() }
                             .help("Add a savings goal (File ▸ New ▸ Savings Goal…)")
                     } content: {
+                        if ordered.isEmpty { Text("Save towards something, or keep an emergency fund.").foregroundStyle(.secondary) }
                         VStack(spacing: 0) {
                             ForEach(Array(ordered.enumerated()), id: \.element.id) { index, goal in
                                 if index > 0 { Divider() }

@@ -18693,16 +18693,16 @@
     },
     "%@ recorded; they count above %@. Costs of a disability count from the first franc.": {
       "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "new",
-            "value": "%1$@ recorded; they count above %2$@. Costs of a disability count from the first franc."
-          }
-        },
         "de": {
           "stringUnit": {
             "state": "translated",
             "value": "%1$@ erfasst; sie zählen ab %2$@. Kosten einer Behinderung zählen ab dem ersten Franken."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "new",
+            "value": "%1$@ recorded; they count above %2$@. Costs of a disability count from the first franc."
           }
         }
       }
@@ -18719,32 +18719,32 @@
     },
     "%@: buy in %@": {
       "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "new",
-            "value": "%1$@: buy in %2$@"
-          }
-        },
         "de": {
           "stringUnit": {
             "state": "translated",
             "value": "%1$@: %2$@ einkaufen"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "new",
+            "value": "%1$@: buy in %2$@"
           }
         }
       }
     },
     "%@: pay %@ more into pillar 3a": {
       "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "new",
-            "value": "%1$@: pay %2$@ more into pillar 3a"
-          }
-        },
         "de": {
           "stringUnit": {
             "state": "translated",
             "value": "%1$@: noch %2$@ in die Säule 3a einzahlen"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "new",
+            "value": "%1$@: pay %2$@ more into pillar 3a"
           }
         }
       }
@@ -19055,6 +19055,176 @@
           "stringUnit": {
             "state": "translated",
             "value": "Du bekommst sie zurück, wenn du Konten und Wertschriften angibst."
+          }
+        }
+      }
+    },
+    "%@ a month": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ pro Monat"
+          }
+        }
+      }
+    },
+    "%@ more is needed there for the next bills.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Für die nächsten Rechnungen fehlen dort %@."
+          }
+        }
+      }
+    },
+    "Add quarterly and yearly expenses to see what to set aside for them each month.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Erfasse vierteljährliche und jährliche Ausgaben und sieh, was du dafür jeden Monat zurücklegen solltest."
+          }
+        }
+      }
+    },
+    "Big Bills Reserve": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Rücklage für grosse Rechnungen"
+          }
+        }
+      }
+    },
+    "Change to %@ a Month": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Auf %@ pro Monat ändern"
+          }
+        }
+      }
+    },
+    "Covers the %@ of the next 12 months that don’t come every month.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Deckt die %@ der nächsten 12 Monate, die nicht jeden Monat anfallen."
+          }
+        }
+      }
+    },
+    "Ends the planned transfer this month and plans a new one from next month": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Beendet die geplante Umbuchung diesen Monat und plant ab nächstem Monat eine neue"
+          }
+        }
+      }
+    },
+    "For big bills": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Für grosse Rechnungen"
+          }
+        }
+      }
+    },
+    "From your quarterly, yearly and planned one-time expenses and open bills, from CHF 100 each. Debts aren’t included. You set up the transfer at your bank yourself.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aus deinen vierteljährlichen, jährlichen und geplanten einmaligen Ausgaben und offenen Rechnungen, je ab CHF 100. Schulden sind nicht dabei. Den Dauerauftrag richtest du selbst bei deiner Bank ein."
+          }
+        }
+      }
+    },
+    "Keep the money for big bills apart in a savings account": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bewahre das Geld für grosse Rechnungen getrennt auf einem Sparkonto auf"
+          }
+        }
+      }
+    },
+    "Needed Today": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Heute nötig"
+          }
+        }
+      }
+    },
+    "Plan a monthly transfer from your main account into the one you choose": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Plant eine monatliche Umbuchung vom Hauptkonto auf das gewählte Konto"
+          }
+        }
+      }
+    },
+    "Planned a Month": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pro Monat geplant"
+          }
+        }
+      }
+    },
+    "Set Aside Monthly": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Monatlich zurücklegen"
+          }
+        }
+      }
+    },
+    "Show All %lld": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Alle %lld anzeigen"
+          }
+        }
+      }
+    },
+    "Show Less": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Weniger anzeigen"
+          }
+        }
+      }
+    },
+    "With this much there today, the monthly amount covers every bill on its day.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Liegt heute so viel dort, deckt der monatliche Betrag jede Rechnung an ihrem Tag."
           }
         }
       }

@@ -30,6 +30,7 @@ sentence case), German keeps normal German capitalisation.
 | Case | One matter with a company or office, from letter to answer [Fall] | ticket, dispute, claim |
 | Follow-Up | The day to chase an answer that hasn't come [Nachfassen] | reminder (that's the notification), deadline |
 | Money Found | Things in the household's figures worth checking [Geld gefunden] | savings, insights, losses |
+| Big Bills Reserve | Money kept for bills that don't come every month [Rücklage für grosse Rechnungen] | sinking fund, buffer, budget |
 | Earlier Keystone | The .NET Keystone (up to 1.2.0) and its database [Bisheriges Keystone] | old app, legacy, Runway |
 | Phone | A phone paired with this Mac, for one person [Handy] | device, client |
 | QR Code | What the Mac shows to sign in one phone, once [QR-Code] | pairing code, token, key |

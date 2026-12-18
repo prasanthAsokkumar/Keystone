@@ -197,6 +197,9 @@ final class HouseholdSettings {
     var taxSeparately: Bool = false
     /// Deductions entered on Taxes (S-078), one line each: "2026 commuting 1200".
     var taxExtras: [String] = []
+    /// The account money for big bills is kept in, and the monthly transfer into it (S-079), by uuid; empty for none.
+    var reserveAccount: String = ""
+    var reserveTransfer: String = ""
     /// Your address on letters (S-066), street and town on their own lines.
     var letterAddress: String = ""
     /// The name last signed with.

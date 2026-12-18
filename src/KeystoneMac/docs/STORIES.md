@@ -841,6 +841,17 @@ Acceptance:
 Status: done (no figure for a home's upkeep; with one return each, deductions are split equally; Schwyz and Jura: the flat job
 deduction is taken to hold the way to work and meals)
 
+### S-079 Set money aside for big bills
+As the user, I know what to put aside each month, so yearly and quarterly bills don't catch me out.
+Depends: S-001, S-012, S-030
+UX: the first card on Planning: the monthly amount, what has to be there today, the bills by date. Set Aside Monthly plans a transfer
+into an account you choose; the card then compares that account with what is needed, and offers a new amount when the bills change.
+Acceptance:
+- [unit] With the needed amount there today, the monthly amount covers every bill on its day.
+- [selftest] Monthly expenses, debts and bills under CHF 100 stay out; changing the amount leaves past months alone.
+- [snap] `planning`, light and dark, English and German.
+Status: done (the account's whole balance counts, also money saved there for something else)
+
 ## Dropped
 
 - 25-settings-reminders-calendar.png: the member list in Settings repeats the Household page; members are added only there (S-034).
