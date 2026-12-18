@@ -72,12 +72,14 @@ public enum TaxPapers {
     }
 }
 
-/// A rough estimate of a year's tax from the household's own rate (S-032). No tariffs: the rate is a past year's
-/// total tax ÷ that year's income after the deductions Keystone knows of, or a rate entered by hand.
+/// An estimate of a year's tax: from the commune's tariffs (S-077), or without a commune from the household's own rate
+/// (S-032), which is a past year's total tax ÷ that year's income after the deductions Keystone knows of, or entered by hand.
 public struct TaxEstimate: Sendable, Equatable {
     public enum Source: Sendable, Equatable {
         /// The assessment for this very year has come.
         case assessed
+        /// The published tariffs of this year.
+        case tariffs(Int)
         /// The rate of an earlier year's tax.
         case pastYear(Int, rate: Decimal)
         /// A rate in percent, entered by hand.
@@ -96,11 +98,14 @@ public struct TaxEstimate: Sendable, Equatable {
     public var isAboutRight: Bool { abs(balance) < max(200, total * 0.03) }
 
     /// `taxable(year)` is a year's income minus known deductions. Nil when there is nothing to estimate from.
-    public static func make(year: Int, assessments: [Int: Decimal], handRate: Decimal?, paid: Decimal,
+    public static func make(year: Int, assessments: [Int: Decimal], handRate: Decimal?, tariff: (total: Decimal, year: Int)? = nil, paid: Decimal,
                             taxable: (Int) -> Decimal) -> TaxEstimate? {
         let base = max(0, taxable(year))
         if let assessed = assessments[year], assessed > 0 {
             return TaxEstimate(total: assessed, taxable: base, source: .assessed, paid: paid)
+        }
+        if let tariff {
+            return TaxEstimate(total: round(tariff.total), taxable: base, source: .tariffs(tariff.year), paid: paid)
         }
         guard base > 0 else { return nil }
         // The latest earlier year with a tax entered and income to work out its rate from.

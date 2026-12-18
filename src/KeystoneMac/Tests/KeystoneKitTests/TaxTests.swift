@@ -52,6 +52,13 @@ struct TaxEstimateTests {
         #expect(estimate?.source == .assessed && estimate?.total == 17_500 && estimate?.isAboutRight == true)
     }
 
+    @Test func tariffsWinOverARateButNotOverTheAssessment() {
+        let tariff = (total: Decimal(string: "16200.4")!, year: 2026)
+        let estimate = TaxEstimate.make(year: 2026, assessments: [2025: 15_000], handRate: 10, tariff: tariff, paid: 16_200, taxable: taxable)
+        #expect(estimate?.source == .tariffs(2026) && estimate?.total == 16_200 && estimate?.isAboutRight == true)
+        #expect(TaxEstimate.make(year: 2026, assessments: [2026: 17_500], handRate: nil, tariff: tariff, paid: 0, taxable: taxable)?.source == .assessed)
+    }
+
     @Test func handRateWithoutAPastYear() {
         let estimate = TaxEstimate.make(year: 2026, assessments: [:], handRate: 12.5, paid: 16_000, taxable: taxable)
         #expect(estimate?.total == 15_000 && estimate?.balance == -1_000)

@@ -499,6 +499,9 @@ extension SelfTest {
         // S-032 Tax estimate
         let taxYear = Day.today.year
         let savedRate = model.settings.taxRate, savedAssessments = model.settings.taxAssessments
+        let savedCommune = model.settings.taxCommune, savedAddress = model.settings.letterAddress
+        model.settings.letterAddress = ""
+        model.settings.taxCommune = 0
         model.setTaxRate(nil)
         model.setTaxAssessment(nil, for: taxYear)
         model.setTaxAssessment(nil, for: taxYear - 1)
@@ -510,6 +513,32 @@ extension SelfTest {
         NSDecimalRound(&expectedTotal, &tenth, 0, .plain)
         check("S-032 the estimate is this year's income after deductions at the household's rate, minus payments",
               thisTaxable <= 0 || (estimate?.total == expectedTotal && estimate?.balance == expectedTotal - model.taxPayments(taxYear).booked))
+
+        // S-077 The year's tax from the commune's tariffs
+        model.setTaxAssessment(nil, for: taxYear - 1)
+        check("S-077 without a commune there is no tariff, and the rate by hand is used",
+              model.taxBreakdown(taxYear) == nil && { if case .handRate = model.taxEstimate(taxYear)?.source { true } else { thisTaxable <= 0 } }())
+        model.settings.letterAddress = "Rheingasse 12\n4058 Basel"
+        check("S-077 the commune comes from the address on letters", model.taxCommune?.id == 2701)
+        model.settings.letterAddress = ""
+        model.settings.taxCommune = 2701
+        let basel = model.taxBreakdown(taxYear)
+        let byTariff = model.taxEstimate(taxYear)
+        check("S-077 the estimate is the sum of federal, canton, commune and church tax",
+              basel != nil && byTariff?.source == .tariffs(TaxTariffs.shared.year) && abs((byTariff?.total.double ?? 0) - (basel?.total ?? -9)) <= 0.5)
+        if let payer = model.taxAdults(taxYear).first {
+            let before = payer.taxChurch
+            payer.taxChurch = TaxChurch.roman.rawValue
+            check("S-077 a church adds its tax", (model.taxBreakdown(taxYear)?.church ?? 0) > 0 || (basel?.canton ?? 0) == 0)
+            payer.taxChurch = before
+        }
+        if model.taxAdults(taxYear).count > 1 {
+            model.settings.taxSeparately = true
+            check("S-077 two returns add up to another tax than one", model.taxBreakdown(taxYear) != basel)
+            model.settings.taxSeparately = false
+        }
+        model.settings.taxCommune = savedCommune
+        model.settings.letterAddress = savedAddress
         model.settings.taxRate = savedRate
         model.settings.taxAssessments = savedAssessments
         model.save()

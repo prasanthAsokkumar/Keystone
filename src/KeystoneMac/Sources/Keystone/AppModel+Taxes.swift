@@ -32,6 +32,18 @@ struct TaxPaperItem: Identifiable {
     var found: Bool { document != nil }
 }
 
+/// The year's figures the tariffs need (S-077).
+struct TaxFacts {
+    var salaries: [(member: Member?, amount: Decimal)] = []
+    var otherIncome: Decimal = 0
+    /// Everything deductible but childcare and premiums, which have caps of their own.
+    var deductions: Decimal = 0
+    var childcare: Decimal = 0
+    var premiums: Decimal = 0
+    var rent: Decimal = 0
+    var wealth: Decimal = 0
+}
+
 /// Everything gathered for one tax year (S-031).
 struct TaxYearReport {
     let year: Int
@@ -40,6 +52,7 @@ struct TaxYearReport {
     let deductions: TaxSection
     let assets: TaxSection
     let papers: [TaxPaperItem]
+    let facts: TaxFacts
 
     var sections: [TaxSection] { [income, deductions, assets] }
 
@@ -185,9 +198,14 @@ extension AppModel {
                        total: assets.isEmpty ? nil : assets.reduce(0) { $0 + $1.amount },
                        empty: String(localized: "No accounts, assets or debts yet."))
         )
+        func sum(_ category: String) -> Decimal { expenses(category).reduce(0) { $0 + $1.amount } }
+        let childcare = sum("Childcare")
+        let facts = TaxFacts(salaries: salary, otherIncome: other.reduce(0) { $0 + $1.amount },
+                             deductions: deductions.filter(\.inEstimate).reduce(0) { $0 + $1.amount } - childcare,
+                             childcare: childcare, premiums: sum("Health insurance"), rent: sum("Rent"), wealth: assets.reduce(0) { $0 + $1.amount })
         return TaxYearReport(year: year, isOver: today > end, income: sections.0, deductions: sections.1, assets: sections.2,
                              papers: taxPapers(year: year, salaried: salary.map(\.member), buyIns: deductions.contains { $0.label == String(localized: "Pension fund buy-ins") },
-                                               premiums: !premiums.isEmpty, accounts: ledger.accounts))
+                                               premiums: !premiums.isEmpty, accounts: ledger.accounts), facts: facts)
     }
 
     /// The certificates the return needs, ticked when a filed document's title, sender or notes say what it is.
@@ -264,7 +282,8 @@ extension AppModel {
 
     func taxEstimate(_ year: Int) -> TaxEstimate? {
         var cache: [Int: Decimal] = [:]
-        return TaxEstimate.make(year: year, assessments: taxAssessments, handRate: settings.taxRate, paid: taxPayments(year).booked) { y in
+        let tariff = taxBreakdown(year).map { (total: Decimal($0.total), year: TaxTariffs.shared.year) }
+        return TaxEstimate.make(year: year, assessments: taxAssessments, handRate: settings.taxRate, tariff: tariff, paid: taxPayments(year).booked) { y in
             if let known = cache[y] { return known }
             let value = taxable(y)
             cache[y] = value

@@ -21,6 +21,7 @@ struct TaxesPage: View {
                 }
                 HStack(alignment: .top, spacing: Space.lg) {
                     VStack(alignment: .leading, spacing: Space.lg) {
+                        TaxResultCard(year: report.year)
                         ForEach(report.sections) { section in
                             TaxSectionCard(section: section)
                         }
@@ -30,7 +31,7 @@ struct TaxesPage: View {
                     }
                     .gridProbe("sections", area: "taxes")
                     VStack(alignment: .leading, spacing: Space.lg) {
-                        TaxEstimateCard(year: report.year)
+                        TaxBasisCard(year: report.year)
                         PapersCard(papers: report.papers)
                     }
                     .gridProbe("aside", area: "taxes-aside")

@@ -1866,16 +1866,6 @@
         }
       }
     },
-    "A rough estimate: Keystone uses your own rate, not your canton’s tariffs. A big change in income or deductions makes it rougher. A guide, not tax advice.": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Eine grobe Schätzung: Keystone nutzt deinen eigenen Satz, nicht die Tarife deines Kantons. Grosse Änderungen bei Einkommen oder Abzügen machen sie ungenauer. Eine Orientierung, keine Steuerberatung."
-          }
-        }
-      }
-    },
     "AHV (1st Pillar)": {
       "localizations": {
         "de": {
@@ -6644,16 +6634,6 @@
         }
       }
     },
-    "Enter last year’s total tax, or a rate, to see an estimate.": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Gib die Steuern vom letzten Jahr oder einen Satz ein, um eine Schätzung zu sehen."
-          }
-        }
-      }
-    },
     "Enter that time’s amount, or skip it.": {
       "localizations": {
         "de": {
@@ -9076,16 +9056,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Keystone hat deine Daten aus der früheren Version gefunden. Sie werden kopiert, nie geändert."
-          }
-        }
-      }
-    },
-    "Keystone has no income recorded for %@ to work out your rate from. Enter a rate by hand instead.": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Für %@ sind keine Einnahmen erfasst, aus denen Keystone deinen Satz berechnen kann. Gib stattdessen einen Satz von Hand ein."
           }
         }
       }
@@ -15464,16 +15434,6 @@
         }
       }
     },
-    "Tax Estimate": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Steuerschätzung"
-          }
-        }
-      }
-    },
     "Tax Papers": {
       "localizations": {
         "de": {
@@ -18464,7 +18424,283 @@
         }
       }
     },
-    "≈ %@": {}
+    "≈ %@": {},
+    "%@ of it is tax on what you own.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Davon %@ Steuern auf das Vermögen."
+          }
+        }
+      }
+    },
+    "A rough estimate from your own rate. Choose your commune to use its tax rates. A guide, not tax advice.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Eine grobe Schätzung mit deinem eigenen Satz. Wähle deine Gemeinde, um mit ihren Steuersätzen zu rechnen. Eine Orientierung, keine Steuerberatung."
+          }
+        }
+      }
+    },
+    "Add this year’s salary to see about how much tax you’ll pay.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Erfasse den Lohn dieses Jahres, um zu sehen, wie viel Steuern du etwa bezahlst."
+          }
+        }
+      }
+    },
+    "Canton (%@)": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kanton (%@)"
+          }
+        }
+      }
+    },
+    "Children": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kinder"
+          }
+        }
+      }
+    },
+    "Choose where you pay tax": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Wählen, wo du Steuern bezahlst"
+          }
+        }
+      }
+    },
+    "Choose your commune to see about how much tax you’ll pay.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Wähle deine Gemeinde, um zu sehen, wie viel Steuern du etwa bezahlst."
+          }
+        }
+      }
+    },
+    "Christian Catholic": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Christkatholisch"
+          }
+        }
+      }
+    },
+    "Church tax": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kirchensteuer"
+          }
+        }
+      }
+    },
+    "Church, %@": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kirche, %@"
+          }
+        }
+      }
+    },
+    "Commune": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Gemeinde"
+          }
+        }
+      }
+    },
+    "Commune of %@": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Gemeinde %@"
+          }
+        }
+      }
+    },
+    "Commune or canton": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Gemeinde oder Kanton"
+          }
+        }
+      }
+    },
+    "Federal tax": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Direkte Bundessteuer"
+          }
+        }
+      }
+    },
+    "Married couples and registered partners file one return together.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ehepaare und eingetragene Partner füllen gemeinsam eine Steuererklärung aus."
+          }
+        }
+      }
+    },
+    "Members under 18 at the end of the year, from their birth dates on Household.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mitglieder unter 18 am Jahresende, nach den Geburtsdaten unter Haushalt."
+          }
+        }
+      }
+    },
+    "One each": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Je eine"
+          }
+        }
+      }
+    },
+    "One, married": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Eine, verheiratet"
+          }
+        }
+      }
+    },
+    "Personal tax": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Personalsteuer"
+          }
+        }
+      }
+    },
+    "Reformed": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Reformiert"
+          }
+        }
+      }
+    },
+    "Roman Catholic": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Römisch-katholisch"
+          }
+        }
+      }
+    },
+    "Tax Return": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Steuererklärung"
+          }
+        }
+      }
+    },
+    "What It’s Based On": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Grundlagen"
+          }
+        }
+      }
+    },
+    "With the %@ tax rates, about %@ a month.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "new",
+            "value": "With the %1$@ tax rates, about %2$@ a month."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mit den Steuersätzen %1$@, etwa %2$@ pro Monat."
+          }
+        }
+      }
+    },
+    "Worked out on this Mac from the published rates and the usual deductions. Not counted: commuting and meals, a home’s rental value, and reliefs for low incomes. A guide, not tax advice.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Auf diesem Mac berechnet, mit den veröffentlichten Steuersätzen und den üblichen Abzügen. Nicht berücksichtigt: Arbeitsweg und Verpflegung, Eigenmietwert und Entlastungen für tiefe Einkommen. Eine Orientierung, keine Steuerberatung."
+          }
+        }
+      }
+    },
+    "Your Tax for %@": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Deine Steuern %@"
+          }
+        }
+      }
+    },
+    "No Church": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Keine"
+          }
+        }
+      }
+    }
   },
   "version": "1.0"
 }

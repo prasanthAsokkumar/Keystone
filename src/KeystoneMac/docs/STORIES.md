@@ -817,6 +817,17 @@ Acceptance:
 - English and German, light and dark.
 Status: done (phones don't remind by themselves; past appointments are only on the Mac)
 
+### S-077 See what this year's tax comes to
+As the user, I see about how much tax I pay for the year, from the income, deductions and assets already in Keystone.
+Depends: S-031, S-032
+UX: Taxes opens with Your Tax: the total, federal, canton, commune and church, and what is left after the instalments. What It's
+Based On holds the commune (taken from the address on letters if there is one), one return or one each, and each adult's church.
+Acceptance:
+- [unit] Within 3% of the federal calculator (Valais 4%) or CHF 150 in every canton, for made-up people without low-income reliefs.
+- [selftest] The commune comes from the address; without one the household's own rate is used; church and two returns change the tax.
+- [snap] `taxes`, light and dark, English and German. No web request: the rates are bundled.
+Status: done (not counted: commuting, meals, a home's rental value, most reliefs for low incomes; property counts at the value entered)
+
 ## Dropped
 
 - 25-settings-reminders-calendar.png: the member list in Settings repeats the Household page; members are added only there (S-034).

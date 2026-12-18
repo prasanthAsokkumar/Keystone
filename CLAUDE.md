@@ -23,6 +23,8 @@ pitfalls, are in the history: `git show c1ed251:CLAUDE.md`. Release v1.2.0 on Gi
 
 - Retirement age 65, 3a withdrawal from 60, BVG minimum conversion rate 6.8%. Pillar 3a limits per year, with and
   without a pension fund: **update yearly** when new figures are published; the latest known year is reused until then.
+- Tax tariffs of the federation, cantons and communes (S-077): **update yearly** with `src/KeystoneMac/tools/tax-rates.py <year>`,
+  then fetch new reference results for `TaxTariffTests` and check the `quirks` in the script. The latest year is reused until then.
 - A cancellation must arrive by term end + 1 day − notice months − 1 day; renewing terms roll on once it has passed.
   Basic health insurance: by 30 November.
 - Keep bills and receipts 5 years after paying, tax papers 10 years, letters 2 years; payslips, contracts and policies

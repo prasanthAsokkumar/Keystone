@@ -11,6 +11,8 @@ final class Member {
     var phone: String = ""
     var email: String = ""
     var ahvNumber: String = ""
+    /// The church tax is paid to (S-077), a `TaxChurch` raw value; empty for none.
+    var taxChurch: String = ""
     var bloodType: String = ""
     var allergies: String = ""
     var conditions: String = ""
@@ -189,6 +191,10 @@ final class HouseholdSettings {
     var taxAssessments: [TaxAssessment] = []
     /// A tax rate in percent, entered by hand for when there is no assessment yet.
     var taxRate: Decimal?
+    /// The commune tax is paid in (S-077), by its federal number; 0 takes it from the address on letters.
+    var taxCommune: Int = 0
+    /// Two adults who aren't married each file their own return.
+    var taxSeparately: Bool = false
     /// Your address on letters (S-066), street and town on their own lines.
     var letterAddress: String = ""
     /// The name last signed with.

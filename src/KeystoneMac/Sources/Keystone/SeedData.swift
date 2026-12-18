@@ -100,6 +100,7 @@ enum SeedData {
         insertScans(into: model, today: today)
         // Entries start 14 months back, too short for last year's rate: the Meiers entered one by hand.
         model.settings.taxRate = 14
+        model.settings.taxCommune = 2701
         // Seed stores live in /tmp and get the in-memory notifications, so reminders can be on for the snapshots.
         model.settings.remindersOn = true
         model.save()

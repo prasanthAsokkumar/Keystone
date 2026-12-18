@@ -1,0 +1,77 @@
+import Foundation
+import Testing
+@testable import KeystoneKit
+
+/// Compares with results of the federal tax administration's calculator for 2026, for made-up people.
+@Suite("Tax tariffs")
+struct TaxTariffTests {
+    struct Reference: Decodable {
+        let id: Int, canton: String, couple: Bool, children: [Int], wealth: Double, church: Int, net: [Double]
+        let federal, cantonal, commune, churchTax, personal, total: Double
+        let second: Bool
+
+        var input: TaxCase {
+            let church: TaxChurch = [1: .protestant, 2: .roman, 3: .christian][church] ?? .none
+            // The calculator assumes these premiums, and a rent of a quarter of the income.
+            return TaxCase(commune: id, isCouple: couple, childAges: children, salaries: net,
+                           premiums: (couple ? 9_120 : 4_560) + 1_200 * Double(children.count), rent: net.reduce(0, +) / 4, wealth: wealth,
+                           churches: [church, church])
+        }
+    }
+
+    static func references() throws -> [Reference] {
+        let url = try #require(Bundle.module.url(forResource: "tax-2026", withExtension: "json", subdirectory: "Fixtures"))
+        return try JSONDecoder().decode([Reference].self, from: Data(contentsOf: url))
+    }
+
+    /// Families with little income, and in Vaud everyone, get reliefs Keystone doesn't know: there it may say too much.
+    static func hasRelief(_ r: Reference) -> Bool {
+        let net = r.net.reduce(0, +)
+        return !r.children.isEmpty && net < 75_000 || r.canton == "VD" && net < 60_000
+    }
+
+    @Test func matchesTheFederalCalculatorInEveryCanton() throws {
+        let references = try Self.references().filter { !Self.hasRelief($0) }
+        #expect(Set(references.map(\.canton)).count == 26 && references.count > 250)
+        for r in references {
+            let tax = try #require(TaxTariffs.shared.breakdown(r.input))
+            // Valais communes index their own brackets; a couple of percent elsewhere.
+            let share = r.canton == "VS" ? 0.04 : 0.03
+            #expect(abs(tax.total - r.total) <= max(150, r.total * share), "\(r.canton) \(r.id): \(Int(tax.total)), not \(Int(r.total))")
+            #expect(abs(tax.federal - r.federal) <= 2, "\(r.canton) \(r.id)")
+            #expect(abs(tax.church - r.churchTax) <= max(60, r.churchTax * 0.05), "\(r.canton) \(r.id) church: \(Int(tax.church)), not \(Int(r.churchTax))")
+        }
+        let close = try references.filter { abs(TaxTariffs.shared.breakdown($0.input)!.total - $0.total) <= max(30, $0.total * 0.01) }.count
+        #expect(Double(close) >= Double(references.count) * 0.93, "\(close) of \(references.count) within 1%")
+    }
+
+    @Test func neverTooLittleForFamiliesWithReliefs() throws {
+        for r in try Self.references() where Self.hasRelief(r) {
+            let tax = try #require(TaxTariffs.shared.breakdown(r.input))
+            #expect(tax.total >= r.total - 150, "\(r.canton): \(Int(tax.total)), not \(Int(r.total))")
+        }
+    }
+
+    @Test func deductionsAndCouplesLowerTheTax() throws {
+        func total(_ change: (inout TaxCase) -> Void = { _ in }) -> Double {
+            var input = TaxCase(commune: 2701, salaries: [90_000], premiums: 5_000)
+            change(&input)
+            return TaxTariffs.shared.breakdown(input)!.total
+        }
+        #expect(total { $0.deductions = 7_000 } < total())
+        #expect(total { $0.isCouple = true } < total())
+        #expect(total { $0.isCouple = true; $0.childAges = [8] } < total { $0.isCouple = true })
+        #expect(total { $0.wealth = 500_000 } > total())
+        #expect(total { $0.churches = [.roman] } > total())
+        #expect(total { $0.salaries = [] } == 0)
+    }
+
+    @Test func communeFromAnAddress() {
+        let tariffs = TaxTariffs.shared
+        #expect(tariffs.year == 2026 && tariffs.communes.count > 2_000)
+        #expect(tariffs.commune(inAddress: "Rheingasse 12\n4058 Basel")?.id == 2701)
+        #expect(tariffs.commune(inAddress: "Musterweg 1\n9999 Nirgendwo") == nil)
+        #expect(tariffs.commune(inAddress: "") == nil)
+        #expect(tariffs.breakdown(TaxCase(commune: 1_000_000, salaries: [80_000])) == nil)
+    }
+}
