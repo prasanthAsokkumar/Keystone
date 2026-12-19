@@ -3,7 +3,7 @@ import SwiftData
 import KeystoneKit
 
 /// M8's checks: the big bills reserve (S-079), medical bills to claim back (S-080), what the household may be
-/// entitled to (S-081), hidden debt names (S-082) and retiring early (S-083).
+/// entitled to (S-081), hidden debt names (S-082), retiring early (S-083) and the payoff plan (S-084).
 extension SelfTest {
     static func runM8(_ model: AppModel) async {
         reserve(model, today: .today)
@@ -11,6 +11,7 @@ extension SelfTest {
         entitlements(model, today: .today)
         debtNames(model, today: .today)
         retireEarly(model, today: .today)
+        payoff(model, today: .today)
         model.notice = nil
         model.undoManager?.removeAllActions()
         model.save()
@@ -220,6 +221,42 @@ extension SelfTest {
         check("S-082 the name comes back", model.shownName(of: debt) == "Selftest Lender")
         model.context.delete(debt)
         model.settings.showsDebtNames = saved
+        model.save()
+    }
+
+    private static func payoff(_ model: AppModel, today: Day) {
+        let saved = (model.settings.payoffExtra, model.settings.payoffOnce, model.settings.payoffSkipsLong)
+        model.settings.payoffExtra = 0
+        model.settings.payoffOnce = 0
+        model.settings.payoffSkipsLong = false
+        func add(_ name: String, _ balance: Decimal, rate: Decimal, _ payment: Decimal) -> Debt {
+            let debt = Debt(name: name, balance: balance, start: today)
+            debt.yearlyRate = rate
+            debt.monthlyPayment = payment
+            debt.firstPayment = today.adding(months: 1)
+            model.context.insert(debt)
+            return debt
+        }
+        let card = add("Selftest card", 6_000, rate: 11, 150), car = add("Selftest car", 3_000, rate: 3, 100)
+        let home = add("Selftest home", 300_000, rate: 1.5, 0)
+        home.repayment = .interestOnly
+        model.save()
+        let plain = model.payoffPlan(for: [card, car], today: today)
+        check("S-084 as planned, the date is the one on the debts' own cards",
+              plain?.comparison.asPlanned.freeOn == [card, car].compactMap(\.plan.payoffDate).max())
+        model.settings.payoffExtra = 400
+        let plan = model.payoffPlan(for: [card, car], today: today)
+        check("S-084 extra money ends it sooner, the dearest debt first", plan?.isWorthwhile == true && plan?.comparison.suggested.method == .highestInterest
+              && (plan?.comparison.suggested.freeOn).map { new in plain?.comparison.asPlanned.freeOn.map { new < $0 } ?? false } == true)
+        check("S-084 without an end only while the mortgage counts", model.payoffPlan(for: [card, home], today: today)?.comparison.asPlanned.freeOn == nil)
+        model.settings.payoffSkipsLong = true
+        let without = model.payoffPlan(for: [card, home], today: today)
+        check("S-084 a mortgage can be left out", without?.debts.count == 1 && without?.canSkipLong == true && without?.comparison.asPlanned.freeOn != nil)
+        check("S-084 nothing in the plan changes a debt", card.payments.isEmpty && car.payments.isEmpty)
+        card.balance = 0
+        check("S-084 no plan once nothing is owed", model.payoffPlan(for: [card], today: today) == nil)
+        [card, car, home].forEach(model.context.delete)
+        (model.settings.payoffExtra, model.settings.payoffOnce, model.settings.payoffSkipsLong) = saved
         model.save()
     }
 }

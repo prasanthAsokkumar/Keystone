@@ -84,6 +84,8 @@ Keystone never sends letters or mail and never pays anything. Nothing from the i
 - **Year:** month by month for a financial year with any start month; export as CSV or a one-page PDF
 - **Debts:** monthly, at once or interest only, with extra payments, borrowing more and the day each is paid off;
   names are hidden until you show them, so nobody looking on sees who a debt is with
+- **Payoff plan:** how long your debts take and when you are debt-free, what an extra amount each month or once changes,
+  and which debt to put it on: the way that costs the least is always suggested, next to the others
 - **Assets:** shares, crypto, property, vehicles, valuables and money lent, with their values over time, shares that
   vest later, and optional live prices
 - **Net worth** over two years

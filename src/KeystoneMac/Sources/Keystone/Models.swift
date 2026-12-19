@@ -190,6 +190,10 @@ final class HouseholdSettings {
     /// Debts show their names; off until switched on, so they are “Debt 1”, “Debt 2”… (S-082).
     var showsDebtNames: Bool = false
     var hidesDebtNames: Bool { !showsDebtNames }
+    /// The Payoff Plan (S-084): what goes to debts on top each month and once now, and whether long debts like a mortgage are left out.
+    var payoffExtra: Decimal = 0
+    var payoffOnce: Decimal = 0
+    var payoffSkipsLong: Bool = false
     /// Past years' total tax, from the assessment or final bill (S-032).
     var taxAssessments: [TaxAssessment] = []
     /// A tax rate in percent, entered by hand for when there is no assessment yet.

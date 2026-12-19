@@ -20440,6 +20440,454 @@
           }
         }
       }
+    },
+    "%@ · %@%% a year": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ · %2$@%% im Jahr"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "new",
+            "value": "%1$@ · %2$@%% a year"
+          }
+        }
+      }
+    },
+    "%@ · no interest": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ · ohne Zins"
+          }
+        }
+      }
+    },
+    "A one-time payment today, from your savings": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Eine einmalige Zahlung heute, aus deinem Ersparten"
+          }
+        }
+      }
+    },
+    "Another %@ a month ends it %@ sooner.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Weitere %1$@ pro Monat verkürzen es um %2$@."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "new",
+            "value": "Another %1$@ a month ends it %2$@ sooner."
+          }
+        }
+      }
+    },
+    "As Planned Now": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Wie jetzt geplant"
+          }
+        }
+      }
+    },
+    "Costs the least": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kostet am wenigsten"
+          }
+        }
+      }
+    },
+    "Debt-Free": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Schuldenfrei"
+          }
+        }
+      }
+    },
+    "Debt-free in %@": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Schuldenfrei: noch %@"
+          }
+        }
+      }
+    },
+    "Debt-free today": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Heute schuldenfrei"
+          }
+        }
+      }
+    },
+    "Debts that run longer than 10 years, like a mortgage": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Schulden, die länger als 10 Jahre laufen, wie eine Hypothek"
+          }
+        }
+      }
+    },
+    "Each debt by its own payments": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Jede Schuld mit ihren eigenen Zahlungen"
+          }
+        }
+      }
+    },
+    "Everything extra goes into this debt": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Alles Zusätzliche fliesst in diese Schuld"
+          }
+        }
+      }
+    },
+    "Extra a Month": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Zusätzlich pro Monat"
+          }
+        }
+      }
+    },
+    "Extra money saves the most here": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Zusätzliches Geld spart hier am meisten"
+          }
+        }
+      }
+    },
+    "Gone by %@": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Weg am %@"
+          }
+        }
+      }
+    },
+    "Gone today": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Heute weg"
+          }
+        }
+      }
+    },
+    "Highest Interest First": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Höchster Zins zuerst"
+          }
+        }
+      }
+    },
+    "Include Long Debts": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Lange Schulden einbeziehen"
+          }
+        }
+      }
+    },
+    "Interest": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Zins"
+          }
+        }
+      }
+    },
+    "Keep 3 months of living costs aside for surprises.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Behalte 3 Monate Lebenskosten für Überraschungen zurück."
+          }
+        }
+      }
+    },
+    "Keep paying the regular amount on every debt. When one is gone, add its payment to the next one on this list.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Zahle bei jeder Schuld den regelmässigen Betrag weiter. Ist eine weg, zahle ihren Betrag zusätzlich bei der nächsten auf dieser Liste."
+          }
+        }
+      }
+    },
+    "No end": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kein Ende"
+          }
+        }
+      }
+    },
+    "No end in sight yet": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Noch kein Ende in Sicht"
+          }
+        }
+      }
+    },
+    "On %@ instead of %@.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Am %1$@ statt am %2$@."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "new",
+            "value": "On %1$@ instead of %2$@."
+          }
+        }
+      }
+    },
+    "On %@.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Am %@."
+          }
+        }
+      }
+    },
+    "On %@. As planned now, the debts would never end.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Am %@. Wie jetzt geplant, würden die Schulden nie enden."
+          }
+        }
+      }
+    },
+    "On top of your regular payments, from next month": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Zusätzlich zu deinen regelmässigen Zahlungen, ab nächstem Monat"
+          }
+        }
+      }
+    },
+    "Once, Now": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Einmalig, jetzt"
+          }
+        }
+      }
+    },
+    "Payoff Plan": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Abzahlungsplan"
+          }
+        }
+      }
+    },
+    "Put Extra Money Here First": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Zusätzliches Geld zuerst hier einsetzen"
+          }
+        }
+      }
+    },
+    "Smallest Debt First": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kleinste Schuld zuerst"
+          }
+        }
+      }
+    },
+    "Suggested": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vorschlag"
+          }
+        }
+      }
+    },
+    "Takes": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dauer"
+          }
+        }
+      }
+    },
+    "The first debt is gone soonest": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Die erste Schuld ist am schnellsten weg"
+          }
+        }
+      }
+    },
+    "Use %@": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ übernehmen"
+          }
+        }
+      }
+    },
+    "Way to Pay": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vorgehen"
+          }
+        }
+      }
+    },
+    "What you can pay on top of your regular payments.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Was du zusätzlich zu deinen regelmässigen Zahlungen aufbringen kannst."
+          }
+        }
+      }
+    },
+    "With Your Extra Money": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mit deinem zusätzlichen Geld"
+          }
+        }
+      }
+    },
+    "Worked out on this Mac from your debts; nothing is paid or changed. Ask the lender before you pay early: ending a fixed mortgage early can cost a penalty. Pay overdue bills and taxes first. A guide, not financial advice.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Auf diesem Mac aus deinen Schulden berechnet; nichts wird bezahlt oder geändert. Frag den Kreditgeber, bevor du früher zahlst: Eine Festhypothek vorzeitig aufzulösen, kann eine Entschädigung kosten. Bezahle überfällige Rechnungen und Steuern zuerst. Eine Orientierung, keine Finanzberatung."
+          }
+        }
+      }
+    },
+    "You have about %@ more than 3 months of living costs.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Du hast etwa %@ mehr als 3 Monate Lebenskosten."
+          }
+        }
+      }
+    },
+    "You pay %@ less interest.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Du zahlst %@ weniger Zins."
+          }
+        }
+      }
+    },
+    "Your income leaves about %@ a month over the next 12 months.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Von deinem Einkommen bleiben in den nächsten 12 Monaten etwa %@ pro Monat übrig."
+          }
+        }
+      }
+    },
+    "Your payments don’t repay everything. Enter an extra amount to see when you would be debt-free.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Deine Zahlungen tilgen nicht alles. Gib einen zusätzlichen Betrag ein und sieh, wann du schuldenfrei wärst."
+          }
+        }
+      }
     }
   },
   "version": "1.0"

@@ -352,12 +352,14 @@ private struct StepRow<Value: Strideable>: View {
 }
 
 /// "2 years, 3 months" between two days; at least a month.
-private enum Span {
-    static func text(from start: Day, to end: Day) -> String {
-        let months = max(1, Day.monthsBetween(start, end))
+enum Span {
+    static func text(from start: Day, to end: Day) -> String { text(months: max(1, Day.monthsBetween(start, end))) }
+
+    static func text(months: Int) -> String {
         let formatter = DateComponentsFormatter()
         formatter.unitsStyle = .full
         formatter.allowedUnits = [.year, .month]
+        formatter.zeroFormattingBehavior = .dropAll
         return formatter.string(from: DateComponents(year: months / 12, month: months % 12)) ?? ""
     }
 }

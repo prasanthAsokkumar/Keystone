@@ -24,7 +24,7 @@ struct DebtsPage: View {
     }
 }
 
-/// What is owed, next month's payments, when the household is debt-free, and one card per debt.
+/// What is owed, next month's payments, the fastest way out (S-084), and one card per debt.
 private struct DebtsList: View {
     @Environment(AppModel.self) private var model
     @Query private var debts: [Debt]
@@ -46,6 +46,10 @@ private struct DebtsList: View {
                 VStack(alignment: .leading, spacing: Space.xl) {
                     tiles(plans, today: today)
                         .gridProbe("tiles", area: "debts")
+                    if let payoff = model.payoffPlan(for: ordered, today: today) {
+                        PayoffCard(payoff: payoff)
+                            .gridProbe("payoff", area: "debts")
+                    }
                     VStack(alignment: .leading, spacing: Space.md) {
                         if ordered.count > 1 {
                             HStack {

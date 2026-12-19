@@ -900,6 +900,18 @@ Acceptance:
 - [snap] `retireEarly`, light and dark, English and German.
 Status: done (one average return for everything; AHV as the letters project it, not lowered for stopping early; no tax on taking money out)
 
+### S-084 See when we are debt-free, and the best way there
+As the user, I see how long my debts take, when I am debt-free, and which debt to put extra money on.
+Depends: S-023, S-024, S-082
+UX: a card on Debts, between the tiles and the debts: Payoff Plan. How long and until when, an extra amount a month and one paid now
+(with what income and savings leave, if known), today's plan next to both orders, the one that costs the least always marked Suggested,
+and the debts in the order extra money goes to them. Debts over 10 years, like a mortgage, can be left out.
+Acceptance:
+- [unit] As planned, date and interest match each debt's own plan; a paid-off debt passes its payment on; a way is suggested without extra money.
+- [selftest] Extra money ends it sooner; a mortgage can be left out; nothing in the plan changes a debt.
+- [snap] `payoff`, `payoff-start` and `debts`, light and dark, English and German.
+Status: done (early repayment penalties aren't counted, only mentioned; a debt due all at once is taken as paid on its day)
+
 ## Dropped
 
 - 25-settings-reminders-calendar.png: the member list in Settings repeats the Household page; members are added only there (S-034).

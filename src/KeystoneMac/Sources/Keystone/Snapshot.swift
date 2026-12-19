@@ -51,6 +51,12 @@ enum Snapshot {
             // Cards further down their page, as a whole: medical bills (S-080) and what may be owed to the household (S-081).
             for mode in ["light", "dark"] {
                 if only?.contains("claims") ?? true { await captureCard(ClaimsCard(), "claims", mode, model, to: dir) }
+                if only?.contains("payoff") ?? true {
+                    model.settings.payoffExtra = 300
+                    if let payoff = model.payoffPlan(for: model.debts) { await captureCard(PayoffCard(payoff: payoff), "payoff", mode, model, to: dir) }
+                    model.settings.payoffExtra = 0
+                    if let payoff = model.payoffPlan(for: model.debts) { await captureCard(PayoffCard(payoff: payoff), "payoff-start", mode, model, to: dir) }
+                }
                 if only?.contains("entitlements") ?? true { await captureCard(EntitlementsCard(), "entitlements", mode, model, to: dir) }
             }
             // S-083: Retire Early as a whole, with a goal and a change being tried ("retireEarly").
