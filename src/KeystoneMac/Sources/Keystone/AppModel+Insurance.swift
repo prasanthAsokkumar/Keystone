@@ -181,21 +181,21 @@ private struct PolicyCopy {
     let termEnd: Day?
     let renews: Bool
     let noticeMonths, order: Int
-    let deductible: Decimal?
+    let deductible, expectedCosts: Decimal?
     let premiumEntry: Entry?
     let createdAt: Date
 
     init(_ p: InsurancePolicy) {
         insurer = p.insurer; policyNumber = p.policyNumber; notes = p.notes; kind = p.kind; member = p.member
         premium = p.premium; premiumRecurrence = p.premiumRecurrence; termEnd = p.termEnd; renews = p.renews
-        noticeMonths = p.noticeMonths; order = p.order; deductible = p.deductible; premiumEntry = p.premiumEntry; createdAt = p.createdAt
+        noticeMonths = p.noticeMonths; order = p.order; deductible = p.deductible; expectedCosts = p.expectedCosts; premiumEntry = p.premiumEntry; createdAt = p.createdAt
     }
 
     func restore(into context: ModelContext) {
         let p = InsurancePolicy(insurer: insurer, kind: kind)
         p.policyNumber = policyNumber; p.notes = notes; p.member = member; p.premium = premium
         p.premiumRecurrence = premiumRecurrence; p.termEnd = termEnd; p.renews = renews; p.noticeMonths = noticeMonths
-        p.order = order; p.deductible = deductible; p.premiumEntry = premiumEntry; p.createdAt = createdAt
+        p.order = order; p.deductible = deductible; p.expectedCosts = expectedCosts; p.premiumEntry = premiumEntry; p.createdAt = createdAt
         context.insert(p)
     }
 }

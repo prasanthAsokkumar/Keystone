@@ -122,6 +122,9 @@ extension AppModel {
         // Medical bills to send to the health insurer, and answers that haven't come (S-080).
         lines += claimsAttention(today: today)
 
+        // Each autumn: is the deductible still the cheapest? (S-085)
+        if let line = deductibleAttention(today: today) { lines.append(line) }
+
         // Important dates inside their own lead time.
         for date in importantDates where inView(date.member) {
             let next = date.next(today: today)

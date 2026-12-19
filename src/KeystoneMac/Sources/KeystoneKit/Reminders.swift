@@ -17,7 +17,7 @@ public enum ReminderKind: Equatable, Sendable {
     case dateBefore, dateToday, warranty, appointment
     case medicineRefill, prescription
     case pillar3aMonthEnd, pillar3aDecember
-    case caseFollowUp
+    case caseFollowUp, deductibleCheck
 }
 
 /// When each thing is reminded. Pure rules; the app words and schedules them.
@@ -108,6 +108,11 @@ public enum Reminders {
             ReminderSlot(id: "pillar3a-\(year)-\(key)-\(day)", at: at(Day(year, 12, day), hour: hour), kind: .pillar3aDecember,
                          payload: payload)
         }
+    }
+
+    /// 1 October, when next year's health insurance premiums are out (S-085).
+    public static func deductibleCheck<P>(year: Int, hour: Int, _ payload: P) -> [ReminderSlot<P>] {
+        [ReminderSlot(id: "deductible-\(year)", at: at(Day(year, 10, 1), hour: hour), kind: .deductibleCheck, payload: payload)]
     }
 
     /// Only what is still ahead, soonest first, at most `maxPending`; a repeated id keeps its first.

@@ -104,6 +104,14 @@ extension AppModel {
                  String(localized: "Pay it in by 31 December to deduct it from this year’s taxable income."))
             }
         }
+        if policies.contains(where: { $0.kind == .healthBasic && !$0.hasEnded(today: today) }) {
+            for year in [today.year, today.year + 1] where settings.deductiblesChecked < year + 1 {
+                slots += Reminders.deductibleCheck(year: year, hour: hour) { _ in
+                    (String(localized: "Is your deductible still right?"),
+                     String(localized: "The premiums for \(String(year + 1)) are out. Change the deductible or the insurer by 30 November."))
+                }
+            }
+        }
         return Reminders.plan(slots, now: now).map { slot in
             let (title, body) = slot.payload(slot.kind)
             return PlannedNotification(id: slot.id, at: slot.at, title: title, body: body)

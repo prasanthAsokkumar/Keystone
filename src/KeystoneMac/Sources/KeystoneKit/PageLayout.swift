@@ -8,7 +8,7 @@ public enum LayoutPage: String, CaseIterable, Sendable {
     public var sections: [String] {
         switch self {
         case .overview: ["week", "attention", "moneyFound", "money", "pillar3a", "comingUp", "cash"]
-        case .insurance: ["policies", "healthCosts", "claims", "cover"]
+        case .insurance: ["policies", "deductible", "healthCosts", "claims", "cover"]
         }
     }
 }

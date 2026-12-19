@@ -103,6 +103,8 @@ Keystone never sends letters or mail and never pays anything. Nothing from the i
 - **Insurance:** policies with premium and last day to cancel, health costs per year against the maximum, and the
   insurances common in Switzerland that you have or miss; medical bills to send to the health insurer, and what came back; filed policies and premium letters are recorded by themselves,
   papers filed earlier too
+- **Cheapest deductible:** for each person, which health insurance deductible costs the least with your medical costs, what a
+  change saves and by when the insurer must know, with a reminder every autumn when the new premiums are out
 - **Contracts & Dates:** contracts with notice deadlines, all deadlines of the next 12 months, passports, car inspection
   and other dates, and warranties with their receipt; offered filled in when you file such a paper
 - **Taxes:** a year's income, deductions and assets, the certificates to collect, the tax bills and papers, a summary to

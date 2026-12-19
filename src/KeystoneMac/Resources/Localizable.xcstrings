@@ -20888,6 +20888,322 @@
           }
         }
       }
+    },
+    "%@ · deductible %@": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ · Franchise %2$@"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "new",
+            "value": "%1$@ · deductible %2$@"
+          }
+        }
+      }
+    },
+    "About %@ less a year: %@": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Etwa %1$@ weniger im Jahr: %2$@"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "new",
+            "value": "About %1$@ less a year: %2$@"
+          }
+        }
+      }
+    },
+    "Against Now": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Gegenüber heute"
+          }
+        }
+      }
+    },
+    "Below about %@ a year %@ is cheapest, above it %@.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Unter etwa %1$@ im Jahr ist %2$@ am günstigsten, darüber %3$@."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "new",
+            "value": "Below about %1$@ a year %2$@ is cheapest, above it %3$@."
+          }
+        }
+      }
+    },
+    "Change to %@: about %@ less a year": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Zu %1$@ wechseln: etwa %2$@ weniger im Jahr"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "new",
+            "value": "Change to %1$@: about %2$@ less a year"
+          }
+        }
+      }
+    },
+    "Cheapest": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Am günstigsten"
+          }
+        }
+      }
+    },
+    "Cheapest Deductible": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Günstigste Franchise"
+          }
+        }
+      }
+    },
+    "Check the deductibles for %@ by %@": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Franchisen für %1$@ prüfen, bis %2$@"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "new",
+            "value": "Check the deductibles for %1$@ by %2$@"
+          }
+        }
+      }
+    },
+    "Check the medical costs first: Keystone only knows the bills you filed.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Prüfe zuerst die Gesundheitskosten: Keystone kennt nur die abgelegten Rechnungen."
+          }
+        }
+      }
+    },
+    "Compare All Deductibles": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Alle Franchisen vergleichen"
+          }
+        }
+      }
+    },
+    "Compare Insurers": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Krankenkassen vergleichen"
+          }
+        }
+      }
+    },
+    "Deductibles for %@ checked": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Franchisen für %@ geprüft"
+          }
+        }
+      }
+    },
+    "Enter about what doctors, medicines and hospital cost a year. %@": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Gib ein, was Arzt, Medikamente und Spital etwa im Jahr kosten. %@"
+          }
+        }
+      }
+    },
+    "Enter the deductible on the policy to compare.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Gib bei der Police die Franchise ein, um zu vergleichen."
+          }
+        }
+      }
+    },
+    "Is your deductible still right?": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Passt deine Franchise noch?"
+          }
+        }
+      }
+    },
+    "Keep %@ ready: that’s the most you pay yourself in a bad year.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Halte %@ bereit: So viel zahlst du in einem schlechten Jahr höchstens selbst."
+          }
+        }
+      }
+    },
+    "Medical Costs a Year": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Gesundheitskosten pro Jahr"
+          }
+        }
+      }
+    },
+    "Next year’s premiums are out: compare insurers too": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Die neuen Prämien sind da: Vergleiche auch die Krankenkassen"
+          }
+        }
+      }
+    },
+    "No more reminders about this until next autumn": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bis nächsten Herbst nicht mehr daran erinnern"
+          }
+        }
+      }
+    },
+    "Open the government’s premium calculator in your browser; nothing about you is sent": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Öffnet den Prämienrechner des Bundes im Browser; nichts über dich wird gesendet"
+          }
+        }
+      }
+    },
+    "Possible from %@; the insurer must have your letter by %@.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Möglich ab %1$@; dein Brief muss bis %2$@ bei der Krankenkasse sein."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "new",
+            "value": "Possible from %1$@; the insurer must have your letter by %2$@."
+          }
+        }
+      }
+    },
+    "Premiums are worked out with the largest discount allowed, 70% of the extra risk; ask your insurer for the exact ones. A lower deductible must reach the insurer by 30 November, a higher one by 31 December, with some insurers sooner. Dentists and glasses don’t count. A guide, not advice.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Die Prämien sind mit dem höchsten erlaubten Rabatt berechnet, 70% des zusätzlichen Risikos; die genauen nennt dir deine Krankenkasse. Eine tiefere Franchise muss bis 30. November gemeldet sein, eine höhere bis 31. Dezember, bei manchen Kassen früher. Zahnarzt und Brille zählen nicht. Eine Orientierung, keine Beratung."
+          }
+        }
+      }
+    },
+    "Premiums, About": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Prämien, etwa"
+          }
+        }
+      }
+    },
+    "The premiums for %@ are out. Change the deductible or the insurer by 30 November.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Die Prämien für %@ sind da. Ändere Franchise oder Krankenkasse bis 30. November."
+          }
+        }
+      }
+    },
+    "Total a Year": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Total im Jahr"
+          }
+        }
+      }
+    },
+    "What doctors, medicines and hospital cost in all, also what the insurer paid. Empty takes the average of your bills.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Was Arzt, Medikamente und Spital insgesamt kosten, auch was die Krankenkasse bezahlt hat. Leer nimmt den Durchschnitt deiner Rechnungen."
+          }
+        }
+      }
+    },
+    "You Pay Yourself": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Du zahlst selbst"
+          }
+        }
+      }
+    },
+    "Your deductible fits: %@": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Deine Franchise passt: %@"
+          }
+        }
+      }
     }
   },
   "version": "1.0"

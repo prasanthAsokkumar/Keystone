@@ -912,6 +912,18 @@ Acceptance:
 - [snap] `payoff`, `payoff-start` and `debts`, light and dark, English and German.
 Status: done (early repayment penalties aren't counted, only mentioned; a debt due all at once is taken as paid on its day)
 
+### S-085 Know the cheapest deductible
+As the user, I see which health insurance deductible costs each of us the least, and am reminded in time to change it.
+Depends: S-017, S-018, S-045, S-080
+UX: a card on Insurance after the policies: Cheapest Deductible. Per person the medical costs a year (from the filed bills, or typed in),
+whether the deductible fits or what to change to, what it saves, and by when; all deductibles side by side when opened.
+Needs Your Attention from 1 October to 30 November (December only for a higher one) until Mark as Checked; a notification on 1 October.
+Acceptance:
+- [unit] Discounts are 70% of the extra risk; the break-even is about CHF 2,010 for adults; a lower one by 30 November, a higher one by 31 December.
+- [selftest] Costs come from cost sharing without dentists; an amount typed in wins; checked is quiet until next autumn.
+- [snap] `deductible` and `insurance`, light and dark, English and German.
+Status: done (premiums are worked out from today's with the largest discount allowed, not each insurer's own; insurers aren't compared, only linked)
+
 ## Dropped
 
 - 25-settings-reminders-calendar.png: the member list in Settings repeats the Household page; members are added only there (S-034).

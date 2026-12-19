@@ -26,6 +26,8 @@ pitfalls, are in the history: `git show c1ed251:CLAUDE.md`. Release v1.2.0 on Gi
 - Tax tariffs of the federation, cantons and communes (S-077): **update yearly** with `src/KeystoneMac/tools/tax-rates.py <year>`,
   then fetch new reference results for `TaxTariffTests` and check the `quirks` in the script. The latest year is reused until then.
 - Least child and training allowances (S-081, `Entitlements.swift`): **check yearly**, with the links in `AppModel+Entitlements.swift`.
+- Deductibles, their largest discount (70%) and cost sharing (S-085, `DeductibleCheck.swift`, `HealthCosts`): **check yearly** in
+  October. The Federal Council wants to raise the lowest deductible to CHF 400; not in force for 2027.
 - A cancellation must arrive by term end + 1 day − notice months − 1 day; renewing terms roll on once it has passed.
   Basic health insurance: by 30 November.
 - Keep bills and receipts 5 years after paying, tax papers 10 years, letters 2 years; payslips, contracts and policies

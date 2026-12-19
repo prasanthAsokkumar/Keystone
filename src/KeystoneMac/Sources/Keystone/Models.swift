@@ -194,6 +194,8 @@ final class HouseholdSettings {
     var payoffExtra: Decimal = 0
     var payoffOnce: Decimal = 0
     var payoffSkipsLong: Bool = false
+    /// The year whose deductibles were last marked as checked (S-085).
+    var deductiblesChecked: Int = 0
     /// Past years' total tax, from the assessment or final bill (S-032).
     var taxAssessments: [TaxAssessment] = []
     /// A tax rate in percent, entered by hand for when there is no assessment yet.
@@ -337,6 +339,8 @@ final class InsurancePolicy {
     var noticeMonths: Int = 3
     /// Basic health insurance's yearly deductible (Franchise), for health costs (S-018).
     var deductible: Decimal?
+    /// Medical costs expected a year (S-085), entered by hand; nil takes what the bills say.
+    var expectedCosts: Decimal?
     var notes: String = ""
     /// The repeating expense that pays the premium.
     @Relationship(deleteRule: .nullify) var premiumEntry: Entry?

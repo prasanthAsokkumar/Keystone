@@ -51,6 +51,13 @@ enum Snapshot {
             // Cards further down their page, as a whole: medical bills (S-080) and what may be owed to the household (S-081).
             for mode in ["light", "dark"] {
                 if only?.contains("claims") ?? true { await captureCard(ClaimsCard(), "claims", mode, model, to: dir) }
+                if only?.contains("deductible") ?? true {
+                    let basics = model.policies.filter { $0.kind == .healthBasic }
+                    let kept = basics.map(\.expectedCosts)
+                    if basics.count > 1 { (basics[0].expectedCosts, basics[1].expectedCosts) = (600, 4_500) }
+                    await captureCard(DeductibleCard(openFirst: true), "deductible", mode, model, to: dir)
+                    for (policy, costs) in zip(basics, kept) { policy.expectedCosts = costs }
+                }
                 if only?.contains("payoff") ?? true {
                     model.settings.payoffExtra = 300
                     if let payoff = model.payoffPlan(for: model.debts) { await captureCard(PayoffCard(payoff: payoff), "payoff", mode, model, to: dir) }

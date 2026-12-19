@@ -3,7 +3,8 @@ import SwiftData
 import KeystoneKit
 
 /// M8's checks: the big bills reserve (S-079), medical bills to claim back (S-080), what the household may be
-/// entitled to (S-081), hidden debt names (S-082), retiring early (S-083) and the payoff plan (S-084).
+/// entitled to (S-081), hidden debt names (S-082), retiring early (S-083), the payoff plan (S-084) and the
+/// cheapest deductible (S-085).
 extension SelfTest {
     static func runM8(_ model: AppModel) async {
         reserve(model, today: .today)
@@ -12,6 +13,7 @@ extension SelfTest {
         debtNames(model, today: .today)
         retireEarly(model, today: .today)
         payoff(model, today: .today)
+        deductibles(model, today: .today)
         model.notice = nil
         model.undoManager?.removeAllActions()
         model.save()
@@ -257,6 +259,57 @@ extension SelfTest {
         check("S-084 no plan once nothing is owed", model.payoffPlan(for: [card], today: today) == nil)
         [card, car, home].forEach(model.context.delete)
         (model.settings.payoffExtra, model.settings.payoffOnce, model.settings.payoffSkipsLong) = saved
+        model.save()
+    }
+
+    private static func deductibles(_ model: AppModel, today: Day) {
+        let checked = model.settings.deductiblesChecked
+        model.settings.deductiblesChecked = 0
+        let person = Member(name: "Selftest Person", birthDate: today.adding(years: -40))
+        let policy = InsurancePolicy(insurer: "Selftest Kasse", kind: .healthBasic)
+        model.context.insert(person)
+        model.context.insert(policy)
+        policy.member = person
+        policy.premium = 400
+        policy.premiumRecurrence = .monthly
+        policy.deductible = 2_500
+        model.save()
+        func line(_ day: Day) -> DeductibleLine? { model.deductibleLines(today: day).first { $0.policy === policy } }
+        check("S-085 nothing is suggested without medical costs", line(today)?.check == nil && line(today)?.recorded.isEmpty == true)
+
+        func add(_ title: String, _ amount: Decimal, _ day: Day) -> Document {
+            let paper = Document(title: title, kind: .bill, date: day)
+            paper.amount = amount
+            paper.member = person
+            model.context.insert(paper)
+            return paper
+        }
+        let last = today.year - 1
+        // 2,700 cost sharing at 2,500: the treatment cost 4,500.
+        let papers = [add("Selftest Leistungsabrechnung", 2_700, Day(last, 5, 2)), add("Selftest Zahnarzt", 9_000, Day(last, 6, 2)),
+                      add("Selftest Arztpraxis", 800, Day(last, 4, 2))]
+        model.save()
+        check("S-085 works out the costs from cost sharing, without the dentist", line(today)?.costs == 4_500, "\(line(today)?.costs ?? -1)")
+        check("S-085 high costs suggest the lowest deductible", line(today)?.check?.best.deductible == 300 && line(today)?.check?.shouldChange == true)
+
+        let october = Day(today.year, 10, 5)
+        func asks(_ day: Day) -> Bool { model.deductibleAttention(today: day) != nil }
+        check("S-085 comes up in October, not in summer", asks(october) && !asks(Day(today.year, 7, 1)))
+        model.setExpectedCosts(0, for: policy)
+        check("S-085 an amount entered by hand wins, also zero", line(today)?.costs == 0 && line(today)?.check?.shouldChange == false)
+        check("S-085 1 October is a reminder", model.reminderPlan(now: Day(today.year, 9, 1).date()).contains { $0.id == "deductible-\(today.year)" })
+        model.markDeductiblesChecked(for: today.year + 1)
+        check("S-085 once checked it is quiet until next autumn", !asks(october) && asks(Day(today.year + 1, 10, 5))
+              && !model.reminderPlan(now: Day(today.year, 9, 1).date()).contains { $0.id == "deductible-\(today.year)" })
+        let copy = policy.uuid
+        model.delete([policy])
+        model.undoManager?.undo()
+        let back = model.policies.first { $0.insurer == "Selftest Kasse" }
+        check("S-085 undoing a delete keeps the entered costs", back?.expectedCosts == 0, "\(copy)")
+        if let back { model.context.delete(back) }
+        papers.forEach(model.context.delete)
+        model.context.delete(person)
+        model.settings.deductiblesChecked = checked
         model.save()
     }
 }

@@ -31,6 +31,13 @@ public enum HealthClaims {
         return category == "Medical costs" || words.contains(where: has)
     }
 
+    /// Dentists and opticians: basic insurance hardly ever pays them, so they don't count towards the deductible (S-085).
+    public static func isDentalOrOptical(title: String, sender: String) -> Bool {
+        let text = "\(title) \(sender)"
+        return ["zahnarzt", "zahnärzt", "dental", "dentist", "optik", "optic"]
+            .contains { text.range(of: $0, options: [.caseInsensitive, .diacriticInsensitive]) != nil }
+    }
+
     public static func stage(sentOn: Day?, doneOn: Day?, nothingToClaim: Bool) -> ClaimStage {
         if nothingToClaim { return .nothingToClaim }
         if doneOn != nil { return .done }

@@ -114,7 +114,7 @@ extension AppModel {
             return mayRead(item[keyPath: path])
         }
         switch link {
-        case .bills, .tasks, .claims: return true
+        case .bills, .tasks, .claims, .deductibles: return true
         case .inbox, .note, .handled: return false
         case .member(let id): return id == memberSession
         case .document(let id): return owner(id, \Document.member)
@@ -281,5 +281,5 @@ extension NewThing {
 
 extension LayoutPage {
     /// The cards a member gets: those made only of their own things.
-    static let cardsForMembers: Set<String> = ["week", "attention", "policies", "healthCosts", "claims"]
+    static let cardsForMembers: Set<String> = ["week", "attention", "policies", "deductible", "healthCosts", "claims"]
 }

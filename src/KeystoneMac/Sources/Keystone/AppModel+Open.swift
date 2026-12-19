@@ -5,7 +5,7 @@ import KeystoneKit
 /// Something Keystone can show: its place, and its form when it has one. The Overview's rows and search's results
 /// (and later the widget) open things through it.
 enum ItemLink: Equatable {
-    case document(PersistentIdentifier), bills, inbox, claims
+    case document(PersistentIdentifier), bills, inbox, claims, deductibles
     case entry(PersistentIdentifier), task(PersistentIdentifier), tasks, appointment(PersistentIdentifier)
     case policy(PersistentIdentifier), contract(PersistentIdentifier), date(PersistentIdentifier)
     case warranty(PersistentIdentifier), debt(PersistentIdentifier), asset(PersistentIdentifier)
@@ -24,7 +24,7 @@ extension AppModel {
             if let document: Document = live(id) { edit(document) }
         case .bills:
             sidebar = .documents
-        case .claims:
+        case .claims, .deductibles:
             sidebar = .insurance
         case .inbox:
             reviewInbox()

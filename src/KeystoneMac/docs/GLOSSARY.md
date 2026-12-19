@@ -58,5 +58,7 @@ sentence case), German keeps normal German capitalisation.
 | Checked | Hide one entitlement until it is worth checking again [Geprüft] | Done, Dismiss |
 | Not a Problem | Hide one finding for good [Kein Problem] | Ignore, Dismiss |
 | Hide Debt Names, Show Debt Names | “Debt 1” instead of a debt's name, everywhere but its form [Namen der Schulden ausblenden, einblenden] | Private mode, Anonymize, Mask |
+| Cheapest Deductible | Which deductible of basic health insurance costs a person the least [Günstigste Franchise] | Franchise Optimizer, Excess |
+| Medical Costs a Year | All that treatment costs, also what the insurer paid [Gesundheitskosten pro Jahr] | Cost sharing (only the part you pay) |
 | Payoff Plan | When the household is debt-free, and which debt extra money goes to [Abzahlungsplan] | Snowball, Avalanche, Debt Optimizer |
 | Highest Interest First, Smallest Debt First | The two orders extra money can go to debts in [Höchster Zins zuerst, Kleinste Schuld zuerst] | Avalanche, Snowball |
