@@ -14,7 +14,7 @@ struct OverviewPage: View {
     var body: some View {
         // One ledger for every card: it reads all entries.
         let ledger = Ledger(accounts: accounts, entries: entries, debts: debts,
-                            hidesDebtNames: settings.first?.hidesDebtNames ?? false,
+                            hidesDebtNames: settings.first?.hidesDebtNames ?? true,
                             financialYearStartMonth: settings.first?.financialYearStartMonth ?? 1)
         PageScroll {
             VStack(alignment: .leading, spacing: Space.xl) {

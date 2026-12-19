@@ -880,11 +880,12 @@ Status: done (no figure for premium reduction, as each canton sets its own limit
 As the user, I can show Keystone to someone without them seeing whom I owe money.
 Depends: S-023
 UX: the eye button on Debts, or View ▸ Hide Debt Names (⇧⌘H). Debts are then called Debt 1, Debt 2… by when they were added, on Debts,
-Overview, Taxes, in search and in exports. Amounts stay. It is kept until switched back. A debt's own form still shows its name.
+Overview, Taxes, in search and in exports. Amounts stay. Names are hidden at first; showing them is kept until
+switched back. A debt's own form still shows its name.
 Acceptance:
 - [unit] No payment has the name; amounts stay the same.
 - [selftest] Hidden, the name and notes are in no list, search, tax line or export; a number stays when the list is moved.
-- [snap] `debts-hidden`, light and dark, English and German.
+- [snap] `debts` (hidden) and `debts-names`, light and dark, English and German.
 Status: done
 
 ## Dropped

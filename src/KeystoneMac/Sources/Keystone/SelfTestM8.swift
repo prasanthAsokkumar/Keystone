@@ -118,8 +118,9 @@ extension SelfTest {
     }
 
     private static func debtNames(_ model: AppModel, today: Day) {
-        let saved = model.settings.hidesDebtNames
-        model.settings.hidesDebtNames = false
+        let saved = model.settings.showsDebtNames
+        check("S-082 names are hidden until switched on", HouseholdSettings().hidesDebtNames)
+        model.settings.showsDebtNames = true
         let debt = Debt(name: "Selftest Lender", balance: 900, start: today.adding(days: -1))
         debt.monthlyPayment = 300
         debt.firstPayment = today.adding(days: 2)
@@ -150,7 +151,7 @@ extension SelfTest {
         model.toggleDebtNames()
         check("S-082 the name comes back", model.shownName(of: debt) == "Selftest Lender")
         model.context.delete(debt)
-        model.settings.hidesDebtNames = saved
+        model.settings.showsDebtNames = saved
         model.save()
     }
 }

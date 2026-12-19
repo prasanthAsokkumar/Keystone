@@ -187,8 +187,9 @@ final class HouseholdSettings {
     /// macOS notifications for what's due (S-045), at this hour of the day.
     var remindersOn: Bool = false
     var reminderHour: Int = 8
-    /// Debts show as “Debt 1” instead of their name (S-082).
-    var hidesDebtNames: Bool = false
+    /// Debts show their names; off until switched on, so they are “Debt 1”, “Debt 2”… (S-082).
+    var showsDebtNames: Bool = false
+    var hidesDebtNames: Bool { !showsDebtNames }
     /// Past years' total tax, from the assessment or final bill (S-032).
     var taxAssessments: [TaxAssessment] = []
     /// A tax rate in percent, entered by hand for when there is no assessment yet.

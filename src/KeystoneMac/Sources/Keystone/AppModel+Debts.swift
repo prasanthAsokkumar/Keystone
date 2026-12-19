@@ -78,7 +78,7 @@ extension AppModel {
     }
 
     func toggleDebtNames() {
-        settings.hidesDebtNames.toggle()
+        settings.showsDebtNames.toggle()
         save()
     }
 

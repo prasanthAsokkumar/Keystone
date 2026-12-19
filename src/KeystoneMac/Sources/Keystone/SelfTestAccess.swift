@@ -90,7 +90,11 @@ extension SelfTest {
         check("S-071 Household shows only their own page", model.shownMember === me)
 
         // Finding and opening.
+        // With debt names shown (S-082), so a debt that shouldn't be found would be noticed.
+        let namesShown = model.settings.showsDebtNames
+        model.settings.showsDebtNames = true
         let found = model.searchItems().filter { $0.title.contains("Zugriffstest") || $0.detail.contains("Zugriffstest") }.map(\.target)
+        model.settings.showsDebtNames = namesShown
         check("S-071 search finds their own things", links["own"]!.allSatisfy(found.contains))
         check("S-071 search finds nothing of anyone else, and nothing shared",
               !(links["theirs"]! + links["shared"]!).contains(where: found.contains) && model.searchItems().allSatisfy { model.mayOpen($0.target) })
