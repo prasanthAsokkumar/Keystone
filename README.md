@@ -89,6 +89,8 @@ Keystone never sends letters or mail and never pays anything. Nothing from the i
 - **Net worth** over two years
 - **Retirement:** AHV, pension fund, vested benefits and pillars 3a and 3b with their yearly statements; pillar 3a
   against the year's limit, with what is left of the month suggested; a plan for 65 with the gap and 3a withdrawals
+- **Retire early:** from when you could live on your savings, with pension money locked until 60 and AHV from 65; a goal year,
+  what you put aside each month, and what spending less or earning more would change
 - **Planning:** what to set aside each month for the bills that don't come monthly, savings goals, an emergency fund, and what-if scenarios that leave your real entries alone
 
 ### Paperwork

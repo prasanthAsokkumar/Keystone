@@ -35,7 +35,7 @@ toolbar's centre (`.principal`), not sidebar rows, so the sidebar stays as short
 | | Debts (`creditcard`) | — |
 | | Assets (`chart.pie`) | — |
 | | Net Worth (`chart.line.uptrend.xyaxis`) | — |
-| | Retirement (`shield.lefthalf.filled`) | Accounts · Plan for 65 |
+| | Retirement (`shield.lefthalf.filled`) | Accounts · Plan for 65 · Retire Early |
 | | Planning (`target`) | Savings Goals (What If is Later) |
 | Paperwork | Documents (`doc.text`) | — |
 | | Insurance (`umbrella`) | — |

@@ -3,16 +3,84 @@ import SwiftData
 import KeystoneKit
 
 /// M8's checks: the big bills reserve (S-079), medical bills to claim back (S-080), what the household may be
-/// entitled to (S-081) and hidden debt names (S-082).
+/// entitled to (S-081), hidden debt names (S-082) and retiring early (S-083).
 extension SelfTest {
     static func runM8(_ model: AppModel) async {
         reserve(model, today: .today)
         claims(model, today: .today)
         entitlements(model, today: .today)
         debtNames(model, today: .today)
+        retireEarly(model, today: .today)
         model.notice = nil
         model.undoManager?.removeAllActions()
         model.save()
+    }
+
+    private static func retireEarly(_ model: AppModel, today: Day) {
+        let before = model.earlyRetirement()
+        let records = model.ledger().records
+        check("S-083 counts cash, investments and pensions, not the car", before.plan.total == before.history.last?.total
+              && before.plan.total > 0 && before.plan.total < model.ledger().cashToday + model.retirementSavings() + model.assetsWorth(on: today),
+              "\(before.plan.total)")
+        func adding(_ things: [any PersistentModel]) -> EarlyRetirementPage {
+            things.forEach { model.context.insert($0) }
+            model.save()
+            defer { things.forEach { model.context.delete($0) }; model.save() }
+            return model.earlyRetirement()
+        }
+        let rent = adding([Entry(summary: "Selftest rent", amount: 300, kind: .expense, recurrence: .monthly, date: today.adding(days: 1))])
+        check("S-083 more spending raises what is needed and lowers the saving", rent.input.spendingPerMonth > before.input.spendingPerMonth
+              && rent.input.freePerMonth == before.input.freePerMonth - 300, "\(before.input.freePerMonth) → \(rent.input.freePerMonth)")
+        let paying = Entry(summary: "Selftest 3a", amount: 300, kind: .expense, recurrence: .monthly, date: today.adding(days: 1))
+        paying.category = SwissPension.pillar3aCategory
+        let saved = adding([paying])
+        check("S-083 paying into 3a isn't spending", saved.input.spendingPerMonth == before.input.spendingPerMonth && saved.spendingNow == before.spendingNow)
+        let counts = model.settings.earlyCountsAHV
+        model.settings.earlyCountsAHV = false
+        let withoutAHV = model.earlyRetirement()
+        let person = Member(name: "Selftest earner", birthDate: today.adding(years: -50))
+        let ahv = PensionAccount(name: "Selftest AHV", pillar: .ahv)
+        let letter = PensionStatement(date: today, balance: 0)
+        letter.projectedPension = 12_000
+        model.context.insert(person)
+        model.context.insert(ahv)
+        model.context.insert(letter)
+        ahv.member = person
+        letter.account = ahv
+        model.save()
+        let ignored = model.earlyRetirement().plan.points.last?.needed ?? 0
+        model.settings.earlyCountsAHV = true
+        let counted = model.earlyRetirement().plan.points.last?.needed ?? 0
+        model.settings.earlyCountsAHV = false
+        check("S-083 AHV lowers what is needed, unless it is left out", ignored == withoutAHV.plan.points.last?.needed && counted < ignored,
+              "\(ignored) → \(counted)")
+        model.context.delete(ahv)
+        model.context.delete(person)
+        model.save()
+        let share = model.settings.earlySpendPercent
+        model.settings.earlySpendPercent = 50
+        check("S-083 half the spending needs half the savings", abs(model.earlyRetirement().plan.target * 2 - withoutAHV.plan.target) < 10)
+        model.settings.earlySpendPercent = share
+        model.settings.earlyCountsAHV = counts
+        let debt = Debt(name: "Selftest mortgage", balance: 400_000, start: today)
+        debt.repayment = .interestOnly
+        let owing = adding([debt])
+        check("S-083 a debt lowers what is there", owing.plan.total == before.plan.total - 400_000, "\(owing.plan.total)")
+        let debt2 = Debt(name: "Selftest mortgage", balance: 400_000, start: today)
+        debt2.repayment = .interestOnly
+        let home = Asset(name: "Selftest home", kind: .property)
+        model.context.insert(home)
+        model.record(600_000, on: today, for: home)
+        debt2.yearlyRate = 3
+        debt2.firstPayment = today.adding(months: 1)
+        let owner = adding([debt2, home])
+        check("S-083 a home covers its mortgage, but not other debts, and isn't savings itself", owner.plan.total == before.plan.total,
+              "\(before.plan.total) → \(owner.plan.total)")
+        check("S-083 the mortgage interest goes on after stopping", abs(owner.spendingNow - before.spendingNow - 1_000) < 1,
+              "\(before.spendingNow) → \(owner.spendingNow)")
+        model.earlyTrial = .init(spendLess: 500)
+        check("S-083 trying a change leaves the entries alone", model.ledger().records == records)
+        model.earlyTrial = .init()
     }
 
     private static func reserve(_ model: AppModel, today: Day) {

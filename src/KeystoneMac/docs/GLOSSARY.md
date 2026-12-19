@@ -31,6 +31,9 @@ sentence case), German keeps normal German capitalisation.
 | Follow-Up | The day to chase an answer that hasn't come [Nachfassen] | reminder (that's the notification), deadline |
 | Money Found | Things in the household's figures worth checking [Geld gefunden] | savings, insights, losses |
 | Big Bills Reserve | Money kept for bills that don't come every month [Rücklage für grosse Rechnungen] | sinking fund, buffer, budget |
+| Retire Early | Living on savings before 65 [Früher aufhören] | FIRE, financial independence |
+| Needed to Stop | The savings it takes to stop working [Nötig zum Aufhören] | FIRE number, target |
+| Put Aside | Income minus spending, with payments into 3a [Zurückgelegt] | savings rate |
 | Earlier Keystone | The .NET Keystone (up to 1.2.0) and its database [Bisheriges Keystone] | old app, legacy, Runway |
 | Phone | A phone paired with this Mac, for one person [Handy] | device, client |
 | QR Code | What the Mac shows to sign in one phone, once [QR-Code] | pairing code, token, key |

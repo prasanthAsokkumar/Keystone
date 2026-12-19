@@ -254,7 +254,7 @@ extension PlaceTab {
     var isOpenToMembers: Bool {
         switch self {
         case .pensionAccounts, .contracts, .dates, .warranties, .tasks, .appointments: true
-        case .inbox, .cases, .moneyFound, .planFor65, .goals, .whatIf: false
+        case .inbox, .cases, .moneyFound, .planFor65, .retireEarly, .goals, .whatIf: false
         }
     }
 }

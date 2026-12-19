@@ -303,6 +303,16 @@
         }
       }
     },
+    "%@ behind": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ im Rückstand"
+          }
+        }
+      }
+    },
     "%@ can still pay %@ into pillar 3a": {
       "localizations": {
         "de": {
@@ -361,6 +371,16 @@
           "stringUnit": {
             "state": "new",
             "value": "%1$@ each, on %2$@"
+          }
+        }
+      }
+    },
+    "%@ earlier": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ früher"
           }
         }
       }
@@ -457,6 +477,16 @@
         }
       }
     },
+    "%@ later": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ später"
+          }
+        }
+      }
+    },
     "%@ may already be in your %@. Compare both policies first.": {
       "localizations": {
         "de": {
@@ -547,6 +577,16 @@
         }
       }
     },
+    "%@ of your income on average": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "im Schnitt %@ deines Einkommens"
+          }
+        }
+      }
+    },
     "%@ on %@": {
       "localizations": {
         "de": {
@@ -617,6 +657,16 @@
           "stringUnit": {
             "state": "new",
             "value": "%1$@ paid, of which the part above %2$@ counts"
+          }
+        }
+      }
+    },
+    "%@ points": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ Punkte"
           }
         }
       }
@@ -767,6 +817,22 @@
           "stringUnit": {
             "state": "new",
             "value": "%1$@ · %2$@"
+          }
+        }
+      }
+    },
+    "%@ · %@ in 12 months": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ · %@ in 12 Monaten"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "new",
+            "value": "%1$@ · %2$@ in 12 months"
           }
         }
       }
@@ -1415,6 +1481,16 @@
         }
       }
     },
+    "%lld%% of today’s spending": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld%% der heutigen Ausgaben"
+          }
+        }
+      }
+    },
     "+%lld more": {
       "localizations": {
         "de": {
@@ -1862,6 +1938,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Eine wiederkehrende Aufgabe braucht ein Fälligkeitsdatum, ab dem gezählt wird."
+          }
+        }
+      }
+    },
+    "Add Expense": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ausgabe hinzufügen"
           }
         }
       }
@@ -3276,6 +3362,16 @@
         }
       }
     },
+    "Appears after the first full month with entries.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Erscheint nach dem ersten vollen Monat mit Einträgen."
+          }
+        }
+      }
+    },
     "Apply": {
       "localizations": {
         "de": {
@@ -3372,6 +3468,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Bei Bedarf"
+          }
+        }
+      }
+    },
+    "As your letters project it. Stopping early lowers it": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "So wie in deinen Briefen. Wer früher aufhört, bekommt weniger"
           }
         }
       }
@@ -5076,6 +5182,16 @@
         }
       }
     },
+    "Count AHV From 65": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "AHV ab 65 einrechnen"
+          }
+        }
+      }
+    },
     "Counted On": {
       "localizations": {
         "de": {
@@ -6068,6 +6184,36 @@
           "stringUnit": {
             "state": "translated",
             "value": "Heute fällig"
+          }
+        }
+      }
+    },
+    "Earn More a Month": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mehr verdienen pro Monat"
+          }
+        }
+      }
+    },
+    "Enough from %@, but too much of it is locked until 60": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Genug ab %@, aber zu viel davon ist bis 60 gebunden"
+          }
+        }
+      }
+    },
+    "Enough in %@": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Genug im %@"
           }
         }
       }
@@ -7582,6 +7728,16 @@
         }
       }
     },
+    "For %@ a month": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Für %@ im Monat"
+          }
+        }
+      }
+    },
     "For an all-day appointment the reminder counts from 08:00 on its day.": {
       "localizations": {
         "de": {
@@ -7840,6 +7996,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Los"
+          }
+        }
+      }
+    },
+    "Goal": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ziel"
           }
         }
       }
@@ -8340,6 +8506,16 @@
         }
       }
     },
+    "In today’s francs. AHV is as your letters project it; stopping early lowers it. Not counted: the tax on taking out pension savings, and the AHV contributions people without work still pay. A guide, not financial advice.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "In heutigen Franken. Die AHV-Rente ist die aus deinen Briefen; wer früher aufhört, bekommt weniger. Nicht eingerechnet: die Steuer beim Bezug von Vorsorgegeld und die AHV-Beiträge, die man auch ohne Arbeit zahlt. Eine Orientierung, keine Finanzberatung."
+          }
+        }
+      }
+    },
     "In Your Words": {
       "localizations": {
         "de": {
@@ -8436,6 +8612,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Einnahmen"
+          }
+        }
+      }
+    },
+    "Income minus spending. Payments into pillar 3a count as put aside; the pension fund isn’t included.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Einnahmen minus Ausgaben. Einzahlungen in die Säule 3a zählen als zurückgelegt; die Pensionskasse ist nicht dabei."
           }
         }
       }
@@ -9616,6 +9802,16 @@
         }
       }
     },
+    "Locked until 60: %@": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Gebunden bis 60: %@"
+          }
+        }
+      }
+    },
     "Lohnausweis, from the employer in January": {
       "localizations": {
         "de": {
@@ -9632,6 +9828,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Sieht aus wie «%@»: gleicher Absender, Betrag und Datum."
+          }
+        }
+      }
+    },
+    "Lower is safer, above all when the money has to last 40 years or more": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tiefer ist sicherer, vor allem wenn das Geld 40 Jahre oder länger reichen muss"
           }
         }
       }
@@ -10356,6 +10562,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Bedarf im Ruhestand"
+          }
+        }
+      }
+    },
+    "Needed to Stop": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nötig zum Aufhören"
           }
         }
       }
@@ -11292,6 +11508,16 @@
         }
       }
     },
+    "Not at This Pace": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nicht in diesem Tempo"
+          }
+        }
+      }
+    },
     "Not clear": {
       "localizations": {
         "de": {
@@ -11440,6 +11666,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Noch nichts für dieses Jahr"
+          }
+        }
+      }
+    },
+    "Nothing here changes your entries.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nichts hier ändert deine Einträge."
           }
         }
       }
@@ -11680,6 +11916,26 @@
           "stringUnit": {
             "state": "translated",
             "value": "Ein"
+          }
+        }
+      }
+    },
+    "On course": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Auf Kurs"
+          }
+        }
+      }
+    },
+    "On course, %@ ahead": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Auf Kurs, %@ Vorsprung"
           }
         }
       }
@@ -12654,6 +12910,16 @@
         }
       }
     },
+    "Pension fund, vested benefits and 3a": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pensionskasse, Freizügigkeit und 3a"
+          }
+        }
+      }
+    },
     "Pension Statement…": {
       "localizations": {
         "de": {
@@ -12846,6 +13112,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Wähle links eine Notiz oder beginne eine neue."
+          }
+        }
+      }
+    },
+    "Pick a year to see each month whether you’re ahead of it or behind.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Wähle ein Jahr und sieh jeden Monat, ob du voraus oder im Rückstand bist."
           }
         }
       }
@@ -13322,6 +13598,36 @@
         }
       }
     },
+    "Put Aside": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Zurückgelegt"
+          }
+        }
+      }
+    },
+    "Put aside each month": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Jeden Monat zurückgelegt"
+          }
+        }
+      }
+    },
+    "Put Aside Each Month": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Jeden Monat zurückgelegt"
+          }
+        }
+      }
+    },
     "QR code to sign in": {
       "localizations": {
         "de": {
@@ -13664,6 +13970,16 @@
         }
       }
     },
+    "Remove Goal": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ziel entfernen"
+          }
+        }
+      }
+    },
     "Remove this change": {
       "localizations": {
         "de": {
@@ -13894,6 +14210,16 @@
         }
       }
     },
+    "Retire Early": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Früher aufhören"
+          }
+        }
+      }
+    },
     "Retirement": {
       "localizations": {
         "de": {
@@ -13910,6 +14236,26 @@
           "stringUnit": {
             "state": "translated",
             "value": "Vorsorgeguthaben"
+          }
+        }
+      }
+    },
+    "Return": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Rendite"
+          }
+        }
+      }
+    },
+    "Return a Year, After Inflation": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Rendite pro Jahr, nach Teuerung"
           }
         }
       }
@@ -14114,6 +14460,16 @@
         }
       }
     },
+    "Saving %@ more a month would get you there.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mit %@ mehr Sparen im Monat schaffst du es."
+          }
+        }
+      }
+    },
     "Saving Over 12 Months": {
       "localizations": {
         "de": {
@@ -14140,6 +14496,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Die Ersparnis dieses Jahres und der Tab «Jahr» zählen ab diesem Monat."
+          }
+        }
+      }
+    },
+    "Savings": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Erspartes"
           }
         }
       }
@@ -14190,6 +14556,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Guthaben mit 65"
+          }
+        }
+      }
+    },
+    "Savings until there is enough to stop": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Erspartes, bis es zum Aufhören reicht"
           }
         }
       }
@@ -14424,6 +14800,16 @@
         }
       }
     },
+    "Set a Goal": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ziel setzen"
+          }
+        }
+      }
+    },
     "Set Code": {
       "localizations": {
         "de": {
@@ -14570,6 +14956,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Mit dieser Firma warten mehrere Fälle. Prüfe, ob es der richtige ist."
+          }
+        }
+      }
+    },
+    "Share of what is needed": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Anteil am nötigen Betrag"
           }
         }
       }
@@ -15104,6 +15500,26 @@
         }
       }
     },
+    "Spend Less a Month": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Weniger ausgeben pro Monat"
+          }
+        }
+      }
+    },
+    "Spending less counts twice: you save more, and you need less.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Weniger ausgeben zählt doppelt: Du sparst mehr und brauchst weniger."
+          }
+        }
+      }
+    },
     "Split the amount into parts.": {
       "localizations": {
         "de": {
@@ -15220,6 +15636,26 @@
           "stringUnit": {
             "state": "translated",
             "value": "Stoppen"
+          }
+        }
+      }
+    },
+    "Stop by %@": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aufhören bis %@"
+          }
+        }
+      }
+    },
+    "Stop by the End Of": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aufhören bis Ende"
           }
         }
       }
@@ -15390,6 +15826,76 @@
           "stringUnit": {
             "state": "translated",
             "value": "Gleicht ab, wenn sich auf einer Seite etwas ändert."
+          }
+        }
+      }
+    },
+    "Taken Out Each Year": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bezug pro Jahr"
+          }
+        }
+      }
+    },
+    "The average over everything, cash and pension fund too": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Der Durchschnitt über alles, auch Konten und Pensionskasse"
+          }
+        }
+      }
+    },
+    "The pension savings of %@ are left out until the birth date is known.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Das Vorsorgegeld von %@ fehlt, bis das Geburtsdatum bekannt ist."
+          }
+        }
+      }
+    },
+    "The plan appears once your income and expenses are in Keystone.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Der Plan erscheint, sobald deine Einnahmen und Ausgaben in Keystone sind."
+          }
+        }
+      }
+    },
+    "The Way There": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Der Weg dorthin"
+          }
+        }
+      }
+    },
+    "Try below what would change it": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Probiere unten aus, was es ändern würde"
+          }
+        }
+      }
+    },
+    "Try It": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ausprobieren"
           }
         }
       }
@@ -17470,6 +17976,16 @@
         }
       }
     },
+    "Work costs and income tax fall away; travel and health costs may rise": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Berufskosten und Einkommenssteuer fallen weg; Reisen und Gesundheit können mehr kosten"
+          }
+        }
+      }
+    },
     "Workload": {
       "localizations": {
         "de": {
@@ -17636,6 +18152,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Du hast den %@ verlangt."
+          }
+        }
+      }
+    },
+    "You Could Stop In": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aufhören möglich ab"
           }
         }
       }
@@ -19281,16 +19807,16 @@
     },
     "“%@” comes back on %@": {
       "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "new",
-            "value": "“%1$@” comes back on %2$@"
-          }
-        },
         "de": {
           "stringUnit": {
             "state": "translated",
             "value": "«%1$@» kommt am %2$@ wieder"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "new",
+            "value": "“%1$@” comes back on %2$@"
           }
         }
       }
@@ -19559,32 +20085,32 @@
     },
     "For %@, while in training and at most until 25: at least %@ a month each. Missing months are paid up to 5 years back.": {
       "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "new",
-            "value": "For %1$@, while in training and at most until 25: at least %2$@ a month each. Missing months are paid up to 5 years back."
-          }
-        },
         "de": {
           "stringUnit": {
             "state": "translated",
             "value": "Für %1$@, während der Ausbildung und höchstens bis 25: mindestens je %2$@ pro Monat. Fehlende Monate werden bis 5 Jahre rückwirkend bezahlt."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "new",
+            "value": "For %1$@, while in training and at most until 25: at least %2$@ a month each. Missing months are paid up to 5 years back."
           }
         }
       }
     },
     "For %@: at least %@ a month each until 16, more in some cantons. Check that it is on a parent’s payslip. Missing months are paid up to 5 years back.": {
       "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "new",
-            "value": "For %1$@: at least %2$@ a month each until 16, more in some cantons. Check that it is on a parent’s payslip. Missing months are paid up to 5 years back."
-          }
-        },
         "de": {
           "stringUnit": {
             "state": "translated",
             "value": "Für %1$@: mindestens je %2$@ pro Monat bis 16, in manchen Kantonen mehr. Prüfe, ob sie auf der Lohnabrechnung eines Elternteils steht. Fehlende Monate werden bis 5 Jahre rückwirkend bezahlt."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "new",
+            "value": "For %1$@: at least %2$@ a month each until 16, more in some cantons. Check that it is on a parent’s payslip. Missing months are paid up to 5 years back."
           }
         }
       }

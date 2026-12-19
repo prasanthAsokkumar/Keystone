@@ -53,6 +53,18 @@ enum Snapshot {
                 if only?.contains("claims") ?? true { await captureCard(ClaimsCard(), "claims", mode, model, to: dir) }
                 if only?.contains("entitlements") ?? true { await captureCard(EntitlementsCard(), "entitlements", mode, model, to: dir) }
             }
+            // S-083: Retire Early as a whole, with a goal and a change being tried ("retireEarly").
+            for mode in ["light", "dark"] where only == nil || only?.contains("retireEarly") == true {
+                model.settings.earlyGoalYear = Day.today.year + 15
+                model.earlyTrial = .init(spendLess: 500, earnMore: 300)
+                await captureCard(RetireEarlyContent(page: model.earlyRetirement()), "retireEarly", mode, model, to: dir)
+                NSApp.appearance = NSAppearance(named: mode == "light" ? .aqua : .darkAqua)
+                model.show(.retireEarly)
+                try? await Task.sleep(for: .seconds(0.8))
+                capture(to: "\(dir)/retireEarly-page-\(mode).png")
+                model.settings.earlyGoalYear = 0
+                model.earlyTrial = .init()
+            }
             // S-051: the lock screen ("locked").
             for mode in ["light", "dark"] where only == nil || only?.contains("locked") == true {
                 NSApp.appearance = NSAppearance(named: mode == "light" ? .aqua : .darkAqua)

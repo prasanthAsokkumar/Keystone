@@ -12,6 +12,7 @@ struct RetirementPage: View {
             switch tab {
             case .pensionAccounts: PensionAccountsTab()
             case .planFor65: PlanFor65Tab()
+            case .retireEarly: RetireEarlyTab()
             default: PlaceholderPage(place: .retirement, tab: tab)
             }
         }

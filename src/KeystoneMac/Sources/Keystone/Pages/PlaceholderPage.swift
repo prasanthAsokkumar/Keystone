@@ -23,6 +23,7 @@ struct PlaceholderPage: View {
         case .moneyFound: return ("Nothing Found", "Keystone looks for price rises, double charges, double cover and missed deductions. Bank statements show it the most.")
         case .pensionAccounts: return ("No Pension Accounts", "Add the AHV, pension fund and 3a accounts from your yearly letters.")
         case .planFor65: return ("No Plan Yet", "The plan appears once there are pension accounts.")
+        case .retireEarly: return ("No Plan Yet", "The plan appears once your income and expenses are in Keystone.")
         case .contracts: return ("No Contracts", "Phone, internet, gym or rent: see when to cancel.")
         case .dates: return ("No Dates", "Passport, ID, driving licence and other dates with a reminder.")
         case .warranties: return ("No Warranties", "What you bought, where, and until when it is covered.")

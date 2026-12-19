@@ -56,6 +56,12 @@ public struct DebtPlan: Sendable {
     /// Interest only with no repayment planned: interest runs until it is repaid.
     public var isOpenEnded: Bool { !paysOff && terms.interestOnly && terms.monthlyPayment <= 0 }
     public var payoffDate: Day? { paysOff ? (steps.last?.date ?? terms.start) : nil }
+    /// More than ten years, or no end: the kind of debt a home has, unlike a car loan (S-083).
+    public var isLongRunning: Bool { payoffDate.map { $0 > terms.start.adding(years: 10) } ?? true }
+    /// What is paid after one day and up to another, extra payments and borrowing left out.
+    public func paid(after start: Day, upTo end: Day) -> Decimal {
+        steps.filter { !$0.isExtra && $0.date > start && $0.date <= end }.reduce(0) { $0 + $1.payment }
+    }
     public func owed(on day: Day) -> Decimal { steps.last { $0.date <= day }?.balanceAfter ?? terms.balance }
     public func interest(after day: Day) -> Decimal { steps.filter { $0.date > day }.reduce(0) { $0 + $1.interest } }
     public func payments(after day: Day) -> Int { steps.filter { !$0.isExtra && $0.date > day }.count }

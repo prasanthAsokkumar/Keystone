@@ -888,6 +888,18 @@ Acceptance:
 - [snap] `debts` (hidden) and `debts-names`, light and dark, English and German.
 Status: done
 
+### S-083 See when we could stop working early
+As the user, I see from when we could live on our savings, whether each month brings us closer, and what would change the date.
+Depends: S-026, S-027, S-029, S-030
+UX: a third tab on Retirement: Retire Early. Tiles for the date, what is needed and what is there; a chart of the way there; Try It with
+spending, earnings and return, which changes no entry; a goal year with what is missing a month; what was put aside in each of the last
+12 months. Pension fund and 3a money is locked until 60, so the date waits until the free savings last until then.
+Acceptance:
+- [unit] Needed = yearly spending over the share taken out, less AHV from 65; the free savings must last until 60; spending less counts twice.
+- [selftest] 3a counts as put aside; a home covers its mortgage and the interest goes on; trying a change leaves the entries alone.
+- [snap] `retireEarly`, light and dark, English and German.
+Status: done (one average return for everything; AHV as the letters project it, not lowered for stopping early; no tax on taking money out)
+
 ## Dropped
 
 - 25-settings-reminders-calendar.png: the member list in Settings repeats the Household page; members are added only there (S-034).

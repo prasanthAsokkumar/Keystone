@@ -215,6 +215,13 @@ final class HouseholdSettings {
     var dismissedFindings: [String] = []
     /// Plan for 65: the share of today's living costs needed in retirement (S-029).
     var retirementNeedPercent: Int = 80
+    /// Retire Early (S-083): spending once stopped as a share of today's, the yearly return after inflation and the share of
+    /// the savings spent each year, both in percent, and the year to stop by; 0 for no goal.
+    var earlySpendPercent: Int = 100
+    var earlyReturn: Double = 2.5
+    var earlyWithdrawal: Double = 3.5
+    var earlyGoalYear: Int = 0
+    var earlyCountsAHV: Bool = true
 
     init() {}
 }

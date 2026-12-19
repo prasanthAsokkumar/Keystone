@@ -137,6 +137,8 @@ final class AppModel {
     /// Bumped after every save (ours, Undo's, the calendar sync's). Views that compute from the whole household read
     /// it to redraw, instead of holding queries they don't use.
     private(set) var dataVersion = 0
+    /// Retirement ▸ Retire Early's Try It (S-083): kept until the app quits.
+    var earlyTrial = EarlyRetirement.Trial()
     /// The window's undo manager, handed over by the window when it opens.
     var undoManager: UndoManager?
     /// Settings reopens on the last tab. Test and snapshot runs leave it alone.

@@ -77,7 +77,7 @@ enum SidebarItem: String, CaseIterable, Identifiable {
     var tabs: [PlaceTab] {
         switch self {
         case .handleIt: [.inbox, .cases, .moneyFound]
-        case .retirement: [.pensionAccounts, .planFor65]
+        case .retirement: [.pensionAccounts, .planFor65, .retireEarly]
         case .contracts: [.contracts, .dates, .warranties]
         case .agenda: [.tasks, .appointments]
         case .planning: [.goals, .whatIf]
@@ -104,7 +104,7 @@ enum SidebarSection: CaseIterable {
 /// The tabs of every place but Transactions.
 enum PlaceTab: String, CaseIterable, Identifiable {
     case inbox, cases, moneyFound
-    case pensionAccounts, planFor65
+    case pensionAccounts, planFor65, retireEarly
     case contracts, dates, warranties
     case tasks, appointments
     case goals, whatIf
@@ -118,6 +118,7 @@ enum PlaceTab: String, CaseIterable, Identifiable {
         case .moneyFound: "Money Found"
         case .pensionAccounts: "Accounts"
         case .planFor65: "Plan for 65"
+        case .retireEarly: "Retire Early"
         case .contracts: "Contracts"
         case .dates: "Important Dates"
         case .warranties: "Warranties"
