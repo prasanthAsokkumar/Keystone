@@ -11,6 +11,12 @@ struct DebtsPage: View {
             .navigationTitle("Debts")
             .toolbar {
                 ToolbarItem {
+                    let hidden = model.settings.hidesDebtNames
+                    Button(hidden ? "Show Debt Names" : "Hide Debt Names", systemImage: hidden ? "eye.slash" : "eye") { model.toggleDebtNames() }
+                        .help(hidden ? "Show who each debt is with (Shift-Command-H)"
+                              : "Show “Debt 1” instead of the name, everywhere in Keystone (Shift-Command-H)")
+                }
+                ToolbarItem {
                     Button("Add Debt", systemImage: "plus") { model.newDebt() }
                         .help("Add a loan or other debt")
                 }
@@ -102,7 +108,7 @@ private struct DebtCard: View {
         VStack(alignment: .leading, spacing: Space.md) {
             HStack(alignment: .firstTextBaseline) {
                 VStack(alignment: .leading, spacing: Space.xs) {
-                    Text(debt.name).font(.headline)
+                    Text(model.shownName(of: debt)).font(.headline)
                     Text(termsLine).font(.callout).foregroundStyle(.secondary)
                 }
                 Spacer()

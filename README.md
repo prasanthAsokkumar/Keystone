@@ -82,7 +82,8 @@ Keystone never sends letters or mail and never pays anything. Nothing from the i
 - **Bank statements:** camt.052/053/054, CSV and Revolut PDFs, with categories suggested, transfers between your
   accounts recognised and bookings you already have left out
 - **Year:** month by month for a financial year with any start month; export as CSV or a one-page PDF
-- **Debts:** monthly, at once or interest only, with extra payments, borrowing more and the day each is paid off
+- **Debts:** monthly, at once or interest only, with extra payments, borrowing more and the day each is paid off;
+  names can be hidden, so nobody looking on sees who a debt is with
 - **Assets:** shares, crypto, property, vehicles, valuables and money lent, with their values over time, shares that
   vest later, and optional live prices
 - **Net worth** over two years

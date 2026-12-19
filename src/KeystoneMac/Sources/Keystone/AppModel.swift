@@ -187,7 +187,8 @@ final class AppModel {
     }
 
     func ledger(today: Day = .today) -> Ledger {
-        Ledger(accounts: accounts, entries: fetch(Entry.self), debts: fetch(Debt.self), today: today,
+        Ledger(accounts: accounts, entries: fetch(Entry.self), debts: fetch(Debt.self),
+               hidesDebtNames: settings.hidesDebtNames, today: today,
                financialYearStartMonth: settings.financialYearStartMonth)
     }
 

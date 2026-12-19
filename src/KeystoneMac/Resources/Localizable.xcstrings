@@ -5226,6 +5226,16 @@
         }
       }
     },
+    "Debt %lld": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Schuld %lld"
+          }
+        }
+      }
+    },
     "Debt-Free By": {
       "localizations": {
         "de": {
@@ -8040,6 +8050,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Helsana, Mobiliar …"
+          }
+        }
+      }
+    },
+    "Hide Debt Names": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Namen der Schulden ausblenden"
           }
         }
       }
@@ -14604,6 +14624,16 @@
         }
       }
     },
+    "Show “Debt 1” instead of the name, everywhere in Keystone (Shift-Command-H)": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Überall in Keystone «Schuld 1» statt des Namens zeigen (Umschalt-Befehl-H)"
+          }
+        }
+      }
+    },
     "Show %@": {
       "localizations": {
         "de": {
@@ -14650,6 +14680,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Alles wieder zeigen"
+          }
+        }
+      }
+    },
+    "Show Debt Names": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Namen der Schulden einblenden"
           }
         }
       }
@@ -14810,6 +14850,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Zeigen, woher es kommt, oder als kein Problem markieren"
+          }
+        }
+      }
+    },
+    "Show who each debt is with (Shift-Command-H)": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Zeigen, bei wem die Schulden sind (Umschalt-Befehl-H)"
           }
         }
       }

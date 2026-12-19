@@ -2,12 +2,14 @@ import Foundation
 import SwiftData
 import KeystoneKit
 
-/// M8's checks: the big bills reserve (S-079), medical bills to claim back (S-080) and what the household may be entitled to (S-081).
+/// M8's checks: the big bills reserve (S-079), medical bills to claim back (S-080), what the household may be
+/// entitled to (S-081) and hidden debt names (S-082).
 extension SelfTest {
     static func runM8(_ model: AppModel) async {
         reserve(model, today: .today)
         claims(model, today: .today)
         entitlements(model, today: .today)
+        debtNames(model, today: .today)
         model.notice = nil
         model.undoManager?.removeAllActions()
         model.save()
@@ -112,6 +114,43 @@ extension SelfTest {
         check("S-081 all can be shown again", model.openEntitlements(today: today).count == open.count)
         model.context.delete(baby)
         model.settings.entitlements = saved
+        model.save()
+    }
+
+    private static func debtNames(_ model: AppModel, today: Day) {
+        let saved = model.settings.hidesDebtNames
+        model.settings.hidesDebtNames = false
+        let debt = Debt(name: "Selftest Lender", balance: 900, start: today.adding(days: -1))
+        debt.monthlyPayment = 300
+        debt.firstPayment = today.adding(days: 2)
+        debt.yearlyRate = 5
+        debt.notes = "Selftest Lender's address"
+        model.context.insert(debt)
+        model.save()
+        /// Everything on screen or in an export that could say who the debt is with.
+        func texts() -> [String] {
+            let tax = model.taxYearReport(today.year)
+            return model.comingUp(today: today).map(\.title) + model.ledger(today: today).records.map(\.description)
+                + model.searchItems().flatMap { [$0.title, $0.detail] + $0.fields }
+                + (tax.deductions.lines + tax.assets.lines).flatMap { [$0.label, $0.detail] }
+                + [String(decoding: model.yearCSV(), as: UTF8.self), model.shownName(of: debt)]
+        }
+        func namesIt() -> Bool { texts().contains { $0.contains("Selftest Lender") } }
+        let owed = model.ledger(today: today).summary.zeroCashDate
+        check("S-082 the name shows until it is hidden", namesIt())
+        model.toggleDebtNames()
+        check("S-082 hidden, the name is in no list, search, tax line or export", !namesIt())
+        check("S-082 the figures stay the same", model.ledger(today: today).summary.zeroCashDate == owed)
+        let hidden = model.shownName(of: debt)
+        debt.order = -1
+        check("S-082 a debt keeps its number when the list is moved", model.shownName(of: debt) == hidden)
+        model.edit(debt)
+        check("S-082 its form still has the real name", model.debtForm?.name == "Selftest Lender")
+        model.closeForms()
+        model.toggleDebtNames()
+        check("S-082 the name comes back", model.shownName(of: debt) == "Selftest Lender")
+        model.context.delete(debt)
+        model.settings.hidesDebtNames = saved
         model.save()
     }
 }

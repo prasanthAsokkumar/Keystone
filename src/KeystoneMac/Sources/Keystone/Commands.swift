@@ -95,6 +95,10 @@ struct KeystoneCommands: Commands {
                 Button("Next Year") { model.stepYear(by: 1) }
                     .keyboardShortcut("]", modifiers: [.command, .option])
                     .disabled(!model.hasYears)
+                Button(model.settings.hidesDebtNames ? String(localized: "Show Debt Names") : String(localized: "Hide Debt Names")) {
+                    model.toggleDebtNames()
+                }
+                .keyboardShortcut("h", modifiers: [.command, .shift])
                 Button("Reset Card Layout") { if let page = model.currentLayoutPage { model.resetLayout(of: page) } }
                     .keyboardShortcut("0", modifiers: [.command, .control])
                     .disabled(model.currentLayoutPage.map { model.pageLayout($0).isDefault } ?? true)

@@ -94,6 +94,15 @@ enum Snapshot {
                 capture(to: "\(dir)/search-\(mode).png")
                 model.clearSearch()
             }
+            // S-082: Debts with the names hidden ("debtNames").
+            for mode in ["light", "dark"] where only == nil || only?.contains("debtNames") == true {
+                NSApp.appearance = NSAppearance(named: mode == "light" ? .aqua : .darkAqua)
+                model.sidebar = .debts
+                model.toggleDebtNames()
+                try? await Task.sleep(for: .seconds(0.8))
+                capture(to: "\(dir)/debts-hidden-\(mode).png")
+                model.toggleDebtNames()
+            }
             // S-064: the desktop widget in its three sizes, from the seed's summary ("widget").
             if only == nil || only?.contains("widget") == true {
                 model.writeWidget()

@@ -139,7 +139,7 @@ extension AppModel {
         addCategory("Pension fund buy-in", String(localized: "Pension fund buy-ins"),
                     String(localized: "Fully deductible. Withdrawing capital within 3 years undoes the deduction."))
         addCategory("Childcare", String(localized: "Childcare costs"), String(localized: "Deductible up to a limit set by your canton."))
-        let interest = debts.map { ($0.name, $0.plan.interest(inYear: year)) }.filter { $0.1 > 0 }
+        let interest = debts.map { (shownName(of: $0), $0.plan.interest(inYear: year)) }.filter { $0.1 > 0 }
         if !interest.isEmpty {
             let amount = interest.reduce(Decimal(0)) { $0 + $1.1 }
             beforeMedical += amount
@@ -198,7 +198,7 @@ extension AppModel {
         }
         for debt in debts {
             let owed = debt.plan.owed(on: end)
-            if owed > 0 { assets.append(TaxLine(label: String(localized: "Debt: \(debt.name)"), amount: -owed)) }
+            if owed > 0 { assets.append(TaxLine(label: String(localized: "Debt: \(shownName(of: debt))"), amount: -owed)) }
         }
 
         let sections = (

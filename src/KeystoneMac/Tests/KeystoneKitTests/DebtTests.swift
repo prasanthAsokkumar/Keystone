@@ -52,6 +52,14 @@ struct DebtTests {
         #expect(plan.owed(on: Day(2027, 2, 10)) == 400)
     }
 
+    @Test func aHiddenNameIsInNoPayment() {
+        let plan = DebtPlan.build(DebtTerms(name: "Family", balance: 1_000, start: Day(2027, 1, 1), monthlyPayment: 500,
+                                            firstPayment: Day(2027, 2, 1), extras: [(Day(2027, 1, 10), 100), (Day(2027, 1, 20), -200)]))
+        let records = plan.records(firstID: 0, accountID: nil, name: "Debt 1")
+        #expect(!records.isEmpty && records.allSatisfy { $0.description.hasPrefix("Debt 1 ") })
+        #expect(records.map(\.amount) == plan.records(firstID: 0, accountID: nil).map(\.amount))
+    }
+
     @Test func borrowingMoreGrowsTheDebtAndComesInAsIncomeThatIsNotEarnings() {
         let terms = DebtTerms(name: "Family", balance: 1_000, start: Day(2027, 1, 1), monthlyPayment: 500,
                               firstPayment: Day(2027, 2, 1), extras: [(Day(2027, 2, 15), -1_000)])

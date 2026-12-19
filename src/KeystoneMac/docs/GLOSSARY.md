@@ -54,3 +54,4 @@ sentence case), German keeps normal German capitalisation.
 | Sync | Bring the phone and the Mac to the same state [Abgleichen] | Upload, Refresh |
 | Checked | Hide one entitlement until it is worth checking again [Geprüft] | Done, Dismiss |
 | Not a Problem | Hide one finding for good [Kein Problem] | Ignore, Dismiss |
+| Hide Debt Names, Show Debt Names | “Debt 1” instead of a debt's name, everywhere but its form [Namen der Schulden ausblenden, einblenden] | Private mode, Anonymize, Mask |

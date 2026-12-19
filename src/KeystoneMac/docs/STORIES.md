@@ -876,6 +876,17 @@ Acceptance:
 - [snap] `entitlements`, light and dark, English and German.
 Status: done (no figure for premium reduction, as each canton sets its own limits; no canton's own allowance amounts)
 
+### S-082 Hide who a debt is with
+As the user, I can show Keystone to someone without them seeing whom I owe money.
+Depends: S-023
+UX: the eye button on Debts, or View ▸ Hide Debt Names (⇧⌘H). Debts are then called Debt 1, Debt 2… by when they were added, on Debts,
+Overview, Taxes, in search and in exports. Amounts stay. It is kept until switched back. A debt's own form still shows its name.
+Acceptance:
+- [unit] No payment has the name; amounts stay the same.
+- [selftest] Hidden, the name and notes are in no list, search, tax line or export; a number stays when the list is moved.
+- [snap] `debts-hidden`, light and dark, English and German.
+Status: done
+
 ## Dropped
 
 - 25-settings-reminders-calendar.png: the member list in Settings repeats the Household page; members are added only there (S-034).

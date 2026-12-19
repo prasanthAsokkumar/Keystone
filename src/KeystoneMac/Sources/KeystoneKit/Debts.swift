@@ -141,13 +141,15 @@ public struct DebtPlan: Sendable {
 
     /// Every step as a one-time entry, so cash history and how long the money lasts include it.
     /// Borrowed money comes in as income that isn't earnings.
-    public func records(firstID: Int, accountID: Int?) -> [EntryRecord] {
-        steps.enumerated().map { index, step in
+    /// `name` stands in for the debt's own name while names are hidden (S-082).
+    public func records(firstID: Int, accountID: Int?, name: String? = nil) -> [EntryRecord] {
+        let name = name ?? terms.name
+        return steps.enumerated().map { index, step in
             let borrowed = step.payment < 0
-            let text = borrowed ? "\(terms.name) (borrowed)"
-                : step.isExtra ? "\(terms.name) (extra payment)"
-                : terms.interestOnly && step.payment == step.interest ? "\(terms.name) interest"
-                : "\(terms.name) payment"
+            let text = borrowed ? "\(name) (borrowed)"
+                : step.isExtra ? "\(name) (extra payment)"
+                : terms.interestOnly && step.payment == step.interest ? "\(name) interest"
+                : "\(name) payment"
             return EntryRecord(id: firstID + index, description: text, category: Self.repaymentCategory,
                                amount: borrowed ? -step.payment : step.payment, kind: borrowed ? .income : .expense,
                                date: step.date, accountID: accountID, isDebtPayment: true)

@@ -71,6 +71,17 @@ extension AppModel {
 
     func debt(_ id: PersistentIdentifier?) -> Debt? { live(id) }
 
+    /// The debt's name, or “Debt 1” while names are hidden (S-082). Everything that shows a debt uses this; only its
+    /// form has the real name.
+    func shownName(of debt: Debt) -> String {
+        settings.hidesDebtNames ? fetch(Debt.self).hiddenNames[debt.persistentModelID] ?? String(localized: "Debt") : debt.name
+    }
+
+    func toggleDebtNames() {
+        settings.hidesDebtNames.toggle()
+        save()
+    }
+
     func newDebt() {
         closeForms()
         debtForm = DebtDraft()
@@ -135,10 +146,11 @@ extension AppModel {
                 }
             }
         }
+        // Read before deleting: the numbers of hidden names count the debts there are.
+        let text = debts.count == 1 ? String(localized: "Deleted “\(shownName(of: debts[0]))”") : String(localized: "Deleted \(debts.count) debts")
         if let editing = debtForm?.editing, debts.contains(where: { $0.persistentModelID == editing }) { debtForm = nil }
         debts.forEach(context.delete)
         save()
-        let text = debts.count == 1 ? String(localized: "Deleted “\(debts[0].name)”") : String(localized: "Deleted \(debts.count) debts")
         registerUndo(String(localized: "Delete Debt"), notice: text) { model in
             copies.forEach { $0(model.context) }
             model.save()
@@ -156,8 +168,8 @@ extension AppModel {
         context.insert(payment)
         payment.debt = debt
         save()
-        let text = borrowed ? String(localized: "Borrowed \(Money.exact(amount)) more on “\(debt.name)”")
-            : String(localized: "Paid \(Money.exact(amount)) extra on “\(debt.name)”")
+        let text = borrowed ? String(localized: "Borrowed \(Money.exact(amount)) more on “\(shownName(of: debt))”")
+            : String(localized: "Paid \(Money.exact(amount)) extra on “\(shownName(of: debt))”")
         registerUndo(borrowed ? String(localized: "Borrow More") : String(localized: "Extra Payment"), notice: text) { model in
             model.context.delete(payment)
             model.save()
@@ -177,6 +189,17 @@ extension AppModel {
             model.save()
             model.notice = nil
         }
+    }
+}
+
+extension [Debt] {
+    /// “Debt 1”, “Debt 2”… by when each was added, so a number stays the same however the list is sorted.
+    var hiddenNames: [PersistentIdentifier: String] {
+        var names: [PersistentIdentifier: String] = [:]
+        for (index, debt) in sorted(by: { $0.createdAt < $1.createdAt }).enumerated() {
+            names[debt.persistentModelID] = String(localized: "Debt \(index + 1)")
+        }
+        return names
     }
 }
 

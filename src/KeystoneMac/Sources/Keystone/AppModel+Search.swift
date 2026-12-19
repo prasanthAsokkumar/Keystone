@@ -55,8 +55,8 @@ extension AppModel {
                                     fields: [warranty.notes], date: warranty.purchased, target: .warranty(warranty.persistentModelID)))
         }
         for debt in fetch(Debt.self) where mayRead(debt.member) {
-            items.append(SearchItem(kind: .debt, title: debt.name, detail: joined([Money.text(debt.balance), debt.member?.name]),
-                                    fields: [debt.notes], target: .debt(debt.persistentModelID)))
+            items.append(SearchItem(kind: .debt, title: shownName(of: debt), detail: joined([Money.text(debt.balance), debt.member?.name]),
+                                    fields: settings.hidesDebtNames ? [] : [debt.notes], target: .debt(debt.persistentModelID)))
         }
         for asset in fetch(Asset.self) where mayRead(asset.member) {
             items.append(SearchItem(kind: .asset, title: asset.name, detail: joined([String(localized: asset.kind.title), asset.institution]),

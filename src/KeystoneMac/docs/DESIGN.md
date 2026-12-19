@@ -76,6 +76,7 @@ reverse. Labels follow GLOSSARY.md (Title Case in English).
 | View | Show/Hide Sidebar | ⌃⌘S | `SidebarCommands()` |
 | | Show/Hide Inspector | ⌃⌘I | Keystone's own (see FIXLOG) |
 | | Show ▸ Everyone, <each member> | ⌥⌘0, ⌥⌘1… | Person view |
+| | Show/Hide Debt Names | ⇧⌘H | “Debt 1” instead of the name, everywhere |
 | | Previous Tab / Next Tab | ⌘[ / ⌘] | |
 | | Show/Hide Toolbar, Customize Toolbar…, Enter Full Screen | system | `ToolbarCommands()` |
 | Go | Handle It | ⌘0 | Keeps ⌘1 … ⌘9 as they were |
