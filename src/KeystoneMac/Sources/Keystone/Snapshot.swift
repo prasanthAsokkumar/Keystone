@@ -51,6 +51,20 @@ enum Snapshot {
             // Cards further down their page, as a whole: medical bills (S-080) and what may be owed to the household (S-081).
             for mode in ["light", "dark"] {
                 if only?.contains("claims") ?? true { await captureCard(ClaimsCard(), "claims", mode, model, to: dir) }
+                if only?.contains("spending") ?? true {
+                    for period in SpendingPeriod.allCases {
+                        await captureCard(SpendingCard(ledger: model.ledger(), period: period), "spending-\(period.rawValue)", mode, model, to: dir)
+                    }
+                }
+                if only?.contains("spending") ?? true {
+                    NSApp.appearance = NSAppearance(named: mode == "light" ? .aqua : .darkAqua)
+                    let tab = model.transactionsTab
+                    model.sidebar = .transactions
+                    model.transactionsTab = .year
+                    try? await Task.sleep(for: .seconds(0.8))
+                    capture(to: "\(dir)/spending-tab-\(mode).png")
+                    model.transactionsTab = tab
+                }
                 if only?.contains("deductible") ?? true {
                     let basics = model.policies.filter { $0.kind == .healthBasic }
                     let kept = basics.map(\.expectedCosts)

@@ -4,7 +4,7 @@ import KeystoneKit
 
 /// M8's checks: the big bills reserve (S-079), medical bills to claim back (S-080), what the household may be
 /// entitled to (S-081), hidden debt names (S-082), retiring early (S-083), the payoff plan (S-084) and the
-/// cheapest deductible (S-085).
+/// cheapest deductible (S-085) and the spending pie (S-086).
 extension SelfTest {
     static func runM8(_ model: AppModel) async {
         reserve(model, today: .today)
@@ -14,6 +14,7 @@ extension SelfTest {
         retireEarly(model, today: .today)
         payoff(model, today: .today)
         deductibles(model, today: .today)
+        spending(model, today: .today)
         model.notice = nil
         model.undoManager?.removeAllActions()
         model.save()
@@ -310,6 +311,28 @@ extension SelfTest {
         papers.forEach(model.context.delete)
         model.context.delete(person)
         model.settings.deductiblesChecked = checked
+        model.save()
+    }
+
+    private static func spending(_ model: AppModel, today: Day) {
+        func split(_ period: SpendingPeriod) -> SpendingSplit {
+            let days = period.days(today: today), ledger = model.ledger(today: today)
+            return SpendingSplit(SpendingSplit.categories(ledger.records, from: days.from, to: days.to),
+                                 ranking: model.spendingRanking(today: today, ledger: ledger))
+        }
+        let before = split(.year)
+        check("S-086 the slices add up to all spending", before.total > 0 && before.slices.reduce(Decimal(0)) { $0 + $1.amount } == before.total)
+        let trip = Entry(summary: "Selftest trip", amount: 90_000, kind: .expense, date: today)
+        trip.category = "Selftest travel"
+        let move = Entry(summary: "Selftest move", amount: 70_000, kind: .transfer, date: today)
+        let later = Entry(summary: "Selftest later", amount: 50_000, kind: .expense, date: today.adding(days: 1))
+        [trip, move, later].forEach(model.context.insert)
+        model.save()
+        let after = split(.year), month = split(.thisMonth)
+        check("S-086 counts what is spent, not transfers or what is planned", after.total == before.total + 90_000, "\(after.total - before.total)")
+        check("S-086 a category has the same color in every period", after.slices.first?.name == "Selftest travel"
+              && after.slices.first?.color == month.slices.first { $0.name == "Selftest travel" }?.color)
+        [trip, move, later].forEach(model.context.delete)
         model.save()
     }
 }

@@ -21204,6 +21204,154 @@
           }
         }
       }
+    },
+    "%@ – %@. Transfers between your accounts and planned payments aren’t counted.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ – %2$@. Überträge zwischen deinen Konten und geplante Zahlungen zählen nicht."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "new",
+            "value": "%1$@ – %2$@. Transfers between your accounts and planned payments aren’t counted."
+          }
+        }
+      }
+    },
+    "%@, %lld times": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@, %2$lld-mal"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "new",
+            "value": "%1$@, %2$lld times"
+          }
+        }
+      }
+    },
+    "%lld more": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld weitere"
+          }
+        }
+      }
+    },
+    "%lld smaller categories": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld kleinere Kategorien"
+          }
+        }
+      }
+    },
+    "Debt repayment": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Schuldentilgung"
+          }
+        }
+      }
+    },
+    "Last 12 Months": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Letzte 12 Monate"
+          }
+        }
+      }
+    },
+    "Last Month": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Letzter Monat"
+          }
+        }
+      }
+    },
+    "Nothing spent between %@ and %@.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Zwischen %1$@ und %2$@ nichts ausgegeben."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "new",
+            "value": "Nothing spent between %1$@ and %2$@."
+          }
+        }
+      }
+    },
+    "Period": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Zeitraum"
+          }
+        }
+      }
+    },
+    "Pie chart of spending by category": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kreisdiagramm der Ausgaben nach Kategorie"
+          }
+        }
+      }
+    },
+    "Show what was paid": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Zeigen, was bezahlt wurde"
+          }
+        }
+      }
+    },
+    "Spent": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ausgegeben"
+          }
+        }
+      }
+    },
+    "This Month": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dieser Monat"
+          }
+        }
+      }
     }
   },
   "version": "1.0"

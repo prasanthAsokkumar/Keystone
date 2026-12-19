@@ -28,6 +28,8 @@ sizes or durations. The plan behind them is `docs/DESIGN.md` (feeling: calm and 
 - `Tone.income`: money in, always with "+". Money out stays `.primary` — a normal month must not look red.
 - `Tone.negative`: below zero, overdue, "Critical", always with a minus sign or a word.
 - `Tone.warning`: due soon, "Watch". Always with a word or icon.
+- `Slices.colors`: the slices of a pie, in this order only (checked for color-blind eyes), `Slices.rest` for the small ones
+  together. Always beside a list with names and amounts; never for status.
 - Every custom color has light, dark and high-contrast values. Never copy a semantic color's value.
 - Text is `.primary` / `.secondary` / `.tertiary`; never a fixed gray, white or black.
 

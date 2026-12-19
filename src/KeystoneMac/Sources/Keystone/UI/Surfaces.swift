@@ -21,3 +21,16 @@ enum Tone {
     /// Soon due, "Watch". 5.4:1 on white, 9:1 on dark.
     static let warning = Color(light: 0xB54708, dark: 0xFDB022, highContrastLight: 0x93370D, highContrastDark: 0xFEC84B)
 }
+
+/// Colors that tell the slices of a chart apart, nothing more (S-086). Their order is what keeps neighbours apart for
+/// color-blind eyes; keep it. Four are faint on white, so a list with names and amounts always goes with them.
+enum Slices {
+    static let colors = [Color(light: 0x257DE0, dark: 0x338CED), Color(light: 0xF47230, dark: 0xE76624),
+                         Color(light: 0x00B894, dark: 0x00A888), Color(light: 0xF2A600, dark: 0xD28E05),
+                         Color(light: 0xEE7FAC, dark: 0xE24D8B), Color(light: 0x008A17, dark: 0x0AAC23),
+                         Color(light: 0x6A4CE2, dark: 0x9887EF), Color(light: 0xEC4647, dark: 0xEB6263)]
+    /// The small ones together.
+    static let rest = Color(light: 0x9A9AA0, dark: 0x7C7C82)
+
+    static func color(_ index: Int?) -> Color { index.map { colors[$0 % colors.count] } ?? rest }
+}

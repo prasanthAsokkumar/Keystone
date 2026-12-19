@@ -924,6 +924,18 @@ Acceptance:
 - [snap] `deductible` and `insurance`, light and dark, English and German.
 Status: done (premiums are worked out from today's with the largest discount allowed, not each insurer's own; insurers aren't compared, only linked)
 
+### S-086 See where the money goes as a pie
+As the user, I see at a glance on the Overview what most of my money is spent on.
+Depends: S-033, S-063
+UX: a card on the Overview after Money: Where the Money Goes. A pie with the total in the middle and, beside it, each category with its
+color, amount and share; This Month, Last Month or Last 12 Months. Pointing at a slice or a row shows it in the middle; a click on a row
+lists what was paid. The same pie is over the list on Transactions ▸ Year, which also counts what is planned.
+Acceptance:
+- [unit] More than 8 categories: 7 and the rest together; a category keeps its color; transfers, borrowed money and planned payments don't count.
+- [selftest] The slices add up to all spending; the same color in every period.
+- [snap] `spending` (three periods and the Year tab) and `overview`, light and dark, English and German.
+Status: done
+
 ## Dropped
 
 - 25-settings-reminders-calendar.png: the member list in Settings repeats the Household page; members are added only there (S-034).

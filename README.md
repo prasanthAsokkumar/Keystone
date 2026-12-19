@@ -82,6 +82,8 @@ Keystone never sends letters or mail and never pays anything. Nothing from the i
 - **Bank statements:** camt.052/053/054, CSV and Revolut PDFs, with categories suggested, transfers between your
   accounts recognised and bookings you already have left out
 - **Year:** month by month for a financial year with any start month; export as CSV or a one-page PDF
+- **Where the money goes:** a pie chart on the Overview for this month, last month or the last 12 months, with the amount per
+  category; click one to see what was paid
 - **Debts:** monthly, at once or interest only, with extra payments, borrowing more and the day each is paid off;
   names are hidden until you show them, so nobody looking on sees who a debt is with
 - **Payoff plan:** how long your debts take and when you are debt-free, what an extra amount each month or once changes,

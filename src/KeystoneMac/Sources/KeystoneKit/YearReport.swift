@@ -19,6 +19,17 @@ public struct YearReport: Sendable {
         /// 0…1 of all spending.
         public let share: Double
         public var id: String { name }
+
+        /// Spending per category, the most first.
+        static func sums(of occurrences: [Occurrence]) -> [Category] {
+            let spending = occurrences.filter { !$0.entry.isIncome }
+            let total = spending.reduce(Decimal(0)) { $0 + $1.amount }
+            var sums: [String: Decimal] = [:]
+            for occurrence in spending { sums[YearReport.category(of: occurrence), default: 0] += occurrence.amount }
+            return sums
+                .map { Category(name: $0.key, amount: $0.value, share: total == 0 ? 0 : ($0.value / total).double) }
+                .sorted { ($0.amount, $1.name) > ($1.amount, $0.name) }
+        }
     }
 
     public let start: Day
@@ -35,6 +46,11 @@ public struct YearReport: Sendable {
 
     public static let uncategorized = "Uncategorized"
 
+    static func category(of occurrence: Occurrence) -> String {
+        let name = occurrence.entry.category.trimmingCharacters(in: .whitespaces)
+        return name.isEmpty ? uncategorized : name
+    }
+
     /// Transfers and borrowed money are neither earned nor spent. Times after `today` count as planned.
     public static func build(_ entries: [EntryRecord], startYear: Int, startMonth: Int, today: Day) -> YearReport {
         let start = Day(startYear, startMonth, 1)
@@ -50,16 +66,7 @@ public struct YearReport: Sendable {
                          expenses: spent.filter { $0.date <= today }.reduce(0) { $0 + $1.amount },
                          planned: spent.filter { $0.date > today }.reduce(0) { $0 + $1.amount })
         }
-        let spending = occurrences.filter { !$0.entry.isIncome }
-        let total = spending.reduce(Decimal(0)) { $0 + $1.amount }
-        var sums: [String: Decimal] = [:]
-        for occurrence in spending {
-            let name = occurrence.entry.category.trimmingCharacters(in: .whitespaces)
-            sums[name.isEmpty ? uncategorized : name, default: 0] += occurrence.amount
-        }
-        let categories = sums
-            .map { Category(name: $0.key, amount: $0.value, share: total == 0 ? 0 : ($0.value / total).double) }
-            .sorted { ($0.amount, $1.name) > ($1.amount, $0.name) }
+        let categories = Category.sums(of: occurrences)
         return YearReport(start: start, months: months, categories: categories, occurrences: occurrences)
     }
 }

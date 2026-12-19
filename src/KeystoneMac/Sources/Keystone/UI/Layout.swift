@@ -47,6 +47,8 @@ enum Layout {
     static let popoverWidth: CGFloat = 320
     /// A chart inside a dashboard card.
     static let chartHeight: CGFloat = 240
+    /// The dot that says which slice a row belongs to.
+    static let swatchSize: CGFloat = 10
     /// The narrow right column of a two-column dashboard (Taxes: estimate and papers).
     static let asideWidth: CGFloat = 320
     /// Sheets: one short task (Add Account) and a review list (Import Bank Statement).

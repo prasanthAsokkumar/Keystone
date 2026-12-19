@@ -101,15 +101,24 @@ struct MonthChart: View {
 
 /// Spending per category, biggest first, with its share of all spending.
 struct CategoriesCard: View {
+    @Environment(AppModel.self) private var model
     let report: YearReport
+    @State private var pointed: String?
 
     var body: some View {
+        let split = SpendingSplit(report.categories, ranking: model.spendingRanking())
         DashboardCard("Where the Money Goes") {
+            if !split.slices.isEmpty {
+                SpendingPie(split: split, pointed: $pointed, label: "Expenses")
+                    .frame(height: Layout.chartHeight)
+                    .frame(maxWidth: .infinity)
+            }
             VStack(alignment: .leading, spacing: Space.md) {
                 ForEach(report.categories) { category in
                     VStack(alignment: .leading, spacing: Space.xs) {
-                        HStack(alignment: .firstTextBaseline) {
-                            Text(category.name == YearReport.uncategorized ? String(localized: "Uncategorized") : Categories.display(category.name))
+                        HStack {
+                            Swatch(color: split.slices.first { $0.name == category.name }?.color)
+                            Text(category.title)
                                 .lineLimit(1)
                             Spacer()
                             Text(Money.text(category.amount)).monospacedDigit()
@@ -148,7 +157,7 @@ struct YearSummaryPage: View {
             VStack(spacing: Space.xs) {
                 ForEach(report.categories.prefix(14)) { category in
                     HStack {
-                        Text(category.name == YearReport.uncategorized ? String(localized: "Uncategorized") : Categories.display(category.name))
+                        Text(category.title)
                         Spacer()
                         Text(Money.text(category.amount)).monospacedDigit()
                         Text(category.share.formatted(.percent.precision(.fractionLength(0))))

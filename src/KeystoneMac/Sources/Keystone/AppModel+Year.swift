@@ -17,6 +17,12 @@ extension AppModel {
                          startMonth: settings.financialYearStartMonth, today: today)
     }
 
+    /// All categories, the most spent in the last 12 months first: gives each its color on every pie (S-086).
+    func spendingRanking(today: Day = .today, ledger: Ledger? = nil) -> [String] {
+        let days = SpendingPeriod.year.days(today: today)
+        return SpendingSplit.categories((ledger ?? self.ledger(today: today)).records, from: days.from, to: days.to).map(\.name)
+    }
+
     /// "2026", or "2026/27" for a year that doesn't start in January.
     func yearLabel(_ report: YearReport) -> String {
         report.start.month == 1 ? String(report.start.year)

@@ -157,6 +157,7 @@ extension Categories {
         "Groceries": "Groceries", "Transport": "Transport", "Subscriptions": "Subscriptions", "Taxes": "Taxes",
         "Pillar 3a": "Pillar 3a", "Pension fund buy-in": "Pension fund buy-in", "Childcare": "Childcare",
         "Medical costs": "Medical costs", "Donations": "Donations", "Other": "Other",
+        "Debt repayment": "Debt repayment",
         "Salary": "Salary", "Freelance": "Freelance", "Investments": "Investments",
     ]
 

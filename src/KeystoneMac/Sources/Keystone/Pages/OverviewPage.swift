@@ -56,6 +56,9 @@ struct OverviewPage: View {
                 .gridProbe("money-empty", area: "overview"))
             }
             return AnyView(MoneyCard(ledger: ledger, openAccounts: openAccounts))
+        case "spending":
+            guard ledger.entries.contains(where: { $0.kind == .expense }) else { return nil }
+            return AnyView(SpendingCard(ledger: ledger).gridProbe("spending", area: "overview"))
         case "pillar3a":
             guard let suggestion = model.monthEndPillar3a() else { return nil }
             return AnyView(MonthEndPillar3aCard(member: suggestion.member, amount: suggestion.amount, leftOver: suggestion.leftOver)
