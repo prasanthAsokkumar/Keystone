@@ -13,6 +13,7 @@ struct SpendingCard: View {
         let days = period.days(today: ledger.today)
         let split = SpendingSplit(SpendingSplit.categories(ledger.records, from: days.from, to: days.to),
                                   ranking: model.spendingRanking(today: ledger.today, ledger: ledger))
+        let items = SpendingItems(records: ledger.records, from: days.from, to: days.to)
         DashboardCard("Where the Money Goes") {
             Picker("Period", selection: $period) {
                 ForEach(SpendingPeriod.allCases, id: \.self) { Text($0.title).tag($0) }
@@ -25,13 +26,11 @@ struct SpendingCard: View {
                 Text("Nothing spent between \(Formats.date(days.from)) and \(Formats.date(days.to)).").foregroundStyle(.secondary)
             } else {
                 HStack(alignment: .center, spacing: Space.xxl) {
-                    SpendingPie(split: split, pointed: $pointed)
+                    SpendingPie(split: split, pointed: $pointed) { items.of($0) }
                         .frame(width: Layout.chartHeight, height: Layout.chartHeight)
                     VStack(spacing: 0) {
                         ForEach(split.slices) { slice in
-                            SliceRow(slice: slice, pointed: $pointed) {
-                                slice.name.map { SpendingSplit.payments(ledger.records, in: $0, from: days.from, to: days.to) } ?? []
-                            }
+                            SliceRow(slice: slice, pointed: $pointed) { items.of(slice) }
                         }
                     }
                 }
@@ -68,6 +67,25 @@ extension SpendingSplit.Slice {
     var percent: String { share < 0.005 ? "<1%" : share.formatted(.percent.precision(.fractionLength(0))) }
 }
 
+/// What was paid, for the list a click opens.
+struct SpendingItems {
+    struct Group: Identifiable {
+        let category: YearReport.Category
+        let payments: [SpendingSplit.Payment]
+        var id: String { category.name }
+    }
+
+    let records: [EntryRecord]
+    let from, to: Day
+
+    /// The payments of a slice; the small ones together have a group each.
+    func of(_ slice: SpendingSplit.Slice) -> [Group] { slice.categories.map(of) }
+
+    func of(_ category: YearReport.Category) -> Group { Group(category: category, payments: payments(category.name)) }
+
+    private func payments(_ name: String) -> [SpendingSplit.Payment] { SpendingSplit.payments(records, in: name, from: from, to: to) }
+}
+
 /// The dot that ties a row to its slice.
 struct Swatch: View {
     let color: Int?
@@ -84,6 +102,11 @@ struct SpendingPie: View {
     @Binding var pointed: String?
     /// What the total is.
     var label: LocalizedStringResource = "Spent"
+    /// What a click on a slice lists.
+    let items: (SpendingSplit.Slice) -> [SpendingItems.Group]
+    @State private var opened: SpendingSplit.Slice?
+    /// Where it was clicked, for the popover's arrow.
+    @State private var anchor = UnitPoint.center
 
     /// The hole, as a part of the radius: room for an amount like CHF 120'000.
     private static let hole = 0.62
@@ -110,6 +133,12 @@ struct SpendingPie: View {
                 Color.clear.contentShape(.rect).onContinuousHover { phase in
                     if case .active(let point) = phase { pointed = self.slice(at: point, in: space.size)?.id } else { pointed = nil }
                 }
+                .onTapGesture { point in
+                    anchor = UnitPoint(x: point.x / max(space.size.width, 1), y: point.y / max(space.size.height, 1))
+                    opened = self.slice(at: point, in: space.size)
+                }
+                .pointerStyle(slice == nil ? nil : .link)
+                .popover(item: $opened, attachmentAnchor: .point(anchor)) { SpendingDetails(title: $0.title, amount: $0.amount, groups: items($0)) }
             }
         }
         .accessibilityElement(children: .ignore)
@@ -130,11 +159,10 @@ struct SpendingPie: View {
 private struct SliceRow: View {
     let slice: SpendingSplit.Slice
     @Binding var pointed: String?
-    let payments: () -> [(name: String, times: Int, amount: Decimal)]
-    @State private var isOpen = false
+    let items: () -> [SpendingItems.Group]
 
     var body: some View {
-        Button { isOpen = true } label: {
+        SpendingButton(title: slice.title, amount: slice.amount, items: items) {
             HStack(spacing: Space.sm) {
                 Swatch(color: slice.color)
                 Text(slice.title).lineLimit(1)
@@ -144,52 +172,80 @@ private struct SliceRow: View {
                     .frame(width: Layout.yearLabelWidth, alignment: .trailing)
             }
             .padding(.vertical, Space.xs)
-            .contentShape(.rect)
         }
-        .buttonStyle(.plain)
-        .hoverFill()
         .onHover { pointed = $0 ? slice.id : pointed == slice.id ? nil : pointed }
-        .help("Show what was paid")
-        .accessibilityElement(children: .combine)
-        .popover(isPresented: $isOpen, arrowEdge: .trailing) { SliceDetails(slice: slice, payments: payments()) }
     }
 }
 
-/// The biggest payments of a category, or the small categories that share a slice.
-private struct SliceDetails: View {
-    let slice: SpendingSplit.Slice
-    let payments: [(name: String, times: Int, amount: Decimal)]
-    private static let most = 10
+/// A row that opens the list of what was paid.
+struct SpendingButton<Content: View>: View {
+    let title: String
+    let amount: Decimal
+    let items: () -> [SpendingItems.Group]
+    @ViewBuilder let content: Content
+    @State private var isOpen = false
 
     var body: some View {
-        let lines = slice.name == nil ? slice.parts.map { ($0.title, $0.amount) }
-            : payments.map { ($0.times > 1 ? String(localized: "\($0.name), \($0.times) times") : $0.name, $0.amount) }
-        VStack(alignment: .leading, spacing: Space.sm) {
+        Button { isOpen = true } label: { content.contentShape(.rect) }
+            .buttonStyle(.plain)
+            .hoverFill()
+            .help("Show what was paid")
+            .accessibilityElement(children: .combine)
+            .popover(isPresented: $isOpen, arrowEdge: .trailing) { SpendingDetails(title: title, amount: amount, groups: items()) }
+    }
+}
+
+/// Everything paid in a category, or in each of the small categories that share a slice.
+struct SpendingDetails: View {
+    let title: String
+    let amount: Decimal
+    let groups: [SpendingItems.Group]
+
+    private static let linesBeforeScrolling = 8
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: Space.md) {
             HStack {
-                Text(slice.title).font(.headline)
+                Text(title).font(.headline)
                 Spacer()
-                Text(Money.text(slice.amount)).font(.headline).monospacedDigit()
+                Text(Money.exact(amount)).font(.headline).monospacedDigit()
             }
             Divider()
-            ForEach(Array(lines.prefix(Self.most).enumerated()), id: \.offset) { _, line in
-                HStack {
-                    Text(line.0).lineLimit(1)
-                    Spacer(minLength: Space.md)
-                    Text(Money.exact(line.1)).monospacedDigit()
-                }
-                .accessibilityElement(children: .combine)
-            }
-            if lines.count > Self.most {
-                let rest = lines.dropFirst(Self.most)
-                HStack {
-                    Text("\(rest.count) more")
-                    Spacer(minLength: Space.md)
-                    Text(Money.exact(rest.reduce(Decimal(0)) { $0 + $1.1 })).monospacedDigit()
-                }
-                .foregroundStyle(.secondary)
+            // As tall as its lines, and scrolls when there are many.
+            if groups.reduce(0, { $0 + $1.payments.count }) + (groups.count > 1 ? groups.count : 0) > Self.linesBeforeScrolling {
+                ScrollView { lines.padding(.trailing, Space.md) }.frame(height: Layout.popoverListHeight)
+            } else {
+                lines
             }
         }
         .padding(Space.lg)
         .frame(width: Layout.popoverWidth)
+        .fixedSize(horizontal: false, vertical: true)
+    }
+
+    private var lines: some View {
+        VStack(alignment: .leading, spacing: Space.sm) {
+            ForEach(groups) { group in
+                if groups.count > 1 {
+                    line(Text(group.category.title).fontWeight(.medium), group.category.amount).padding(.top, group.id == groups.first?.id ? 0 : Space.sm)
+                }
+                ForEach(Array(group.payments.enumerated()), id: \.offset) { _, payment in
+                    VStack(alignment: .leading, spacing: 0) {
+                        line(Text(payment.name.isEmpty ? group.category.title : payment.name), payment.amount)
+                        Text(payment.times > 1 ? String(localized: "\(payment.times) times, last on \(Formats.date(payment.last))") : Formats.date(payment.last))
+                            .font(.callout).foregroundStyle(.secondary).monospacedDigit()
+                    }
+                    .accessibilityElement(children: .combine)
+                }
+            }
+        }
+    }
+
+    private func line(_ name: Text, _ amount: Decimal) -> some View {
+        HStack(alignment: .firstTextBaseline) {
+            name.lineLimit(2)
+            Spacer(minLength: Space.md)
+            Text(Money.exact(amount)).monospacedDigit()
+        }
     }
 }

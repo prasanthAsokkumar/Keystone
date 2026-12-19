@@ -69,5 +69,6 @@ struct SpendingSplitTests {
                        expense(2, "Shop", "Groceries", 90, Day(2026, 11, 3))]
         let paid = SpendingSplit.payments(entries, in: "Rent", from: Day(2026, 10, 1), to: today)
         #expect(paid.map(\.name) == ["Rent", "Garage"] && paid.map(\.times) == [3, 1] && paid.map(\.amount) == [6_000, 150])
+        #expect(paid.map(\.last) == [Day(2026, 12, 1), Day(2026, 11, 3)])
     }
 }

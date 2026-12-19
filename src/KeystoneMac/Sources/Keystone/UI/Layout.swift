@@ -45,6 +45,8 @@ enum Layout {
     static let amountFieldWidth: CGFloat = 96
     /// A popover with one value (Match Bank Balance).
     static let popoverWidth: CGFloat = 320
+    /// A list in a popover scrolls beyond this height.
+    static let popoverListHeight: CGFloat = 360
     /// A chart inside a dashboard card.
     static let chartHeight: CGFloat = 240
     /// The dot that says which slice a row belongs to.

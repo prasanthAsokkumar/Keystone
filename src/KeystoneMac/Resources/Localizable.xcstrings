@@ -21221,32 +21221,6 @@
         }
       }
     },
-    "%@, %lld times": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "%1$@, %2$lld-mal"
-          }
-        },
-        "en": {
-          "stringUnit": {
-            "state": "new",
-            "value": "%1$@, %2$lld times"
-          }
-        }
-      }
-    },
-    "%lld more": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "%lld weitere"
-          }
-        }
-      }
-    },
     "%lld smaller categories": {
       "localizations": {
         "de": {
@@ -21349,6 +21323,22 @@
           "stringUnit": {
             "state": "translated",
             "value": "Dieser Monat"
+          }
+        }
+      }
+    },
+    "%lld times, last on %@": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "new",
+            "value": "%1$lld times, last on %2$@"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$lld Mal, zuletzt am %2$@"
           }
         }
       }

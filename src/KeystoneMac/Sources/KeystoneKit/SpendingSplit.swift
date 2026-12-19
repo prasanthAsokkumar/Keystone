@@ -26,6 +26,10 @@ public struct SpendingSplit: Sendable, Equatable {
         /// What is in the small ones together.
         public let parts: [YearReport.Category]
         public var id: String { name ?? "" }
+        /// What it is made of: itself, or the small ones.
+        public var categories: [YearReport.Category] {
+            name.map { [YearReport.Category(name: $0, amount: amount, share: share)] } ?? parts
+        }
     }
 
     /// As many colors as can be told apart side by side.
@@ -67,10 +71,19 @@ public struct SpendingSplit: Sendable, Equatable {
         YearReport.Category.sums(of: spending(entries, from: from, to: to))
     }
 
+    /// Something paid, once or several times.
+    public struct Payment: Sendable, Equatable {
+        public let name: String
+        public let times: Int
+        public let amount: Decimal
+        /// The only or the latest time.
+        public let last: Day
+    }
+
     /// What was paid in one category, the same thing paid several times as one line, the most first.
-    public static func payments(_ entries: [EntryRecord], in category: String, from: Day, to: Day) -> [(name: String, times: Int, amount: Decimal)] {
+    public static func payments(_ entries: [EntryRecord], in category: String, from: Day, to: Day) -> [Payment] {
         Dictionary(grouping: spending(entries, from: from, to: to).filter { YearReport.category(of: $0) == category }, by: \.entry.description)
-            .map { (name: $0.key, times: $0.value.count, amount: $0.value.reduce(Decimal(0)) { $0 + $1.amount }) }
+            .map { Payment(name: $0.key, times: $0.value.count, amount: $0.value.reduce(Decimal(0)) { $0 + $1.amount }, last: $0.value.map(\.date).max()!) }
             .sorted { ($0.amount, $1.name) > ($1.amount, $0.name) }
     }
 

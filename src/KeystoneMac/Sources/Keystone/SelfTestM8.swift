@@ -322,6 +322,16 @@ extension SelfTest {
         }
         let before = split(.year)
         check("S-086 the slices add up to all spending", before.total > 0 && before.slices.reduce(Decimal(0)) { $0 + $1.amount } == before.total)
+        let days = SpendingPeriod.year.days(today: today)
+        let items = SpendingItems(records: model.ledger().records, from: days.from, to: days.to)
+        check("S-086 a click on a slice lists everything in it", before.slices.allSatisfy { slice in
+            items.of(slice).flatMap(\.payments).reduce(Decimal(0)) { $0 + $1.amount } == slice.amount
+        })
+        let report = model.yearReport()
+        let ofYear = SpendingItems(records: model.ledger().records, from: report.start, to: report.end)
+        check("S-086 the Year tab lists everything in a category, planned too", report.categories.allSatisfy { category in
+            ofYear.of(category).payments.reduce(Decimal(0)) { $0 + $1.amount } == category.amount
+        })
         let trip = Entry(summary: "Selftest trip", amount: 90_000, kind: .expense, date: today)
         trip.category = "Selftest travel"
         let move = Entry(summary: "Selftest move", amount: 70_000, kind: .transfer, date: today)

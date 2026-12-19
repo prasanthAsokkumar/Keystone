@@ -57,6 +57,12 @@ enum Snapshot {
                     }
                 }
                 if only?.contains("spending") ?? true {
+                    let days = SpendingPeriod.year.days(today: .today), records = model.ledger().records
+                    let groups = SpendingSplit.categories(records, from: days.from, to: days.to).map(SpendingItems(records: records, from: days.from, to: days.to).of)
+                    if let most = groups.max(by: { $0.payments.count < $1.payments.count }) {
+                        await captureCard(SpendingDetails(title: most.category.title, amount: most.category.amount, groups: [most]), "spending-items", mode, model, to: dir)
+                    }
+                    await captureCard(SpendingDetails(title: "All", amount: groups.reduce(0) { $0 + $1.category.amount }, groups: groups), "spending-groups", mode, model, to: dir)
                     NSApp.appearance = NSAppearance(named: mode == "light" ? .aqua : .darkAqua)
                     let tab = model.transactionsTab
                     model.sidebar = .transactions

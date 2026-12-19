@@ -107,29 +107,31 @@ struct CategoriesCard: View {
 
     var body: some View {
         let split = SpendingSplit(report.categories, ranking: model.spendingRanking())
+        let items = SpendingItems(records: model.ledger().records, from: report.start, to: report.end)
         DashboardCard("Where the Money Goes") {
             if !split.slices.isEmpty {
-                SpendingPie(split: split, pointed: $pointed, label: "Expenses")
+                SpendingPie(split: split, pointed: $pointed, label: "Expenses") { items.of($0) }
                     .frame(height: Layout.chartHeight)
                     .frame(maxWidth: .infinity)
             }
             VStack(alignment: .leading, spacing: Space.md) {
                 ForEach(report.categories) { category in
-                    VStack(alignment: .leading, spacing: Space.xs) {
-                        HStack {
-                            Swatch(color: split.slices.first { $0.name == category.name }?.color)
-                            Text(category.title)
-                                .lineLimit(1)
-                            Spacer()
-                            Text(Money.text(category.amount)).monospacedDigit()
-                            Text(category.share.formatted(.percent.precision(.fractionLength(0))))
-                                .font(.callout).foregroundStyle(.secondary).monospacedDigit()
-                                .frame(width: Layout.yearLabelWidth, alignment: .trailing)
+                    SpendingButton(title: category.title, amount: category.amount, items: { [items.of(category)] }) {
+                        VStack(alignment: .leading, spacing: Space.xs) {
+                            HStack {
+                                Swatch(color: split.slices.first { $0.name == category.name }?.color)
+                                Text(category.title)
+                                    .lineLimit(1)
+                                Spacer()
+                                Text(Money.text(category.amount)).monospacedDigit()
+                                Text(category.share.formatted(.percent.precision(.fractionLength(0))))
+                                    .font(.callout).foregroundStyle(.secondary).monospacedDigit()
+                                    .frame(width: Layout.yearLabelWidth, alignment: .trailing)
+                            }
+                            ProgressView(value: category.share)
+                                .accessibilityHidden(true)
                         }
-                        ProgressView(value: category.share)
-                            .accessibilityHidden(true)
                     }
-                    .accessibilityElement(children: .combine)
                 }
             }
         }
