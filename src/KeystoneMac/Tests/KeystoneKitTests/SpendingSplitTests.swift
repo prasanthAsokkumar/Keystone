@@ -12,9 +12,13 @@ struct SpendingSplitTests {
     }
 
     @Test func periodsEndTodayAtTheLatest() {
-        #expect(SpendingPeriod.thisMonth.days(today: today) == (Day(2026, 12, 1), today))
-        #expect(SpendingPeriod.lastMonth.days(today: today) == (Day(2026, 11, 1), Day(2026, 11, 30)))
-        #expect(SpendingPeriod.year.days(today: today) == (Day(2025, 12, 20), today))
+        func days(_ period: SpendingPeriod) -> [Day] {
+            let days = period.days(today: today)
+            return [days.from, days.to]
+        }
+        #expect(days(.thisMonth) == [Day(2026, 12, 1), today])
+        #expect(days(.lastMonth) == [Day(2026, 11, 1), Day(2026, 11, 30)])
+        #expect(days(.year) == [Day(2025, 12, 20), today])
     }
 
     @Test func countsSpendingOnly() {
