@@ -106,6 +106,23 @@ class CoreTest {
         assert(!visit.copy(end = start).isPossible() && !moved.copy(lastDay = today.minusDays(1)).isPossible())
     }
 
+    @Test fun theShoppingListChangesBeforeTheMacHasIt() {
+        val sofa = Snapshot.Wish("sofa", "Neues Sofa", "home", BigDecimal(1890))
+        val list = snapshot.copy(shopping = listOf(sofa))
+        val milk = Change(Change.Kind.shopping, title = "Milch")
+        val added = list.applying(listOf(milk, Change(Change.Kind.shopping, title = " neues  SOFA "))).shopping!!
+        assertEquals(listOf("sofa", milk.id), added.map { it.id })
+        assertEquals("Anna Meier", added[1].addedBy)
+        val done = list.applying(listOf(milk, Change(Change.Kind.shoppingBought, today, milk.id), Change(Change.Kind.shoppingDeleted, target = "sofa"),
+            Change(Change.Kind.shopping, title = "milch"))).shopping!!
+        assertEquals(listOf(today, null), done.map { it.boughtOn })
+        val changed = list.applying(listOf(Change(Change.Kind.shoppingChanged, target = "sofa", title = "Ecksofa", category = "home", notes = "Grau"),
+            Change(Change.Kind.shoppingBought, target = "sofa"))).shopping!!.single()
+        assertEquals(sofa.copy(name = "Ecksofa", price = null, notes = "Grau"), changed)
+        // An older Mac sends no list.
+        assertNull(snapshot.applying(listOf(Change(Change.Kind.shoppingDeleted, target = "x"))).shopping)
+    }
+
     @Test fun aWholeDayStaysTheSameDayAbroad() {
         val midnight = today.atStartOfDay(ZoneId.of("Europe/Zurich")).toInstant()
         val fair = Snapshot.Meeting("fair", "Fair", "", midnight, midnight, true, firstDay = today, lastDay = today)

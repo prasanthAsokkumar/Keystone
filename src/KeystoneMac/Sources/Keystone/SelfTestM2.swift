@@ -8,7 +8,7 @@ import KeystoneKit
 extension SelfTest {
     static func runM2(_ model: AppModel) async {
         // S-010 Places and tabs
-        check("S-010 the sidebar has fifteen places", SidebarItem.allCases.count == 15)
+        check("S-010 the sidebar has sixteen places", SidebarItem.allCases.count == 16)
         let shortcuts = SidebarItem.allCases.map { "\($0.shortcut.key.character)\($0.shortcut.modifiers.rawValue)" }
         check("S-010 every place has its own Go shortcut", Set(shortcuts).count == shortcuts.count)
         model.show(.dates)

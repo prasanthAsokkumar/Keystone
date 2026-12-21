@@ -938,6 +938,18 @@ Acceptance:
 - [snap] `spending` (three periods and the Year tab) and `overview`, light and dark, English and German.
 Status: done
 
+### S-087 One shopping list for the whole household
+As anyone in the household, I put on one list what we need, from milk to a new sofa or a baby stroller, and tick it when I bought it.
+Depends: S-040, S-072, S-073, S-074
+UX: a sidebar place Shopping (⌃⌘6). A row above the list like the Agenda's: type, Return, type the next one. Sections by group; the
+name decides the group unless one is chosen. Name, group, price and note in a popover beside the item. Bought items move to the
+bottom, can be put back, and go together with Remove All. On the phones a tab Shopping; Contracts moved in with Documents.
+Acceptance:
+- [unit] German and English names find their group; the same thing in other capitals or accents counts as one; phones show their own changes at once.
+- [selftest] A member sees and changes everybody's items, on the Mac and from the phone; sent twice, an item is there once; Undo.
+- [snap] `shopping` and `shopping-form`, light and dark, English and German; both phones.
+Status: done
+
 ## Dropped
 
 - 25-settings-reminders-calendar.png: the member list in Settings repeats the Household page; members are added only there (S-034).

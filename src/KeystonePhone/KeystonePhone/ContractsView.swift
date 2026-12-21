@@ -37,6 +37,7 @@ struct ContractsView: View {
             .navigationTitle("Contracts")
             .refreshable { await store.sync() }
             .phoneToolbar()
+            .toolbar { PapersPicker(store: store) }
         }
     }
 }

@@ -93,6 +93,7 @@ enum SeedData {
         insertMedicines(into: model, today: today, members: [lukas, anna, sofia])
         insertWork(into: model, today: today, members: [lukas, anna])
         insertTasks(into: model, today: today, members: [lukas, anna, sofia])
+        insertShopping(into: model, today: today, members: [lukas, anna, sofia])
         insertAppointments(into: model, today: today, members: [lukas, anna, sofia])
         insertNotes(into: model)
         insertMoneyToFind(into: model, today: today, members: [lukas, anna])
@@ -210,6 +211,25 @@ enum SeedData {
         let done = TaskItem(title: "Book the winter tyre change", due: today.adding(days: -10))
         done.completedOn = today.adding(days: -12)
         [plants, taxReturn, passport, done].forEach(model.context.insert)
+        model.save()
+    }
+
+    /// Everybody adds to it: the week's food, and a sofa and a stroller to look for.
+    static func insertShopping(into model: AppModel, today: Day, members: [Member]) {
+        let (lukas, anna, sofia) = (members[0].name, members[1].name, members[2].name)
+        let list: [(String, ShoppingGroup, String, Decimal?, String, Int?)] = [
+            ("2 l milk", .groceries, anna, nil, "", nil), ("Bread", .groceries, lukas, nil, "", nil), ("Apples", .groceries, sofia, nil, "The red ones", nil),
+            ("Dishwasher tablets", .supplies, anna, nil, "", nil), ("Baby stroller", .children, anna, 650, "Second-hand is fine", nil),
+            ("New sofa", .home, lukas, 1_890, "Grey, at most 220 cm wide", nil), ("Winter boots", .clothes, sofia, 120, "Size 36", nil),
+            ("Coffee", .groceries, lukas, nil, "", 1), ("Batteries", .supplies, anna, nil, "AA", 3),
+        ]
+        for (index, (name, group, who, price, notes, daysAgo)) in list.enumerated() {
+            let item = ShoppingItem(name: name, group: group)
+            model.context.insert(item)
+            (item.addedBy, item.price, item.notes) = (who, price, notes)
+            item.boughtOn = daysAgo.map { today.adding(days: -$0) }
+            item.createdAt = Date.now.addingTimeInterval(Double(index - list.count) * 60)
+        }
         model.save()
     }
 

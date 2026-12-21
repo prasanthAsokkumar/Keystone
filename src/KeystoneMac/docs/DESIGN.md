@@ -81,7 +81,7 @@ reverse. Labels follow GLOSSARY.md (Title Case in English).
 | | Show/Hide Toolbar, Customize Toolbar…, Enter Full Screen | system | `ToolbarCommands()` |
 | Go | Handle It | ⌘0 | Keeps ⌘1 … ⌘9 as they were |
 | | Overview, Transactions, Debts, Retirement, Planning, Documents, Insurance, Taxes, Contracts & Dates | ⌘1 … ⌘9 | Sidebar order |
-| | Household, Agenda, Notes, Assets, Net Worth | ⌃⌘1 … ⌃⌘5 | Assets and Net Worth came later, so the others kept theirs |
+| | Household, Agenda, Notes, Assets, Net Worth, Shopping | ⌃⌘1 … ⌃⌘6 | the last three came later, so the others kept theirs |
 | Item | Handle It ▸ Cancel, Query a Bill, Pay in Instalments, Claim on a Warranty, More Time for the Tax Return | | The same menu as New Case on Cases (S-066) |
 | | Edit | ⌘E or Return | Acts on the selection on any page |
 | | Mark Paid / Mark Done | ⌘K | Bills, instalments, tasks |

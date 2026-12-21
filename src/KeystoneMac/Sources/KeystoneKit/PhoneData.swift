@@ -48,7 +48,8 @@ public struct PhoneReply: Codable, Sendable {
 
 /// Something done on the phone. The Mac applies each id once, however often it arrives.
 public struct PhoneChange: Codable, Equatable, Identifiable, Sendable {
-    public enum Kind: String, Codable, Sendable { case expense, task, taskDone, billPaid, scan, appointment, appointmentChanged, appointmentDeleted }
+    public enum Kind: String, Codable, Sendable { case expense, task, taskDone, billPaid, scan, appointment, appointmentChanged, appointmentDeleted
+        case shopping, shoppingChanged, shoppingBought, shoppingDeleted }
     public var id = UUID()
     public var kind: Kind
     /// The day it happened: the expense's date, the day a bill was paid or a task done; a new task's due day; an
@@ -109,6 +110,9 @@ public struct PhoneSnapshot: Codable, Equatable, Sendable {
     public var categories: [String] = []
     /// Whether the Mac takes appointments from the phone: one older than S-076 says nothing.
     public var takesAppointments: Bool?
+    /// The household's shopping list, the same on every phone: open items, then those bought lately. nil from a Mac older than S-087,
+    /// which can't read its changes either.
+    public var shopping: [Wish]?
 
     public init(madeAt: Date, person: String, isAdmin: Bool) {
         self.madeAt = madeAt
@@ -191,6 +195,14 @@ public struct PhoneSnapshot: Codable, Equatable, Sendable {
         public func time(calendar: Calendar = .current) -> AppointmentTime {
             AppointmentTime(start: isAllDay ? firstDay?.date(calendar: calendar) ?? start : start,
                             end: isAllDay ? lastDay?.date(calendar: calendar) ?? end : end, isAllDay: isAllDay)
+        }
+    }
+
+    public struct Wish: Codable, Equatable, Identifiable, Sendable {
+        /// `group` is a `ShoppingGroup`, as text so one added later still reads.
+        public var id: String, name: String, group: String, price: Decimal?, notes: String?, addedBy: String?, boughtOn: Day?
+        public init(id: String, name: String, group: String, price: Decimal? = nil, notes: String? = nil, addedBy: String? = nil, boughtOn: Day? = nil) {
+            self.id = id; self.name = name; self.group = group; self.price = price; self.notes = notes; self.addedBy = addedBy; self.boughtOn = boughtOn
         }
     }
 
@@ -283,6 +295,22 @@ extension PhoneSnapshot {
                 result.appointments[index] = result.meeting(result.appointments[index].id, change, time, owner: owner)
             case .appointmentDeleted:
                 result.appointments.removeAll { $0.id == change.target }
+            case .shopping:
+                let name = change.title ?? ""
+                guard result.shopping?.contains(where: { $0.boughtOn == nil && Shopping.key($0.name) == Shopping.key(name) }) == false else { continue }
+                result.shopping?.append(Wish(id: id, name: name, group: change.category ?? ShoppingGroup.guess(name).rawValue, price: change.amount,
+                                             notes: change.notes, addedBy: person.isEmpty ? nil : person))
+            case .shoppingChanged:
+                guard let index = result.shopping?.firstIndex(where: { $0.id == change.target }) else { continue }
+                result.shopping?[index].name = change.title ?? ""
+                result.shopping?[index].group = change.category ?? ShoppingGroup.guess(change.title ?? "").rawValue
+                result.shopping?[index].price = change.amount
+                result.shopping?[index].notes = change.notes
+            case .shoppingBought:
+                guard let index = result.shopping?.firstIndex(where: { $0.id == change.target }) else { continue }
+                result.shopping?[index].boughtOn = change.day
+            case .shoppingDeleted:
+                result.shopping?.removeAll { $0.id == change.target }
             }
         }
         return result

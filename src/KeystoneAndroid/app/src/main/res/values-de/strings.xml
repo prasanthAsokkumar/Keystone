@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<resources>
+<resources xmlns:tools="http://schemas.android.com/tools">
     <string name="today">Heute</string>
     <string name="documents">Dokumente</string>
     <string name="contracts">Verträge</string>
@@ -194,4 +194,25 @@
     <string name="remind_60">1 Stunde vorher</string>
     <string name="remind_1440">1 Tag vorher</string>
     <string name="remind_2880">2 Tage vorher</string>
+    <string name="shopping">Einkaufen</string>
+    <string name="nothing_to_buy">Nichts zu kaufen</string>
+    <string name="nothing_to_buy_text">Alle im Haushalt sehen, was du hier hinzufügst.</string>
+    <string name="old_mac_shopping">Aktualisiere Keystone auf dem Mac, um die Einkaufsliste zu nutzen.</string>
+    <string name="shopping_hint">Etwas hinzufügen, z.B. 2 l Milch</string>
+    <string name="add_to_shopping">Auf die Einkaufsliste</string>
+    <string name="shopping_item">Artikel</string>
+    <string name="shopping_name">Was, zum Beispiel Neues Sofa</string>
+    <string name="shopping_notes" tools:ignore="Typos">Marke, Grösse, wo</string>
+    <string name="about_price">Preis in CHF, etwa</string>
+    <string name="bought">Gekauft</string>
+    <string name="mark_bought">Als gekauft markieren</string>
+    <string name="put_back">Wieder auf die Liste setzen</string>
+    <string name="delete_item">Artikel löschen</string>
+    <string name="group">Gruppe</string>
+    <string name="group_by_name">Nach Name</string>
+    <string name="group_supplies">Haushaltsartikel</string>
+    <string name="group_children">Baby &amp; Kinder</string>
+    <string name="group_home">Möbel &amp; Geräte</string>
+    <string name="group_clothes">Kleider &amp; Schuhe</string>
+    <string name="group_other">Sonstiges</string>
 </resources>

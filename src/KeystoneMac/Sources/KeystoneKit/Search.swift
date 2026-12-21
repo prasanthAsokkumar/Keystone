@@ -3,7 +3,7 @@ import Foundation
 /// What a search result is (S-046), in the order kinds are listed when results score the same: the few things a
 /// household keeps first, the many entries last.
 public enum SearchKind: String, CaseIterable, Sendable {
-    case member, policy, contract, handled, document, date, warranty, debt, asset, task, appointment, note, entry
+    case member, policy, contract, handled, document, date, warranty, debt, asset, task, appointment, shopping, note, entry
 }
 
 /// One thing search can find. `title` counts most; `fields` (sender, notes, a document's text…) are searched too.

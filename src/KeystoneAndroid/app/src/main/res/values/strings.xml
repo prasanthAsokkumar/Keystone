@@ -195,4 +195,25 @@
     <string name="remind_60">1 hour before</string>
     <string name="remind_1440">1 day before</string>
     <string name="remind_2880">2 days before</string>
+    <string name="shopping">Shopping</string>
+    <string name="nothing_to_buy">Nothing to buy</string>
+    <string name="nothing_to_buy_text">Everyone in the household sees what you add here.</string>
+    <string name="old_mac_shopping">For the shopping list, update Keystone on the Mac.</string>
+    <string name="shopping_hint">Add an item, like 2 l milk</string>
+    <string name="add_to_shopping">Add to shopping list</string>
+    <string name="shopping_item">Item</string>
+    <string name="shopping_name">What, like New sofa</string>
+    <string name="shopping_notes">Brand, size, where</string>
+    <string name="about_price">Price in CHF, about</string>
+    <string name="bought">Bought</string>
+    <string name="mark_bought">Mark as bought</string>
+    <string name="put_back">Put back on the list</string>
+    <string name="delete_item">Delete item</string>
+    <string name="group">Group</string>
+    <string name="group_by_name">By name</string>
+    <string name="group_supplies">Household supplies</string>
+    <string name="group_children">Baby &amp; children</string>
+    <string name="group_home">Furniture &amp; appliances</string>
+    <string name="group_clothes">Clothes &amp; shoes</string>
+    <string name="group_other">Other</string>
 </resources>

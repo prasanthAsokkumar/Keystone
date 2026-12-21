@@ -56,6 +56,9 @@ enum Snapshot {
                         await captureCard(DocumentsPage(filter: filter).frame(height: Layout.popoverListHeight), name, mode, model, to: dir)
                     }
                 }
+                if only?.contains("shopping") ?? true, let sofa = model.shoppingItems.first(where: { $0.price != nil }) {
+                    await captureCard(ShoppingForm(item: sofa), "shopping-form", mode, model, to: dir)
+                }
                 if only?.contains("spending") ?? true {
                     for period in SpendingPeriod.allCases {
                         await captureCard(SpendingCard(ledger: model.ledger(), period: period), "spending-\(period.rawValue)", mode, model, to: dir)

@@ -74,6 +74,11 @@ extension AppModel {
                                     fields: [appointment.notes, appointment.member?.name ?? ""], date: Day(appointment.start),
                                     target: .appointment(appointment.persistentModelID)))
         }
+        for item in shoppingItems {
+            items.append(SearchItem(kind: .shopping, title: item.name,
+                                    detail: joined([String(localized: item.group.title), item.boughtOn.map { String(localized: "Bought \(Formats.date($0))") }]),
+                                    fields: [item.notes], date: item.boughtOn, target: .shopping(item.persistentModelID)))
+        }
         for note in fetch(Note.self) where !isRestricted {
             items.append(SearchItem(kind: .note, title: note.shownTitle, detail: joined([note.project, Formats.date(Day(note.updatedAt))]),
                                     fields: [note.body], date: Day(note.updatedAt), target: .note(note.persistentModelID)))
@@ -122,6 +127,7 @@ extension SearchKind {
         case .asset: String(localized: "Asset")
         case .task: String(localized: "Task")
         case .appointment: String(localized: "Appointment")
+        case .shopping: String(localized: "Shopping")
         case .note: String(localized: "Note")
         }
     }
@@ -138,6 +144,7 @@ extension SearchKind {
         case .warranty: "checkmark.shield"
         case .debt: "creditcard"
         case .asset: "chart.line.uptrend.xyaxis"
+        case .shopping: "cart"
         case .task: "checkmark.circle"
         case .appointment: "calendar"
         case .note: "note.text"

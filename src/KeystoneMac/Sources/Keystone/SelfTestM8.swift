@@ -4,7 +4,7 @@ import KeystoneKit
 
 /// M8's checks: the big bills reserve (S-079), medical bills to claim back (S-080), what the household may be
 /// entitled to (S-081), hidden debt names (S-082), retiring early (S-083), the payoff plan (S-084) and the
-/// cheapest deductible (S-085) and the spending pie (S-086).
+/// cheapest deductible (S-085), the spending pie (S-086) and the shopping list (S-087).
 extension SelfTest {
     static func runM8(_ model: AppModel) async {
         reserve(model, today: .today)
@@ -15,6 +15,7 @@ extension SelfTest {
         payoff(model, today: .today)
         deductibles(model, today: .today)
         spending(model, today: .today)
+        shopping(model, today: .today)
         model.notice = nil
         model.undoManager?.removeAllActions()
         model.save()
@@ -343,6 +344,55 @@ extension SelfTest {
         check("S-086 a category has the same color in every period", after.slices.first?.name == "Selftest travel"
               && after.slices.first?.color == month.slices.first { $0.name == "Selftest travel" }?.color)
         [trip, move, later].forEach(model.context.delete)
+        model.save()
+    }
+
+    private static func shopping(_ model: AppModel, today: Day) {
+        let session = model.memberSession, before = Set(model.shoppingItems.map(\.persistentModelID))
+        func made(_ name: String) -> [ShoppingItem] { model.shoppingItems.filter { $0.name == name } }
+        model.shoppingText = "  Selftest Vollmilch "
+        let milk = model.addShoppingItem()
+        check("S-087 an item goes on the list, in the group its name says", milk?.name == "Selftest Vollmilch" && milk?.group == .groceries && model.shoppingText.isEmpty)
+        model.shoppingText = "selftest vollmilch"
+        check("S-087 what is on the list already isn't added twice", model.addShoppingItem() === milk && made("Selftest Vollmilch").count == 1 && model.notice != nil)
+        guard let milk else { return }
+        var draft = ShoppingDraft(milk)
+        draft.group = .other; draft.priceText = "abc"
+        model.save(draft, to: milk)
+        check("S-087 a price that isn't one isn't saved", !draft.isValid && milk.group == .groceries)
+        draft.priceText = "1'890.50"; draft.notes = "Bio"
+        model.save(draft, to: milk)
+        check("S-087 group, price and note can be changed", milk.group == .other && milk.price == Decimal(string: "1890.5") && milk.notes == "Bio")
+        model.toggle(milk, today: today)
+        model.shoppingText = "Selftest vollmilch"
+        let again = model.addShoppingItem()
+        check("S-087 bought and wanted again, it's a new item in the group it had", milk.boughtOn == today && again !== milk && again?.group == .other)
+        model.toggle(milk, today: today)
+        check("S-087 a tick can be taken back", !milk.isBought)
+        // A member uses the whole list, not only what they added.
+        let child = Member(name: "Selftest Shopper")
+        model.context.insert(child)
+        model.save()
+        model.begin(child)
+        model.shoppingText = "Selftest Kinderwagen"
+        let pram = model.addShoppingItem()
+        check("S-087 a member finds the list open, with everyone's items, and adds to it", model.isOpen(.shopping) && model.canCreate(.shopping)
+              && pram?.addedBy == "Selftest Shopper" && pram?.group == .children && model.mayOpen(.shopping(milk.persistentModelID)))
+        model.searchText = "Selftest Vollmilch"
+        check("S-087 search finds an item, and opens it", model.searchResults().contains { $0.target == .shopping(milk.persistentModelID) })
+        model.open(.shopping(milk.persistentModelID))
+        check("S-087 a link leads to its row", model.sidebar == .shopping && model.shoppingEditing == milk.persistentModelID)
+        model.begin(nil)
+        check("S-087 nothing typed is left for the next person", model.shoppingText.isEmpty && model.shoppingEditing == nil)
+        model.memberSession = session
+        pram.map { model.toggle($0, today: today) }
+        let bought = model.shoppingItems.filter(\.isBought).count
+        model.removeBoughtItems()
+        let removed = !model.shoppingItems.contains(where: \.isBought)
+        model.notice?.undo?()
+        check("S-087 what is bought goes together, and Undo brings it back", removed && model.shoppingItems.filter(\.isBought).count == bought)
+        for item in model.shoppingItems where !before.contains(item.persistentModelID) && item.name.localizedCaseInsensitiveContains("selftest") { model.context.delete(item) }
+        model.context.delete(child)
         model.save()
     }
 }

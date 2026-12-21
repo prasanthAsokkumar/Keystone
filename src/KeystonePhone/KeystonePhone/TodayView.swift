@@ -170,8 +170,26 @@ private struct PhoneToolbar: ViewModifier {
                     if store.data.takesAppointments == true {
                         Button("Add Appointment", systemImage: "calendar.badge.plus") { store.adding = .appointment(nil) }
                     }
+                    if store.data.shopping != nil {
+                        Button("Add to Shopping List", systemImage: "cart.badge.plus") { store.adding = .shopping(nil) }
+                    }
                 }
             }
+        }
+    }
+}
+
+/// Switches between the documents and the contracts, which share a tab.
+struct PapersPicker: ToolbarContent {
+    @Bindable var store: PhoneStore
+
+    var body: some ToolbarContent {
+        ToolbarItem(placement: .principal) {
+            Picker("Show", selection: $store.showsContracts) {
+                Text("Documents").tag(false)
+                Text("Contracts").tag(true)
+            }
+            .pickerStyle(.segmented)
         }
     }
 }

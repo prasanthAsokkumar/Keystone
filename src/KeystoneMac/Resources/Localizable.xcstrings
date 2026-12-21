@@ -21406,6 +21406,382 @@
           }
         }
       }
+    },
+    "“%@” is already on the list": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "«%@» steht schon auf der Liste"
+          }
+        }
+      }
+    },
+    "“%@” is on the list again": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "«%@» steht wieder auf der Liste"
+          }
+        }
+      }
+    },
+    "%lld to buy": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld zu kaufen"
+          }
+        }
+      }
+    },
+    "%lld to buy · about %@ where a price is set": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "new",
+            "value": "%1$lld to buy · about %2$@ where a price is set"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$lld zu kaufen · etwa %2$@, wo ein Preis steht"
+          }
+        }
+      }
+    },
+    "about %@": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "etwa %@"
+          }
+        }
+      }
+    },
+    "Add an item, like 2 l milk or New sofa": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Etwas hinzufügen, z.B. 2 l Milch oder Neues Sofa"
+          }
+        }
+      }
+    },
+    "Add Item": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hinzufügen"
+          }
+        }
+      }
+    },
+    "Add the item (Return)": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Auf die Liste setzen (Return)"
+          }
+        }
+      }
+    },
+    "Added by %@": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hinzugefügt von %@"
+          }
+        }
+      }
+    },
+    "Baby & Children": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Baby & Kinder"
+          }
+        }
+      }
+    },
+    "Bought": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Gekauft"
+          }
+        }
+      }
+    },
+    "Bought %@": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Gekauft am %@"
+          }
+        }
+      }
+    },
+    "Bought: “%@”": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Gekauft: «%@»"
+          }
+        }
+      }
+    },
+    "Brand, size, where": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Marke, Grösse, wo"
+          }
+        }
+      }
+    },
+    "CHF, about": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "CHF, etwa"
+          }
+        }
+      }
+    },
+    "Clothes & Shoes": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kleider & Schuhe"
+          }
+        }
+      }
+    },
+    "Delete Shopping Item": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Artikel löschen"
+          }
+        }
+      }
+    },
+    "Enter an amount, like 1’890.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Gib einen Betrag ein, z.B. 1’890."
+          }
+        }
+      }
+    },
+    "Furniture & Appliances": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Möbel & Geräte"
+          }
+        }
+      }
+    },
+    "Group by Name": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Gruppe nach Name"
+          }
+        }
+      }
+    },
+    "Household Supplies": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Haushaltsartikel"
+          }
+        }
+      }
+    },
+    "Mark as bought": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Als gekauft markieren"
+          }
+        }
+      }
+    },
+    "Mark as Bought": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Als gekauft markieren"
+          }
+        }
+      }
+    },
+    "Mark Bought": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Als gekauft markieren"
+          }
+        }
+      }
+    },
+    "New Shopping Item": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Neuer Artikel"
+          }
+        }
+      }
+    },
+    "Nothing to Buy": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nichts zu kaufen"
+          }
+        }
+      }
+    },
+    "Put back on the list": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Wieder auf die Liste setzen"
+          }
+        }
+      }
+    },
+    "Put Back on the List": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Wieder auf die Liste setzen"
+          }
+        }
+      }
+    },
+    "Remove All": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Alle entfernen"
+          }
+        }
+      }
+    },
+    "Remove Bought Items": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Gekauftes entfernen"
+          }
+        }
+      }
+    },
+    "Removed what is bought from the list": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Gekauftes von der Liste entfernt"
+          }
+        }
+      }
+    },
+    "Shopping": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Einkaufen"
+          }
+        }
+      }
+    },
+    "Shopping Item": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Artikel für den Einkauf"
+          }
+        }
+      }
+    },
+    "Take everything bought off the list": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Alles Gekaufte von der Liste nehmen"
+          }
+        }
+      }
+    },
+    "Type a new item in the row above the list": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tippe einen neuen Artikel in die Zeile über der Liste"
+          }
+        }
+      }
+    },
+    "Type what you need above and press Return: milk, a new sofa, a baby stroller. Everyone in the household sees the same list, also on their phone.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tippe oben ein, was ihr braucht, und drücke Return: Milch, ein neues Sofa, einen Kinderwagen. Alle im Haushalt sehen dieselbe Liste, auch auf ihrem Handy."
+          }
+        }
+      }
+    },
+    "Where the item goes. Group by Name lets Keystone choose.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Wohin der Artikel kommt. Bei «Gruppe nach Name» wählt Keystone."
+          }
+        }
+      }
     }
   },
   "version": "1.0"

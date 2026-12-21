@@ -119,6 +119,7 @@ struct ContentView: View {
             case .taxes: TaxesPage()
             case .household: HouseholdPage()
             case .agenda: AgendaPage()
+            case .shopping: ShoppingPage()
             case .notes: NotesPage()
             }
             }

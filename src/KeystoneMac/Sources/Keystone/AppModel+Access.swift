@@ -114,7 +114,7 @@ extension AppModel {
             return mayRead(item[keyPath: path])
         }
         switch link {
-        case .bills, .tasks, .claims, .deductibles: return true
+        case .bills, .tasks, .claims, .deductibles, .shopping: return true
         case .inbox, .note, .handled: return false
         case .member(let id): return id == memberSession
         case .document(let id): return owner(id, \Document.member)
@@ -198,6 +198,9 @@ extension AppModel {
         appointmentSearch = ""
         noteSearch = ""
         quickTask = QuickTask()
+        shoppingText = ""
+        shoppingGroup = nil
+        shoppingEditing = nil
         personView = nil
         sidebar = .overview
     }
@@ -244,7 +247,7 @@ extension SidebarItem {
     /// Places that show each thing with its member. The others add up or mix the whole household.
     var isOpenToMembers: Bool {
         switch self {
-        case .overview, .transactions, .debts, .assets, .retirement, .documents, .insurance, .contracts, .household, .agenda: true
+        case .overview, .transactions, .debts, .assets, .retirement, .documents, .insurance, .contracts, .household, .agenda, .shopping: true
         case .handleIt, .netWorth, .planning, .taxes, .notes: false
         }
     }
@@ -272,7 +275,7 @@ extension TransactionsTab {
 extension NewThing {
     var isOpenToMembers: Bool {
         switch self {
-        case .expense, .income, .debt, .asset, .pensionAccount, .pensionStatement, .medicine, .job, .task, .appointment,
+        case .expense, .income, .debt, .asset, .pensionAccount, .pensionStatement, .medicine, .job, .task, .appointment, .shopping,
              .document, .policy, .contract, .date, .warranty: true
         case .transfer, .account, .goal, .member, .note: false
         }

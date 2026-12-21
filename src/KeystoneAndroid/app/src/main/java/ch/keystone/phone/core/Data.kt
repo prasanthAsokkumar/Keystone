@@ -84,7 +84,8 @@ data class Change(
 ) {
     @Suppress("EnumEntryName")
     @Serializable
-    enum class Kind { expense, task, taskDone, billPaid, scan, appointment, appointmentChanged, appointmentDeleted }
+    enum class Kind { expense, task, taskDone, billPaid, scan, appointment, appointmentChanged, appointmentDeleted,
+        shopping, shoppingChanged, shoppingBought, shoppingDeleted }
 }
 
 @Serializable
@@ -95,7 +96,12 @@ data class Snapshot(
     val appointments: List<Meeting> = emptyList(), val expenses: List<Expense> = emptyList(), val categories: List<String> = emptyList(),
     /** Whether the Mac takes appointments from the phone: one older than S-076 says nothing. */
     val takesAppointments: Boolean = false,
+    /** The household's shopping list; null from a Mac older than S-087, which doesn't take changes to it either. */
+    val shopping: List<Wish>? = null,
 ) {
+    @Serializable
+    data class Wish(val id: String, val name: String, val group: String = "other", val price: Amount? = null, val notes: String? = null,
+                    val addedBy: String? = null, val boughtOn: Day? = null)
     @Serializable
     data class Person(val id: String, val name: String, val birthDate: Day? = null, val bloodType: String = "", val allergies: String = "",
                       val conditions: String = "", val familyDoctor: String = "", val emergencyContact: String = "", val medicines: List<String> = emptyList())

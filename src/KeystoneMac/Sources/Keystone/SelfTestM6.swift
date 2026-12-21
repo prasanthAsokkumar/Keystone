@@ -49,6 +49,11 @@ extension SelfTest {
             if model.documentForm?.file != url { closed.append("\(page.rawValue) (no form)") } else if !(await panelSettlesShown()) { closed.append("\(page.rawValue) (panel hidden)") }
         }
         model.closeForms()
+        model.sidebar = .overview
+        try? await Task.sleep(for: .seconds(0.6))
+        model.newShoppingItem()
+        try? await Task.sleep(for: .seconds(0.8))
+        check("S-087 New Shopping Item from another page puts the cursor in the field", NSApp.windows.contains { $0.firstResponder is NSTextView })
         check("S-065 a document opened from any page keeps its form open (closed from: \(closed.joined(separator: ", ")))", closed.isEmpty)
         // As after filing a policy: the form closes and the page changes at the same moment, then a paper is opened.
         var after: [String] = []

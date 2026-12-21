@@ -38,6 +38,20 @@ import java.time.LocalDate
 
 private val padding = PaddingValues(16.dp, 8.dp, 16.dp, 96.dp)
 
+/** Documents and contracts, one at a time. */
+@Composable
+fun PapersPage(store: PhoneStore) {
+    var showsContracts by rememberSaveable { mutableStateOf(false) }
+    Column(Modifier.fillMaxSize()) {
+        SingleChoiceSegmentedButtonRow(Modifier.fillMaxWidth().padding(16.dp, 0.dp, 16.dp, 8.dp)) {
+            listOf(R.string.documents, R.string.contracts).forEachIndexed { i, title ->
+                SegmentedButton(showsContracts == (i == 1), { showsContracts = i == 1 }, SegmentedButtonDefaults.itemShape(i, 2)) { Text(stringResource(title)) }
+            }
+        }
+        if (showsContracts) ContractsPage(store.data) else DocumentsPage(store)
+    }
+}
+
 /** Every paper this phone may see. The list is here; a file comes from the Mac when it's first opened. */
 @Composable
 fun DocumentsPage(store: PhoneStore) {

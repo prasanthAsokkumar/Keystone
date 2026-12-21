@@ -30,6 +30,7 @@ struct DocumentsView: View {
             .searchable(text: $search, prompt: Text("Title, sender, person"))
             .refreshable { await store.sync() }
             .phoneToolbar()
+            .toolbar { PapersPicker(store: store) }
             .sheet(item: $preview) { PaperPreview(url: $0).ignoresSafeArea().coveredWhenLocked() }
             .alert("Can’t Open the Document", isPresented: Binding { problem != nil } set: { if !$0 { problem = nil } }) {} message: { Text(problem ?? "") }
         }

@@ -52,6 +52,13 @@ final class AppModel {
     var quickTaskFocus = 0
     var taskFilter = TaskFilter.toDo
     var taskSearch = ""
+    /// The row above the shopping list: what is typed, and its group; nil lets the name decide.
+    var shoppingText = ""
+    var shoppingGroup: ShoppingGroup?
+    /// The page puts the cursor there once it shows.
+    var wantsShoppingFocus = false
+    /// The item whose form is open beside its row.
+    var shoppingEditing: PersistentIdentifier?
     var appointmentFilter = AppointmentFilter.upcoming
     var appointmentSearch = ""
     /// Notes (S-050): the open note, the list's search and project, and a counter that puts the cursor in the title.

@@ -143,6 +143,31 @@ extension SelfTest {
         check("S-076 a task added and ticked before the first sync arrives ticked", quickly.count == 1 && quickly.first?.isDone == true)
         made += quickly
 
+        // The shopping list (S-087): the one thing everybody shares.
+        let sofa = ShoppingItem(name: "Telefontest Sofa", group: .home), old = ShoppingItem(name: "Telefontest alt", group: .other)
+        [sofa, old].forEach(context.insert)
+        sofa.addedBy = other.name; sofa.price = 1_890
+        old.boughtOn = today.adding(days: -Shopping.boughtDays - 1)
+        model.save()
+        made += [sofa, old]
+        func list() -> [PhoneSnapshot.Wish] { model.answer(phone: id, PhoneRequest(kind: .sync)).snapshot?.shopping?.filter { $0.name.hasPrefix("Telefontest") } ?? [] }
+        check("S-087 a member's phone gets the whole list, without what was bought long ago", list().map(\.name) == ["Telefontest Sofa"]
+              && list().first?.addedBy == other.name && list().first?.price == 1_890)
+        let milk = PhoneChange(kind: .shopping, title: " Telefontest Milch "), twice = PhoneChange(kind: .shopping, title: "telefontest milch")
+        _ = send([milk, twice]); _ = send([milk])
+        let milks = model.shoppingItems.filter { $0.name == "Telefontest Milch" }
+        check("S-087 an item from the phone is on the list once, with who added it", milks.count == 1 && milks.first?.addedBy == me.name && milks.first?.group == .groceries
+              && !model.shoppingItems.contains { $0.name == "telefontest milch" })
+        made += milks
+        var changed = PhoneChange(kind: .shoppingChanged, target: AppModel.phoneID(sofa), title: "Telefontest Ecksofa", amount: 2_000, category: "home")
+        changed.notes = "Grau"
+        _ = send([changed, PhoneChange(kind: .shoppingBought, day: today, target: twice.id.uuidString)])
+        check("S-087 it can be changed and ticked from the phone, also by the id of the one that was there already", sofa.name == "Telefontest Ecksofa" && sofa.price == 2_000
+              && sofa.notes == "Grau" && milks.first?.boughtOn == today && list().last?.boughtOn == today)
+        _ = send([PhoneChange(kind: .shoppingBought, target: AppModel.phoneID(milks.first ?? sofa)), PhoneChange(kind: .shoppingDeleted, target: AppModel.phoneID(sofa))])
+        made.removeAll { $0 === sofa }
+        check("S-087 put back, and deleted", milks.first?.boughtOn == nil && list().map(\.name) == ["Telefontest Milch"])
+
         // Scans.
         let scan = PhoneChange(kind: .scan, fileName: "../../outside.pdf", file: Data("selftest scan from a phone".utf8))
         let script = PhoneChange(kind: .scan, fileName: "run.command", file: Data("x".utf8))

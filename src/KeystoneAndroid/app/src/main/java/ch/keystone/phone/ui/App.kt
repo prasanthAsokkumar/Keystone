@@ -17,9 +17,9 @@ import androidx.compose.material.icons.outlined.CalendarMonth
 import androidx.compose.material.icons.outlined.CreditCard
 import androidx.compose.material.icons.outlined.Description
 import androidx.compose.material.icons.outlined.DocumentScanner
-import androidx.compose.material.icons.outlined.Draw
 import androidx.compose.material.icons.outlined.MedicalServices
 import androidx.compose.material.icons.outlined.Settings
+import androidx.compose.material.icons.outlined.ShoppingCart
 import androidx.compose.material.icons.outlined.WbSunny
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
@@ -54,8 +54,9 @@ private val dark = darkColorScheme(
 
 private enum class Place(val title: Int, val icon: ImageVector) {
     Today(R.string.today, Icons.Outlined.WbSunny), Appointments(R.string.appointments, Icons.Outlined.CalendarMonth),
-    Documents(R.string.documents, Icons.Outlined.Description),
-    Contracts(R.string.contracts, Icons.Outlined.Draw), Emergency(R.string.emergency, Icons.Outlined.MedicalServices),
+    Shopping(R.string.shopping, Icons.Outlined.ShoppingCart),
+    // Five fit: contracts share a place with the documents.
+    Documents(R.string.documents, Icons.Outlined.Description), Emergency(R.string.emergency, Icons.Outlined.MedicalServices),
 }
 
 @Composable
@@ -86,6 +87,7 @@ private fun Pages(store: PhoneStore, lock: PhoneLock) {
         store.screen == Screen.AddExpense -> ExpensePage(store, close)
         store.screen == Screen.AddTask -> TaskPage(store, close)
         store.screen == Screen.Appointment -> AppointmentPage(store, close)
+        store.screen == Screen.ShoppingItem -> ShoppingItemPage(store, close)
         store.screen == Screen.Scan -> ScanPage(store, close)
         store.screen == Screen.Settings -> SettingsPage(store, lock, close)
         else -> covered.SaveableStateProvider("home") { Home(store) }
@@ -123,6 +125,8 @@ private fun Home(store: PhoneStore) {
                     item(R.string.add_task, Icons.AutoMirrored.Outlined.PlaylistAddCheck, Screen.AddTask)
                     if (store.data.takesAppointments) DropdownMenuItem({ Text(stringResource(R.string.add_appointment)) },
                         { adding = false; store.edit(null) }, leadingIcon = { Icon(Icons.Outlined.CalendarMonth, null) })
+                    if (store.data.shopping != null) DropdownMenuItem({ Text(stringResource(R.string.add_to_shopping)) },
+                        { adding = false; store.newWish() }, leadingIcon = { Icon(Icons.Outlined.ShoppingCart, null) })
                 }
             }
         },
@@ -131,8 +135,8 @@ private fun Home(store: PhoneStore) {
             when (place) {
                 Place.Today -> TodayPage(store)
                 Place.Appointments -> AppointmentsPage(store)
-                Place.Documents -> DocumentsPage(store)
-                Place.Contracts -> ContractsPage(store.data)
+                Place.Shopping -> ShoppingPage(store)
+                Place.Documents -> PapersPage(store)
                 Place.Emergency -> EmergencyPage(store.data)
             }
         }

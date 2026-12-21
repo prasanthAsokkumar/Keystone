@@ -46,6 +46,7 @@ extension AppModel {
         case .job: newJob()
         case .task: newTask()
         case .appointment: newAppointment()
+        case .shopping: newShoppingItem()
         case .note: newNote()
         case .document: newDocument()
         case .policy: newPolicy()
@@ -74,6 +75,7 @@ extension NewThing {
         case .job: String(localized: "Job…")
         case .task: String(localized: "Task")
         case .appointment: String(localized: "Appointment")
+        case .shopping: String(localized: "Shopping Item")
         case .note: String(localized: "Note")
         case .document: String(localized: "Document…")
         case .policy: String(localized: "Insurance…")
@@ -92,7 +94,7 @@ extension NewThing {
         [.account, .debt, .asset, .goal],
         [.pensionAccount, .pensionStatement],
         [.member, .medicine, .job],
-        [.task, .appointment, .note],
+        [.task, .appointment, .shopping, .note],
         [.document, .policy, .contract, .date, .warranty],
     ]
 }

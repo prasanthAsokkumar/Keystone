@@ -188,3 +188,27 @@ extension ReminderLead {
         }
     }
 }
+
+extension ShoppingGroup {
+    nonisolated var title: LocalizedStringResource {
+        switch self {
+        case .groceries: "Groceries"
+        case .supplies: "Household Supplies"
+        case .children: "Baby & Children"
+        case .home: "Furniture & Appliances"
+        case .clothes: "Clothes & Shoes"
+        case .other: "Other"
+        }
+    }
+
+    nonisolated var symbol: String {
+        switch self {
+        case .groceries: "basket"
+        case .supplies: "bubbles.and.sparkles"
+        case .children: "stroller"
+        case .home: "sofa"
+        case .clothes: "tshirt"
+        case .other: "bag"
+        }
+    }
+}

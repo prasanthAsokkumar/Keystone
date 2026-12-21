@@ -32,7 +32,7 @@ class PhoneStore(app: Application) : AndroidViewModel(app) {
     private class Pairing(val phone: String, val service: String, val key: String)
 
     enum class Trouble { NotFound, BadCode, Refused, Removed, NotKept }
-    enum class Screen { AddExpense, AddTask, Appointment, Scan, ScanCode, Settings }
+    enum class Screen { AddExpense, AddTask, Appointment, ShoppingItem, Scan, ScanCode, Settings }
     enum class FileTrouble { NoMac, Gone, TooLarge }
 
     class Paper(val title: String, val fileName: String, val data: ByteArray)
@@ -54,6 +54,10 @@ class PhoneStore(app: Application) : AndroidViewModel(app) {
     /** The appointment to change on that page; null for a new one. */
     var meeting by mutableStateOf<Snapshot.Meeting?>(null); private set
     fun edit(meeting: Snapshot.Meeting?) { this.meeting = meeting; screen = Screen.Appointment }
+    /** The shopping item to change on that page; null for a new one. */
+    var wish by mutableStateOf<Snapshot.Wish?>(null); private set
+    fun edit(wish: Snapshot.Wish) { this.wish = wish; screen = Screen.ShoppingItem }
+    fun newWish() { wish = null; screen = Screen.ShoppingItem }
     /** The letter being photographed, here so that it survives the lock. */
     var pages by mutableStateOf<List<Pdf.Page>>(emptyList())
     var scanProblem by mutableStateOf<Int?>(null)
@@ -126,6 +130,7 @@ class PhoneStore(app: Application) : AndroidViewModel(app) {
         waiting = emptyList()
         screen = null
         meeting = null
+        wish = null
         paper = null
         fileTrouble = null
         trouble = because

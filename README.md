@@ -119,17 +119,20 @@ Keystone never sends letters or mail and never pays anything. Nothing from the i
 - **Work:** each job with the manager's and HR's contacts, how and by when to report being ill, from which day a doctor's
   certificate is needed, and the legal minimum of sick pay
 - **Agenda:** tasks, also repeating, and appointments kept in step with a calendar in the Calendar app
+- **Shopping:** one list for the whole household, from milk to a new sofa or a baby stroller, sorted into groups by itself, with a
+  price, a note and who added it; everybody adds and ticks, on the Mac and on their phone
 - **Notes:** by project, pinned, saved as you type
 
 ### On your phone (iPhone or Android)
 - **Today:** bills, tasks, appointments and deadlines; tick off tasks, and bills you have paid
 - **Documents** to search and open, **contracts and insurance** with their numbers, and **emergency details** with a call button
 - **Appointments:** all that are coming up, by month; add, change or delete them, also while the Mac is off
+- **Shopping:** the household’s list, the same for everybody; add, change and tick items in the shop, they reach the Mac at the next sync
 - Scan a letter into the Mac's inbox, add an expense or a task
 - Syncs straight with the Mac over your own Wi-Fi, encrypted, while Keystone is open there. Away from home it shows the last
   state and keeps what you add until you're back
 - Sign in by scanning the QR code the Mac shows (Window ▸ Sign In on a Phone, ⇧⌘L): no password, no account
-- A phone belongs to one person: an admin's gets everything, a member's only the things with their name
+- A phone belongs to one person: an admin's gets everything, a member's only the things with their name, and the shopping list, which is everybody's
 - Locked with Face ID, fingerprint or the passcode; a phone removed on the Mac deletes its data at the next sync
 
 ### Local AI (optional, off by default)

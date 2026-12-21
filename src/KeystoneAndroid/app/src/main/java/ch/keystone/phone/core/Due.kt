@@ -76,6 +76,22 @@ fun Snapshot.applying(changes: List<Change>): Snapshot = changes.fold(this) { no
         Change.Kind.appointment -> if (change.isPossible()) now.copy(appointments = now.appointments + change.meeting(change.id, owner)) else now
         Change.Kind.appointmentChanged -> if (!change.isPossible()) now
             else now.copy(appointments = now.appointments.map { if (it.id == change.target) change.meeting(it.id, owner) else it })
+        Change.Kind.shopping -> {
+            val name = change.title.orEmpty()
+            val list = now.shopping.orEmpty()
+            // What is on the list already stays there once; the Mac puts a new one in its group.
+            if (list.any { it.boughtOn == null && it.name.shoppingKey() == name.shoppingKey() }) now
+            else now.copy(shopping = list + Snapshot.Wish(change.id, name, change.category ?: "other", change.amount, change.notes, now.person.ifEmpty { null }))
+        }
+        Change.Kind.shoppingChanged -> now.copy(shopping = now.shopping?.map {
+            if (it.id == change.target) it.copy(name = change.title.orEmpty(), group = change.category ?: "other", price = change.amount, notes = change.notes) else it
+        })
+        Change.Kind.shoppingBought -> now.copy(shopping = now.shopping?.map { if (it.id == change.target) it.copy(boughtOn = change.day) else it })
+        Change.Kind.shoppingDeleted -> now.copy(shopping = now.shopping?.filter { it.id != change.target })
         Change.Kind.appointmentDeleted -> now.copy(appointments = now.appointments.filter { it.id != change.target })
     }
 }
+
+/** The same thing however it's written, as `Shopping.key` on the Mac. */
+private fun String.shoppingKey(): String =
+    java.text.Normalizer.normalize(this, java.text.Normalizer.Form.NFD).replace(Regex("\\p{M}+"), "").lowercase().split(Regex("\\s+")).filter { it.isNotEmpty() }.joinToString(" ")

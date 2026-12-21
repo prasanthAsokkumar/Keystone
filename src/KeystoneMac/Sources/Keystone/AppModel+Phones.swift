@@ -235,6 +235,11 @@ extension AppModel {
                   notes: $0.notes, remind: $0.remindMinutesBefore)
         }
         all.takesAppointments = true
+        // The one list that isn't about whose it is: everybody buys for the household.
+        all.shopping = AppModel.ordered(shoppingItems).filter { ($0.boughtOn ?? today) >= today.adding(days: -Shopping.boughtDays) }.map {
+            .init(id: Self.phoneID($0), name: $0.name, group: $0.groupName, price: $0.price, notes: $0.notes.isEmpty ? nil : $0.notes,
+                  addedBy: $0.addedBy.isEmpty ? nil : $0.addedBy, boughtOn: $0.boughtOn)
+        }
         let entries = mine(Entry.self, \.member).filter { $0.kind == .expense }
         all.expenses = entries.filter { !$0.recurrence.isRecurring && $0.date <= today && $0.date >= today.adding(days: -60) }.sorted { $0.date > $1.date }.map {
             .init(id: Self.phoneID($0), title: $0.summary, category: $0.category, amount: $0.amount, day: $0.date, owner: $0.member?.name)
@@ -304,9 +309,25 @@ extension AppModel {
             // No Undo or notice: whoever sits at the Mac didn't do it, and may not see it.
             remove(appointment)
             scheduleCalendarSync()
+        case .shopping:
+            guard !title.isEmpty else { return true }
+            new = want(title, group: change.category.flatMap(ShoppingGroup.init), price: price(change), notes: change.notes ?? "", addedBy: scope.name)
+        case .shoppingChanged:
+            guard !title.isEmpty, let item = shoppingItem(phoneID: change.target) else { return true }
+            item.name = title
+            item.group = change.category.flatMap(ShoppingGroup.init) ?? ShoppingGroup.guess(title)
+            item.price = price(change)
+            item.notes = change.notes ?? ""
+        case .shoppingBought: shoppingItem(phoneID: change.target)?.boughtOn = change.day
+        case .shoppingDeleted:
+            if let item = shoppingItem(phoneID: change.target) { context.delete(item) }
         }
         return true
     }
+
+    private func shoppingItem(phoneID id: String?) -> ShoppingItem? { shoppingItems.first { Self.phoneID($0) == id } }
+
+    private func price(_ change: PhoneChange) -> Decimal? { change.amount.flatMap { $0 > 0 ? $0.cents : nil } }
 
     private func appointment(_ id: String?, _ scope: PhoneScope) -> Appointment? {
         fetch(Appointment.self).first { Self.phoneID($0) == id && scope.holds($0.member) }

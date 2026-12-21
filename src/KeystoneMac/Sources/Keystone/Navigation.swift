@@ -6,7 +6,7 @@ enum SidebarItem: String, CaseIterable, Identifiable {
     case overview, handleIt
     case transactions, debts, assets, netWorth, retirement, planning
     case documents, insurance, taxes, contracts
-    case household, agenda, notes
+    case household, agenda, shopping, notes
 
     var id: String { rawValue }
 
@@ -26,6 +26,7 @@ enum SidebarItem: String, CaseIterable, Identifiable {
         case .contracts: "Contracts & Dates"
         case .household: "Household"
         case .agenda: "Agenda"
+        case .shopping: "Shopping"
         case .notes: "Notes"
         }
     }
@@ -46,6 +47,7 @@ enum SidebarItem: String, CaseIterable, Identifiable {
         case .contracts: "calendar.badge.clock"
         case .household: "person.2"
         case .agenda: "checklist"
+        case .shopping: "cart"
         case .notes: "note.text"
         }
     }
@@ -55,20 +57,21 @@ enum SidebarItem: String, CaseIterable, Identifiable {
         case .overview, .handleIt: .top
         case .transactions, .debts, .assets, .netWorth, .retirement, .planning: .money
         case .documents, .insurance, .taxes, .contracts: .paperwork
-        case .household, .agenda, .notes: .home
+        case .household, .agenda, .shopping, .notes: .home
         }
     }
 
     /// The Go menu: ⌘1…⌘9 in sidebar order, then ⌃⌘1…⌃⌘3 for the Home places. Handle It came later and has ⌘0,
-    /// Assets and Net Worth got pages of their own later and have ⌃⌘4 and ⌃⌘5, so the others kept theirs.
+    /// Assets, Net Worth and Shopping came later too and have ⌃⌘4 to ⌃⌘6, so the others kept theirs.
     var shortcut: KeyboardShortcut {
         switch self {
         case .handleIt: return KeyboardShortcut("0", modifiers: .command)
         case .assets: return KeyboardShortcut("4", modifiers: [.command, .control])
         case .netWorth: return KeyboardShortcut("5", modifiers: [.command, .control])
+        case .shopping: return KeyboardShortcut("6", modifiers: [.command, .control])
         default: break
         }
-        let index = Self.allCases.filter { ![.handleIt, .assets, .netWorth].contains($0) }.firstIndex(of: self)!
+        let index = Self.allCases.filter { ![.handleIt, .assets, .netWorth, .shopping].contains($0) }.firstIndex(of: self)!
         if index < 9 { return KeyboardShortcut(KeyEquivalent(Character(String(index + 1))), modifiers: .command) }
         return KeyboardShortcut(KeyEquivalent(Character(String(index - 8))), modifiers: [.command, .control])
     }

@@ -8,9 +8,9 @@ final class PhoneStore {
     /// This phone on its Mac. The key is in the keychain.
     struct Pairing: Codable { var phone: UUID; var service: String }
 
-    /// The sheet on show; an appointment is the one to change, or nil for a new one.
+    /// The sheet on show; an appointment or shopping item is the one to change, or nil for a new one.
     enum Adding: Identifiable {
-        case expense, task, scan, settings, appointment(PhoneSnapshot.Meeting?)
+        case expense, task, scan, settings, appointment(PhoneSnapshot.Meeting?), shopping(PhoneSnapshot.Wish?)
         var id: String {
             switch self {
             case .expense: "expense"
@@ -18,6 +18,7 @@ final class PhoneStore {
             case .scan: "scan"
             case .settings: "settings"
             case .appointment(let meeting): "appointment \(meeting?.id ?? "")"
+            case .shopping(let wish): "shopping \(wish?.id ?? "")"
             }
         }
     }
@@ -32,6 +33,8 @@ final class PhoneStore {
     private var syncAgain = false
 
     var tab = PhoneTab.today
+    /// The Documents tab shows the contracts.
+    var showsContracts = false
     var adding: Adding?
 
     var isPaired: Bool { pairing != nil }
@@ -95,6 +98,7 @@ final class PhoneStore {
         waiting = []
         adding = nil
         tab = .today
+        showsContracts = false
         self.trouble = trouble
     }
 

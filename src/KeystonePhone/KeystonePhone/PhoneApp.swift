@@ -42,8 +42,9 @@ struct MainView: View {
         TabView(selection: $store.tab) {
             Tab("Today", systemImage: "sun.max", value: PhoneTab.today) { TodayView() }
             Tab("Appointments", systemImage: "calendar", value: PhoneTab.appointments) { AppointmentsView() }
-            Tab("Documents", systemImage: "doc.text", value: PhoneTab.documents) { DocumentsView() }
-            Tab("Contracts", systemImage: "signature", value: PhoneTab.contracts) { ContractsView() }
+            Tab("Shopping", systemImage: "cart", value: PhoneTab.shopping) { ShoppingView() }
+            // An iPhone shows five tabs: contracts share one with the documents.
+            Tab("Documents", systemImage: "doc.text", value: PhoneTab.documents) { if store.showsContracts { ContractsView() } else { DocumentsView() } }
             Tab("Emergency", systemImage: "cross.case", value: PhoneTab.people) { PeopleView() }
         }
         .sheet(item: $store.adding) { what in
@@ -52,6 +53,7 @@ struct MainView: View {
                 case .expense: ExpenseForm()
                 case .task: TaskForm()
                 case .appointment(let meeting): AppointmentForm(editing: meeting)
+                case .shopping(let wish): ShoppingForm(editing: wish)
                 case .scan: ScanSheet()
                 case .settings: SettingsView()
                 }
@@ -61,4 +63,4 @@ struct MainView: View {
     }
 }
 
-enum PhoneTab: Hashable { case today, appointments, documents, contracts, people }
+enum PhoneTab: Hashable { case today, appointments, shopping, documents, people }

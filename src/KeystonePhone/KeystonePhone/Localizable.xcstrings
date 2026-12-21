@@ -92,6 +92,16 @@
         }
       }
     },
+    "About, if you know": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Etwa, falls bekannt"
+          }
+        }
+      }
+    },
     "Accident": {
       "localizations": {
         "de": {
@@ -138,6 +148,26 @@
           "stringUnit": {
             "state": "translated",
             "value": "Aufgabe hinzufügen"
+          }
+        }
+      }
+    },
+    "Add an item, like 2 l milk": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Etwas hinzufügen, z.B. 2 l Milch"
+          }
+        }
+      }
+    },
+    "Add to Shopping List": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Auf die Einkaufsliste"
           }
         }
       }
@@ -262,6 +292,16 @@
         }
       }
     },
+    "Baby & Children": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Baby & Kinder"
+          }
+        }
+      }
+    },
     "Bill": {
       "localizations": {
         "de": {
@@ -298,6 +338,26 @@
           "stringUnit": {
             "state": "translated",
             "value": "Geboren"
+          }
+        }
+      }
+    },
+    "Bought": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Gekauft"
+          }
+        }
+      }
+    },
+    "Brand, size, where": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Marke, Grösse, wo"
           }
         }
       }
@@ -452,6 +512,16 @@
         }
       }
     },
+    "Clothes & Shoes": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kleider & Schuhe"
+          }
+        }
+      }
+    },
     "Coming Up": {
       "localizations": {
         "de": {
@@ -542,6 +612,16 @@
         }
       }
     },
+    "Debt repayment": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Schuldentilgung"
+          }
+        }
+      }
+    },
     "Delete": {
       "localizations": {
         "de": {
@@ -558,6 +638,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Termin löschen"
+          }
+        }
+      }
+    },
+    "Delete Item": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Artikel löschen"
           }
         }
       }
@@ -722,6 +812,16 @@
         }
       }
     },
+    "Everyone in the household sees what you add here.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Alle im Haushalt sehen, was du hier hinzufügst."
+          }
+        }
+      }
+    },
     "Everything": {
       "localizations": {
         "de": {
@@ -752,6 +852,16 @@
         }
       }
     },
+    "For the shopping list, update Keystone on the Mac.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aktualisiere Keystone auf dem Mac, um die Einkaufsliste zu nutzen."
+          }
+        }
+      }
+    },
     "Freelance": {
       "localizations": {
         "de": {
@@ -762,12 +872,42 @@
         }
       }
     },
+    "Furniture & Appliances": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Möbel & Geräte"
+          }
+        }
+      }
+    },
     "Groceries": {
       "localizations": {
         "de": {
           "stringUnit": {
             "state": "translated",
             "value": "Lebensmittel"
+          }
+        }
+      }
+    },
+    "Group": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Gruppe"
+          }
+        }
+      }
+    },
+    "Group by Name": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Gruppe nach Name"
           }
         }
       }
@@ -828,6 +968,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Hausrat und Privathaftpflicht"
+          }
+        }
+      }
+    },
+    "Household Supplies": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Haushaltsartikel"
           }
         }
       }
@@ -918,6 +1068,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Er wird auch auf dem Mac gelöscht, und im Kalender, mit dem er abgeglichen wird."
+          }
+        }
+      }
+    },
+    "Item": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Artikel"
           }
         }
       }
@@ -1032,6 +1192,16 @@
         }
       }
     },
+    "Mark as Bought": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Als gekauft markieren"
+          }
+        }
+      }
+    },
     "Mark “%@” as paid?": {
       "localizations": {
         "de": {
@@ -1112,6 +1282,16 @@
         }
       }
     },
+    "New Item": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Neuer Artikel"
+          }
+        }
+      }
+    },
     "No Appointments": {
       "localizations": {
         "de": {
@@ -1188,6 +1368,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "In den nächsten Tagen ist nichts fällig."
+          }
+        }
+      }
+    },
+    "Nothing to Buy": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nichts zu kaufen"
           }
         }
       }
@@ -1412,12 +1602,32 @@
         }
       }
     },
+    "Price": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Preis"
+          }
+        }
+      }
+    },
     "Private Liability": {
       "localizations": {
         "de": {
           "stringUnit": {
             "state": "translated",
             "value": "Privathaftpflicht"
+          }
+        }
+      }
+    },
+    "Put Back on the List": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Wieder auf die Liste setzen"
           }
         }
       }
@@ -1538,6 +1748,36 @@
           "stringUnit": {
             "state": "translated",
             "value": "Gemeinsam"
+          }
+        }
+      }
+    },
+    "Shopping": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Einkaufen"
+          }
+        }
+      }
+    },
+    "Shopping List": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Einkaufsliste"
+          }
+        }
+      }
+    },
+    "Show": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Anzeigen"
           }
         }
       }
@@ -1948,6 +2188,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Was, zum Beispiel Zahnarztkontrolle"
+          }
+        }
+      }
+    },
+    "What, like New sofa": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Was, zum Beispiel Neues Sofa"
           }
         }
       }

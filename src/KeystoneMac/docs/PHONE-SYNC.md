@@ -54,10 +54,16 @@ amounts are JSON numbers; a day is `{"year":2026,"month":12,"day":16}`.
 | `appointment` | `title`, `place`, `notes`, `remind` (minutes before, on the Mac), `person` (admins only); timed: `start`, `end`; all day: `isAllDay`, `day`, `lastDay` |
 | `appointmentChanged` | `target`, and the whole appointment as above: what is missing is emptied |
 | `appointmentDeleted` | `target` |
+| `shopping` | `title`, `category` (a `ShoppingGroup`; without one the name decides), `amount` (about what it costs), `notes`. Already on the list, it stays there once |
+| `shoppingChanged` | `target`, and the whole item as above: what is missing is emptied |
+| `shoppingBought` | `target`, `day`; without a day it is back on the list |
+| `shoppingDeleted` | `target` |
 
 A `target` is an id from the snapshot, or the id of the change that added the thing, if the phone hasn't heard the Mac's id yet.
 Send the appointment kinds only when the snapshot says `takesAppointments`: an older Mac can't read them.
 An all-day appointment carries `firstDay` and `lastDay`; use those, since its `start` and `end` are midnights where the Mac is.
+Send the shopping kinds only when the snapshot has `shopping`: an older Mac can't read them. The list is the one thing every phone
+gets whole, whoever it belongs to: everything still to buy, and what was bought in the last 14 days.
 
 Send scans one per request: a frame holds 64 MB, and base64 adds a third.
 

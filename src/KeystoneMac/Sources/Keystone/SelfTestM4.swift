@@ -135,6 +135,7 @@ extension SelfTest {
             let opened = switch thing {
             case .account: model.accountSheet != nil
             case .task: model.quickTaskFocus == focus + 1 && model.sidebar == .agenda
+            case .shopping: model.wantsShoppingFocus && model.sidebar == .shopping
             case .note: model.fetch(Note.self).count == notes + 1 && model.sidebar == .notes
             default: model.isFormOpen
             }
@@ -149,6 +150,8 @@ extension SelfTest {
         check("S-047 ⇧⌘N on Documents is New Document…", model.mainNewThing == .document)
         model.show(.appointments)
         check("S-047 ⇧⌘N on Agenda ▸ Appointments is New Appointment", model.mainNewThing == .appointment)
+        model.sidebar = .shopping
+        check("S-087 ⇧⌘N on Shopping is Shopping Item", model.mainNewThing == .shopping)
         model.context.delete(account)
         model.context.delete(member)
         model.save()
