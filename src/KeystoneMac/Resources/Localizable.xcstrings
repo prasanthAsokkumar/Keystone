@@ -768,15 +768,39 @@
     "%@ to pay on %lld bills": {
       "localizations": {
         "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "%@ zu bezahlen auf %lld Rechnungen"
+          "variations": {
+            "plural": {
+              "one": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%1$@ zu bezahlen auf %2$lld Rechnung"
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%1$@ zu bezahlen auf %2$lld Rechnungen"
+                }
+              }
+            }
           }
         },
         "en": {
-          "stringUnit": {
-            "state": "new",
-            "value": "%1$@ to pay on %2$lld bills"
+          "variations": {
+            "plural": {
+              "one": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%1$@ to pay on %2$lld bill"
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%1$@ to pay on %2$lld bills"
+                }
+              }
+            }
           }
         }
       }
@@ -1186,9 +1210,39 @@
     "%lld documents": {
       "localizations": {
         "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "%lld Dokumente"
+          "variations": {
+            "plural": {
+              "one": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld Dokument"
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld Dokumente"
+                }
+              }
+            }
+          }
+        },
+        "en": {
+          "variations": {
+            "plural": {
+              "one": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld document"
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld documents"
+                }
+              }
+            }
           }
         }
       }
@@ -21329,16 +21383,26 @@
     },
     "%lld times, last on %@": {
       "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$lld Mal, zuletzt am %2$@"
+          }
+        },
         "en": {
           "stringUnit": {
             "state": "new",
             "value": "%1$lld times, last on %2$@"
           }
-        },
+        }
+      }
+    },
+    "Nothing to pay in this selection": {
+      "localizations": {
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "%1$lld Mal, zuletzt am %2$@"
+            "value": "In dieser Auswahl ist nichts zu bezahlen"
           }
         }
       }

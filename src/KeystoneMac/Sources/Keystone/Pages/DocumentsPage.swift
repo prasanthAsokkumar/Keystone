@@ -12,6 +12,8 @@ nonisolated struct DocumentRow: Identifiable, Sendable {
     let member: String
     let date: Day
     let amount: Decimal
+    /// All that is still open, every instalment; `amount` is only the next one.
+    let amountLeft: Decimal
     let dueDate: Day?
     let paidOn: Day?
     let isOpenBill: Bool
@@ -37,6 +39,7 @@ nonisolated struct DocumentRow: Identifiable, Sendable {
         member = document.member?.name ?? ""
         date = document.date
         amount = document.nextAmount
+        amountLeft = document.amountLeft
         dueDate = document.nextDueDate
         partText = document.hasInstalments && document.isOpenBill
             ? String(localized: "Part \((document.progress.nextIndex ?? 0) + 1) of \(document.instalments.count)") : nil
@@ -84,6 +87,13 @@ struct DocumentFilter: Equatable {
             && (topic == nil || topic == .insurance && row.isInsurance || topic == .taxes && row.isTax)
             && DocumentSearch.matches(text, in: row.searchable)
     }
+
+    /// What is still to pay on the documents the filters leave.
+    func headline(_ shown: [DocumentRow]) -> String {
+        let open = shown.filter(\.isOpenBill)
+        if open.isEmpty { return isActive ? String(localized: "Nothing to pay in this selection") : String(localized: "Nothing to pay") }
+        return String(localized: "\(Money.exact(open.reduce(0) { $0 + $1.amountLeft })) to pay on \(open.count) bills")
+    }
 }
 
 /// Documents: every filed paper with what is still to pay, with search and filters (S-011, S-016).
@@ -91,7 +101,7 @@ struct DocumentsPage: View {
     @Environment(AppModel.self) private var model
     @Query private var documents: [Document]
     @Query(sort: \Member.createdAt) private var members: [Member]
-    @State private var filter = DocumentFilter()
+    @State var filter = DocumentFilter()
 
     var body: some View {
         let filer = model.filer
@@ -110,7 +120,7 @@ struct DocumentsPage: View {
                         .buttonStyle(.borderedProminent)
                 }
             } else {
-                header(all)
+                header(all, shown: rows)
                 if rows.isEmpty {
                     ContentUnavailableView {
                         Label("No Documents Match", systemImage: "line.3.horizontal.decrease.circle")
@@ -135,12 +145,9 @@ struct DocumentsPage: View {
         }
     }
 
-    private func header(_ rows: [DocumentRow]) -> some View {
-        let open = rows.filter(\.isOpenBill)
-        let total = documents.filter { model.inView($0.member) }.reduce(Decimal(0)) { $0 + $1.amountLeft }
-        return VStack(alignment: .leading, spacing: Space.md) {
-            Text(open.isEmpty ? String(localized: "Nothing to pay")
-                 : String(localized: "\(Money.exact(total)) to pay on \(open.count) bills"))
+    private func header(_ rows: [DocumentRow], shown: [DocumentRow]) -> some View {
+        VStack(alignment: .leading, spacing: Space.md) {
+            Text(filter.headline(shown))
                 .font(.title2.weight(.semibold).monospacedDigit())
                 .gridProbe("headline", area: "documents")
             filters(rows)

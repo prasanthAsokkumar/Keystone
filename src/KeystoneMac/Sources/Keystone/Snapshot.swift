@@ -51,6 +51,11 @@ enum Snapshot {
             // Cards further down their page, as a whole: medical bills (S-080) and what may be owed to the household (S-081).
             for mode in ["light", "dark"] {
                 if only?.contains("claims") ?? true { await captureCard(ClaimsCard(), "claims", mode, model, to: dir) }
+                if only?.contains("documents") ?? true {
+                    for (name, filter) in [("documents-filtered", DocumentFilter(member: model.members.first?.name, status: .toPay)), ("documents-one", DocumentFilter(text: "IWB", status: .toPay))] {
+                        await captureCard(DocumentsPage(filter: filter).frame(height: Layout.popoverListHeight), name, mode, model, to: dir)
+                    }
+                }
                 if only?.contains("spending") ?? true {
                     for period in SpendingPeriod.allCases {
                         await captureCard(SpendingCard(ledger: model.ledger(), period: period), "spending-\(period.rawValue)", mode, model, to: dir)

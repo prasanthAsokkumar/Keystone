@@ -224,6 +224,17 @@ extension SelfTest {
             check("S-016 a letter from 2021 is past its keeping time", filter.matches(row))
             filter = DocumentFilter(kind: .bill)
             check("S-016 the type filter leaves other types out", !filter.matches(row))
+            let mine = Document(title: "Selftest mine", kind: .bill, date: .today), other = Document(title: "Selftest other", kind: .bill, date: .today)
+            mine.amount = 120
+            other.amount = 4_000
+            [mine, other].forEach(model.context.insert)
+            let rows = [mine, other, gym].map { DocumentRow($0, filer: model.filer) }
+            filter = DocumentFilter(text: "mine")
+            check("S-016 the amount to pay follows the filters", filter.headline(rows.filter(filter.matches)).contains(Money.exact(120))
+                  && DocumentFilter().headline(rows).contains(Money.exact(4_120)), filter.headline(rows.filter(filter.matches)))
+            filter = DocumentFilter(kind: .letter)
+            check("S-016 says when nothing in the selection is to pay", filter.headline(rows.filter(filter.matches)) == String(localized: "Nothing to pay in this selection"))
+            [mine, other].forEach(model.context.delete)
             model.delete([gym])
             model.notice = nil
         }

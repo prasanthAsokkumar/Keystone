@@ -237,6 +237,7 @@ Depends: S-011
 Acceptance:
 - [unit] Search finds words inside PDFs and recognised scans (Vision OCR).
 - [unit] "Past keeping time" follows the retention guide (bills 5 years after paying, tax papers 10, letters 2, payslips/contracts/policies kept).
+- [selftest] The amount to pay above the table follows the filters: it adds up the bills in the list.
 - [snap] `documents` matches 14; `empty-documents` matches 58.
 Status: done (no `empty-documents` snapshot: snapshots run on seed data; the empty state is a standard ContentUnavailableView)
 
