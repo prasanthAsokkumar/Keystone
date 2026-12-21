@@ -132,6 +132,14 @@ late report on purpose.
 Rule: don't tell a system report from a user request by how late it comes; route the user's request through your own
 command, and fix what is on screen by asking AppKit directly.
 
+## A click in another app could close Keystone's form (S-065)
+
+Symptom: run from the 2.5.0 DMG while the Mac was in use, the S-065 self-test checks failed again now and then ("no form").
+Cause (found by reading, not reproduced on purpose): the panel's "collapsed" counts as a request while the mouse button is down,
+and `NSEvent.pressedMouseButtons` is the state for the whole Mac, so a click in another app at that moment closed the new form.
+Fix: it counts only while Keystone is the active app.
+Rule: `NSEvent.pressedMouseButtons` and `NSEvent.modifierFlags` say nothing about which app the user is in; ask `NSApp.isActive` too.
+
 ## A self-test run hung for half an hour
 
 Symptom: one self-test run never finished; the app sat mostly idle but redrew all the time, and the loop of runs

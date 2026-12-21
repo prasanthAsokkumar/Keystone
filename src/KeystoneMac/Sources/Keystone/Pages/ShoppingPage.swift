@@ -60,8 +60,12 @@ struct ShoppingPage: View {
         }
         .task(id: model.wantsShoppingFocus) {
             guard model.wantsShoppingFocus else { return }
+            // While the page is still appearing, the field may not take the cursor yet.
+            for _ in 0..<10 where !fieldFocused {
+                fieldFocused = true
+                try? await Task.sleep(for: .milliseconds(150))
+            }
             model.wantsShoppingFocus = false
-            fieldFocused = true
         }
     }
 

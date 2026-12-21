@@ -52,8 +52,9 @@ extension SelfTest {
         model.sidebar = .overview
         try? await Task.sleep(for: .seconds(0.6))
         model.newShoppingItem()
-        try? await Task.sleep(for: .seconds(0.8))
-        check("S-087 New Shopping Item from another page puts the cursor in the field", NSApp.windows.contains { $0.firstResponder is NSTextView })
+        let typing = { NSApp.windows.contains { $0.firstResponder is NSTextView } }
+        for _ in 0..<20 where !typing() { try? await Task.sleep(for: .milliseconds(100)) }
+        check("S-087 New Shopping Item from another page puts the cursor in the field", typing())
         check("S-065 a document opened from any page keeps its form open (closed from: \(closed.joined(separator: ", ")))", closed.isEmpty)
         // As after filing a policy: the form closes and the page changes at the same moment, then a paper is opened.
         var after: [String] = []

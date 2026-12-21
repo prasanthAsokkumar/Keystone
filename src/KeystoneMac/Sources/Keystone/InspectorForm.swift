@@ -178,7 +178,8 @@ extension AppModel {
     /// The side panel reports it was shown or collapsed. Every form Keystone closes (Save, Cancel, Escape, Hide
     /// Inspector, a page change) makes the panel report "collapsed" once its closing animation ends, which on a busy
     /// Mac can be well after the next form opened. That report is not a request: the form stays and its panel opens
-    /// again. The one collapse that is a request is dragging the panel shut, which happens with the mouse button down.
+    /// again. The one collapse that is a request is dragging the panel shut, which happens with the mouse button down
+    /// in Keystone: the button's state is the whole Mac's, so a click in another app doesn't count.
     func panelReported(shown: Bool) {
         if shown {
             if !isFormOpen { newEntry() }
@@ -187,7 +188,7 @@ extension AppModel {
         guard isFormOpen else { return }
         // At most twice per form: if macOS keeps shutting the panel (a window too narrow for it), the two would
         // take turns forever, so then the collapse stands and the form closes as asked.
-        if NSEvent.pressedMouseButtons & 1 == 0, panelReopens < 2 {
+        if !(NSApp.isActive && NSEvent.pressedMouseButtons & 1 == 1), panelReopens < 2 {
             panelReopens += 1
             InspectorPanel.show()
         } else {
