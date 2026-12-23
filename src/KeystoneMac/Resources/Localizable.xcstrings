@@ -19399,42 +19399,12 @@
         }
       }
     },
-    "Alimony and Support": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Alimente und Unterstützung"
-          }
-        }
-      }
-    },
-    "Alimony paid, or support for someone in need. Your canton decides what counts.": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Bezahlte Alimente oder Unterstützung für jemanden in Not. Dein Kanton entscheidet, was zählt."
-          }
-        }
-      }
-    },
     "Also Think Of": {
       "localizations": {
         "de": {
           "stringUnit": {
             "state": "translated",
             "value": "Denk auch an"
-          }
-        }
-      }
-    },
-    "Courses for your job that you paid yourself, not a first education. Up to CHF 13,000 a year per person.": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Selbst bezahlte Kurse für den Beruf, keine Erstausbildung. Bis CHF 13’000 pro Jahr und Person."
           }
         }
       }
@@ -21439,16 +21409,16 @@
     },
     "%lld to buy · about %@ where a price is set": {
       "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "new",
-            "value": "%1$lld to buy · about %2$@ where a price is set"
-          }
-        },
         "de": {
           "stringUnit": {
             "state": "translated",
             "value": "%1$lld zu kaufen · etwa %2$@, wo ein Preis steht"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "new",
+            "value": "%1$lld to buy · about %2$@ where a price is set"
           }
         }
       }
@@ -21779,6 +21749,146 @@
           "stringUnit": {
             "state": "translated",
             "value": "Wohin der Artikel kommt. Bei «Gruppe nach Name» wählt Keystone."
+          }
+        }
+      }
+    },
+    "AHV and Pension Fund, Paid Yourself": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "AHV und Pensionskasse, selbst bezahlt"
+          }
+        }
+      }
+    },
+    "AHV, IV and EO without a job, or pension fund contributions missing on the salary certificate. Not buy-ins: book those as expenses.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "AHV, IV und EO ohne Erwerbstätigkeit oder Pensionskassenbeiträge, die nicht auf dem Lohnausweis stehen. Keine Einkäufe: Die buchst du als Ausgabe."
+          }
+        }
+      }
+    },
+    "Alimony": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Unterhaltsbeiträge"
+          }
+        }
+      }
+    },
+    "Courses for your job that you paid yourself, not a first education. Up to CHF 13,000 a year per person for the federation.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Selbst bezahlte Kurse für den Beruf, keine Erstausbildung. Beim Bund bis CHF 13’000 pro Jahr und Person."
+          }
+        }
+      }
+    },
+    "Disability and Care": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Behinderung und Pflege"
+          }
+        }
+      }
+    },
+    "For one person who can’t earn a living, not your partner or children. The federation asks for at least CHF 6,800 a year.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Für eine Person, die nicht selbst für sich aufkommen kann, nicht für Partner oder Kinder. Der Bund verlangt mindestens CHF 6’800 pro Jahr."
+          }
+        }
+      }
+    },
+    "Membership fees and donations to a party. Up to CHF 10,600 for the federation; cantons have their own limit.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mitgliederbeiträge und Spenden an eine Partei. Beim Bund bis CHF 10’600; die Kantone haben eigene Grenzen."
+          }
+        }
+      }
+    },
+    "Only for property sold before this year, or that you own with others.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nur für eine Liegenschaft, die vor diesem Jahr verkauft wurde oder dir nicht allein gehört."
+          }
+        }
+      }
+    },
+    "Paid to a former or separated partner, also for children under 18.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "An die geschiedene oder getrennt lebende Person bezahlt, auch für Kinder unter 18."
+          }
+        }
+      }
+    },
+    "Pillar 3a, buy-ins, childcare, medical costs and donations are counted from your bookings.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Säule 3a, Einkäufe, Kinderbetreuung, Krankheitskosten und Spenden zählen aus deinen Buchungen."
+          }
+        }
+      }
+    },
+    "Political Parties": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Politische Parteien"
+          }
+        }
+      }
+    },
+    "Property Costs above Its Income": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kostenüberschuss einer Liegenschaft"
+          }
+        }
+      }
+    },
+    "Support for Someone in Need": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Unterstützung bedürftiger Personen"
+          }
+        }
+      }
+    },
+    "What you paid yourself. Counts in full, without the 5% for medical costs. Keystone takes it off your Medical costs, so nothing counts twice.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Was du selbst bezahlt hast. Zählt ganz, ohne die 5% der Krankheitskosten. Keystone zieht es dort ab, damit nichts doppelt zählt."
           }
         }
       }

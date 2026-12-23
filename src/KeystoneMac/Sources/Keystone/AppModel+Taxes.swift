@@ -41,6 +41,10 @@ struct TaxFacts {
     var childcare: Decimal = 0
     var commuting: Decimal = 0
     var meals: Decimal = 0
+    /// Paid for these three; their limits differ between canton and federation (S-088).
+    var training: Decimal = 0
+    var parties: Decimal = 0
+    var inNeed: Decimal = 0
     var premiums: Decimal = 0
     var rent: Decimal = 0
     var wealth: Decimal = 0
@@ -79,7 +83,8 @@ struct TaxYearReport {
 }
 
 extension AppModel {
-    func taxYearReport(_ year: Int, today: Day = .today) -> TaxYearReport {
+    /// `leavingOut` is a deduction entered by hand to do without, to see what it saves.
+    func taxYearReport(_ year: Int, today: Day = .today, leavingOut: TaxExtra? = nil) -> TaxYearReport {
         let start = Day(year, 1, 1), end = Day(year, 12, 31)
         let entries = fetch(Entry.self).filter { $0.kind != .transfer }
         func name(_ member: Member?) -> String { member?.name ?? String(localized: "Household") }
@@ -148,28 +153,33 @@ extension AppModel {
                                       amount: amount, note: String(localized: "Deductible as debt interest.")))
         }
         // Entered by hand, as no booking says them (S-078).
-        let extras = taxExtras(year)
+        let extras = taxExtras(year).filter { $0.key != leavingOut }
+        let canton = taxCommune?.canton
+        var limited = Decimal(0)
         for kind in TaxExtra.allCases {
             guard let amount = extras[kind] else { continue }
-            let counted = kind.counted(amount, earners: salary.count)
+            let counted = kind.counted(amount, earners: salary.count, canton: canton)
             beforeMedical += counted
+            if kind.hasLimitsByCanton { limited += counted }
             deductions.append(TaxLine(label: String(localized: kind.title), detail: String(localized: "Entered under Ways to Pay Less Tax"), amount: counted,
                                       note: counted < amount ? String(localized: "\(Money.text(amount)) was entered; only part of it can be deducted.") : ""))
         }
         let medical = expenses("Medical costs")
+        var medicalCounted = Decimal(0)
         if !medical.isEmpty {
-            // What the health insurer paid back wasn't a cost (S-080).
-            let costs = max(0, medical.reduce(Decimal(0)) { $0 + $1.amount } - claimsPaidBack(in: year))
+            // What the health insurer paid back wasn't a cost (S-080), and costs of a disability already count in full (S-088).
+            let costs = max(0, medical.reduce(Decimal(0)) { $0 + $1.amount } - claimsPaidBack(in: year) - (extras[.disability] ?? 0))
             let net = incomeTotal - beforeMedical
+            medicalCounted = TaxRules.medicalDeductible(costs: costs, netIncome: net)
             deductions.append(TaxLine(label: String(localized: "Medical costs"),
                                       detail: String(localized: "\(Money.text(costs)) paid, of which the part above \(Money.text(TaxRules.medicalThreshold(netIncome: net))) counts"),
-                                      amount: TaxRules.medicalDeductible(costs: costs, netIncome: net),
+                                      amount: medicalCounted,
                                       note: String(localized: "Only the part above 5% of net income can be deducted.")))
         }
         let donations = expenses("Donations")
         if !donations.isEmpty {
             deductions.append(TaxLine(label: String(localized: "Donations"), detail: split(donations),
-                                      amount: donations.reduce(0) { $0 + $1.amount },
+                                      amount: TaxRules.donationsDeductible(paid: donations.reduce(0) { $0 + $1.amount }, netIncome: incomeTotal - beforeMedical - medicalCounted),
                                       note: String(localized: "Deductible from CHF 100, up to 20% of net income.")))
         }
         let premiums = expenses("Health insurance")
@@ -212,11 +222,12 @@ extension AppModel {
         )
         func sum(_ category: String) -> Decimal { expenses(category).reduce(0) { $0 + $1.amount } }
         let childcare = sum("Childcare")
-        let commuting = extras[.commuting] ?? 0, meals = TaxExtra.meals.counted(extras[.meals] ?? 0, earners: salary.count)
-        let countedCommuting = TaxExtra.commuting.counted(commuting, earners: salary.count)
+        let commuting = extras[.commuting] ?? 0, meals = TaxExtra.meals.counted(extras[.meals] ?? 0, earners: salary.count, canton: canton)
+        let countedCommuting = TaxExtra.commuting.counted(commuting, earners: salary.count, canton: canton)
         let facts = TaxFacts(salaries: salary, otherIncome: other.reduce(0) { $0 + $1.amount },
-                             deductions: deductions.filter(\.inEstimate).reduce(0) { $0 + $1.amount } - childcare - countedCommuting - meals,
-                             childcare: childcare, commuting: commuting, meals: meals, premiums: sum("Health insurance"), rent: sum("Rent"), wealth: assets.reduce(0) { $0 + $1.amount })
+                             deductions: deductions.filter(\.inEstimate).reduce(0) { $0 + $1.amount } - childcare - countedCommuting - meals - limited,
+                             childcare: childcare, commuting: commuting, meals: meals, training: extras[.training] ?? 0,
+                             parties: extras[.parties] ?? 0, inNeed: extras[.inNeed] ?? 0, premiums: sum("Health insurance"), rent: sum("Rent"), wealth: assets.reduce(0) { $0 + $1.amount })
         return TaxYearReport(year: year, isOver: today > end, income: sections.0, deductions: sections.1, assets: sections.2,
                              papers: taxPapers(year: year, salaried: salary.map(\.member), buyIns: deductions.contains { $0.label == String(localized: "Pension fund buy-ins") },
                                                premiums: !premiums.isEmpty, accounts: ledger.accounts), facts: facts)

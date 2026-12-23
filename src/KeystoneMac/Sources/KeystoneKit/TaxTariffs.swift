@@ -34,6 +34,10 @@ public struct TaxCase: Sendable {
     /// The way to work and meals there, both up to a cap per earner.
     public var commuting = 0.0
     public var meals = 0.0
+    /// Paid for job training, to political parties and for one person in need: canton and federation have their own limits (S-088).
+    public var training = 0.0
+    public var parties = 0.0
+    public var support = 0.0
     /// Health insurance premiums, deductible up to a cap.
     public var premiums: Double
     /// Rent for the year; only Zug deducts part of it.
@@ -131,13 +135,13 @@ public struct TaxTariffs: Sendable {
         var tax = TaxBreakdown()
 
         // Federal income tax
-        tax.taxableFederal = federal.deductions.taxable(input)
+        tax.taxableFederal = federal.deductions.taxable(input, .federal)
         let federalTax = federal.income.tax(hundreds(tax.taxableFederal), input)
         tax.federal = max(0, federalTax - children * (federal.childCredit ?? 0))
         if tax.federal < 25 { tax.federal = 0 }
 
         // Cantonal and communal income tax: a simple tax times the year's multipliers
-        tax.taxableCanton = canton.deductions.taxable(input)
+        tax.taxableCanton = canton.deductions.taxable(input, .canton(commune.canton))
         let quotient = isFamily ? children * (canton.quotientChild ?? 0) : 0
         var simple = canton.income.tax(tax.taxableCanton / (canton.incomeIndex ?? 1), input, extraSplit: quotient) * (canton.incomeIndex ?? 1)
         var simpleCommune = canton.communeIncome.map { $0.tax(tax.taxableCanton / (canton.communeIndex ?? 1), input) * (canton.communeIndex ?? 1) } ?? simple
@@ -237,7 +241,7 @@ private struct Deductions: Decodable {
     /// [from age, to age, amount]
     let children: [[Double]]?
 
-    func taxable(_ input: TaxCase) -> Double {
+    func taxable(_ input: TaxCase, _ limits: DeductionLimits) -> Double {
         let salaries = input.salaries.filter { $0 > 0 }
         let income = salaries.reduce(0, +) + input.otherIncome
         func job(_ salary: Double) -> Double { min(salary, self.job?.amount(of: salary) ?? 0) }
@@ -247,6 +251,7 @@ private struct Deductions: Decodable {
         let way = min(input.commuting, commuting.map { $0 * earners } ?? .infinity) + min(input.meals, (meals ?? 0) * earners)
         let work = earners == 0 ? 0 : jobCoversAll == true ? max(flat, way) : flat + way
         var rest = income - input.deductions - work
+        rest -= limits.trainingCounted(input.training, earners: salaries.count) + limits.partiesCounted(input.parties) + limits.supportCounted(input.support)
         let kids = Double(input.childAges.count)
         rest -= min(input.premiums, ((input.isCouple ? insuranceCouple : insuranceSingle) ?? 0) + kids * (insuranceChild ?? 0))
         if input.isCouple, salaries.count > 1, let second {

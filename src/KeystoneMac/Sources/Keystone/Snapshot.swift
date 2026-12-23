@@ -45,6 +45,7 @@ enum Snapshot {
                 let kept = model.settings.taxExtras
                 model.setTaxExtra(1_440, .commuting, for: model.taxYear)
                 model.setTaxExtra(3_200, .meals, for: model.taxYear)
+                model.setTaxExtra(300, .parties, for: model.taxYear)
                 await captureCard(TaxSavingsCard(year: model.taxYear), "taxSavings", mode, model, to: dir)
                 model.settings.taxExtras = kept
             }

@@ -25,6 +25,8 @@ pitfalls, are in the history: `git show c1ed251:CLAUDE.md`. Release v1.2.0 on Gi
   without a pension fund: **update yearly** when new figures are published; the latest known year is reused until then.
 - Tax tariffs of the federation, cantons and communes (S-077): **update yearly** with `src/KeystoneMac/tools/tax-rates.py <year>`,
   then fetch new reference results for `TaxTariffTests` and check the `quirks` in the script. The latest year is reused until then.
+- Limits for party contributions, job training and support for someone in need, federation and cantons (S-088,
+  `DeductionLimits.swift`): **check yearly** with the ESTV's Steuermäppchen named there.
 - Least child and training allowances (S-081, `Entitlements.swift`): **check yearly**, with the links in `AppModel+Entitlements.swift`.
 - Deductibles, their largest discount (70%) and cost sharing (S-085, `DeductibleCheck.swift`, `HealthCosts`): **check yearly** in
   October. The Federal Council wants to raise the lowest deductible to CHF 400; not in force for 2027.

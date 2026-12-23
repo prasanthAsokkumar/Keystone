@@ -950,6 +950,18 @@ Acceptance:
 - [snap] `shopping` and `shopping-form`, light and dark, English and German; both phones.
 Status: done
 
+### S-088 All general deductions of the tax return
+As the user, I find every general deduction ("Allgemeine Abzüge") of the Swiss tax return on Taxes, so none is forgotten.
+Depends: S-077, S-078
+UX: more fields in Ways to Pay Less Tax, in the order of the tax return: AHV and pension fund paid yourself, political parties,
+property costs above its income, alimony, support for someone in need, disability and care. Pillar 3a, buy-ins, childcare,
+medical costs and donations keep coming from the bookings; the card says so.
+Acceptance:
+- [unit] Party contributions, training and support for someone in need count by the federation's and by the canton's limit; donations from CHF 100 to 20%.
+- [selftest] Each one lowers the tax; care isn't counted again as medical costs; an amount entered under Alimony and Support counts as alimony.
+- [snap] `taxSavings`, light and dark, English and German.
+Status: done (one person in need; training is one amount for the household; Nidwalden's limit for parties and Geneva's for support are simplified)
+
 ## Dropped
 
 - 25-settings-reminders-calendar.png: the member list in Settings repeats the Household page; members are added only there (S-034).

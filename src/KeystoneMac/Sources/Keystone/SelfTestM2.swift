@@ -565,6 +565,22 @@ extension SelfTest {
         check("S-078 clearing a field brings the old tax back", model.settings.taxExtras.isEmpty && model.taxBreakdown(taxYear)?.total == plain)
         check("S-078 nothing to pay in is suggested for a year that is over",
               model.taxSavings(taxYear - 1).steps.allSatisfy { if case .payPillar3a = $0.action { false } else { true } })
+
+        // S-088 The general deductions of the tax return
+        func taxWith(_ amount: Decimal, _ kind: TaxExtra) -> Double {
+            model.settings.taxExtras = []
+            model.setTaxExtra(amount, kind, for: taxYear)
+            return model.taxBreakdown(taxYear)?.total ?? 0
+        }
+        check("S-088 each general deduction lowers the tax",
+              [TaxExtra.training, .contributions, .parties, .property, .support, .inNeed, .disability].allSatisfy { taxWith(7_000, $0) < plain })
+        check("S-088 parties count up to the limit", taxWith(10_600, .parties) == taxWith(50_000, .parties))
+        check("S-088 too little support for someone in need doesn't count", taxWith(1_000, .inNeed) == plain)
+        _ = taxWith(7_000, .disability)
+        let careSaving = model.taxSavings(taxYear).entered[.disability] ?? 0
+        check("S-088 the saving shown for care is the difference it makes", abs(careSaving - (plain - (model.taxBreakdown(taxYear)?.total ?? 0))) < 0.5)
+        model.settings.taxExtras = ["\(taxYear) support 5000"]
+        check("S-088 an amount entered before still counts, as alimony", model.taxExtras(taxYear)[.support] == 5_000)
         model.settings.taxExtras = savedExtras
         model.settings.taxCommune = savedCommune
         model.settings.letterAddress = savedAddress

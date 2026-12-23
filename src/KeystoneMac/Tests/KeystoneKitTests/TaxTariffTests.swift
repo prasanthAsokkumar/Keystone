@@ -92,6 +92,42 @@ struct TaxTariffTests {
         #expect(TaxTariffs.shared.breakdown(retired)! == plain)
     }
 
+    @Test func generalDeductionsUpToTheirLimits() throws {
+        func taxable(_ commune: Int, _ change: (inout TaxCase) -> Void = { _ in }) throws -> TaxBreakdown {
+            var input = TaxCase(commune: commune, salaries: [90_000])
+            change(&input)
+            return try #require(TaxTariffs.shared.breakdown(input))
+        }
+        let zurich = try taxable(261)
+        let parties = try taxable(261) { $0.parties = 30_000 }
+        #expect(zurich.taxableFederal - parties.taxableFederal == 10_600)
+        #expect(zurich.taxableCanton - parties.taxableCanton == 10_500)
+        let training = try taxable(261) { $0.training = 30_000 }
+        #expect(zurich.taxableFederal - training.taxableFederal == 13_000)
+        #expect(zurich.taxableCanton - training.taxableCanton == 12_400)
+        // Enough for the canton, too little for the federation
+        let support = try taxable(261) { $0.support = 3_000 }
+        #expect(zurich.taxableFederal == support.taxableFederal)
+        #expect(zurich.taxableCanton - support.taxableCanton == 2_800)
+    }
+
+    @Test func everyCantonHasDeductionLimits() {
+        let codes = Set(TaxTariffs.shared.communes.map(\.canton))
+        #expect(codes.count == 26)
+        // The federation's stand in only for a canton that is missing.
+        #expect(codes.allSatisfy { DeductionLimits.canton($0) != .federal })
+        #expect(DeductionLimits.canton("ZG").supportCounted(1_000) == 1_000)
+        #expect(DeductionLimits.canton("ZG").supportCounted(9_000) == 3_400)
+        #expect(DeductionLimits.canton("TI").supportCounted(5_000) == 0)
+        #expect(DeductionLimits.canton("SG").supportCounted(9_000) == 0)
+    }
+
+    @Test func donationsFromAHundredFrancsToAFifthOfIncome() {
+        #expect(TaxRules.donationsDeductible(paid: 99, netIncome: 50_000) == 0)
+        #expect(TaxRules.donationsDeductible(paid: 100, netIncome: 50_000) == 100)
+        #expect(TaxRules.donationsDeductible(paid: 12_000, netIncome: 50_000) == 10_000)
+    }
+
     @Test func communeFromAnAddress() {
         let tariffs = TaxTariffs.shared
         #expect(tariffs.year == 2026 && tariffs.communes.count > 2_000)

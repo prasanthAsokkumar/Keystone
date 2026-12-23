@@ -25,12 +25,16 @@ extension AppModel {
         guard facts.otherIncome > 0 || facts.salaries.contains(where: { $0.amount > 0 }) else { return nil }
         let adults = taxAdults(year), children = taxChildAges(year)
         let churches = adults.map { TaxChurch(rawValue: $0.taxChurch) ?? .none }
-        func input(couple: Bool, salaries: [Double], children: [Int], share: Double, churches: [TaxChurch]) -> TaxCase {
+        func input(couple: Bool, salaries: [Double], children: [Int], share: Double, supports: Bool = true, churches: [TaxChurch]) -> TaxCase {
             var input = TaxCase(commune: commune.id, isCouple: couple, childAges: children, salaries: salaries,
                     otherIncome: facts.otherIncome.double * share, deductions: facts.deductions.double * share, childcare: facts.childcare.double * share,
                     premiums: facts.premiums.double * share, rent: facts.rent.double * share, wealth: facts.wealth.double * share, churches: churches)
             input.commuting = facts.commuting.double * share
             input.meals = facts.meals.double * share
+            input.training = facts.training.double * share
+            input.parties = facts.parties.double * share
+            // A person in need counts on one return only.
+            input.support = supports ? facts.inNeed.double : 0
             return input
         }
         guard adults.count > 1, settings.taxSeparately else {
@@ -42,7 +46,7 @@ extension AppModel {
         let first = salaries.indices.max { salaries[$0] < salaries[$1] }
         return salaries.indices.compactMap { index in
             TaxTariffs.shared.breakdown(input(couple: false, salaries: [salaries[index]], children: index == first ? children : [],
-                                              share: 1 / Double(adults.count), churches: [churches[index]]))
+                                              share: 1 / Double(adults.count), supports: index == first, churches: [churches[index]]))
         }.reduce(TaxBreakdown(), +)
     }
 

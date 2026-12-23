@@ -20,6 +20,9 @@ struct TaxSavingsCard: View {
             }
             VStack(alignment: .leading, spacing: Space.sm) {
                 Text("Did you pay any of these in \(String(year))?").font(.body.weight(.medium))
+                Text("Pillar 3a, buy-ins, childcare, medical costs and donations are counted from your bookings.")
+                    .font(.callout).foregroundStyle(.secondary)
+                    .fixedSize(horizontal: false, vertical: true)
                 ForEach(TaxExtra.allCases) { kind in
                     TaxExtraField(year: year, kind: kind, saving: savings.entered[kind])
                 }

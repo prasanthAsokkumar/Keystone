@@ -2,9 +2,10 @@ import Foundation
 import SwiftData
 import KeystoneKit
 
-/// Deductions no booking shows, entered by hand on Taxes (S-078). The raw value is stored.
+/// Deductions no booking shows, entered by hand on Taxes (S-078, S-088), in the order of the tax return. The raw value is stored.
 enum TaxExtra: String, CaseIterable, Identifiable {
-    case commuting, meals, training, support, bankFees
+    /// `support` held alimony and support together before S-088; it is alimony now.
+    case commuting, meals, training, contributions, parties, property, support, inNeed, disability, bankFees
     var id: String { rawValue }
 
     var title: LocalizedStringResource {
@@ -12,7 +13,12 @@ enum TaxExtra: String, CaseIterable, Identifiable {
         case .commuting: "Way to Work"
         case .meals: "Meals at Work"
         case .training: "Job Training"
-        case .support: "Alimony and Support"
+        case .contributions: "AHV and Pension Fund, Paid Yourself"
+        case .parties: "Political Parties"
+        case .property: "Property Costs above Its Income"
+        case .support: "Alimony"
+        case .inNeed: "Support for Someone in Need"
+        case .disability: "Disability and Care"
         case .bankFees: "Custody Fees"
         }
     }
@@ -21,19 +27,33 @@ enum TaxExtra: String, CaseIterable, Identifiable {
         switch self {
         case .commuting: "Usually what public transport costs, for the whole year. The federation and most cantons have a cap."
         case .meals: "The extra cost when you can’t eat at home: up to CHF 3,200 a year per person, CHF 1,600 with a subsidised canteen."
-        case .training: "Courses for your job that you paid yourself, not a first education. Up to CHF 13,000 a year per person."
-        case .support: "Alimony paid, or support for someone in need. Your canton decides what counts."
+        case .training: "Courses for your job that you paid yourself, not a first education. Up to CHF 13,000 a year per person for the federation."
+        case .contributions: "AHV, IV and EO without a job, or pension fund contributions missing on the salary certificate. Not buy-ins: book those as expenses."
+        case .parties: "Membership fees and donations to a party. Up to CHF 10,600 for the federation; cantons have their own limit."
+        case .property: "Only for property sold before this year, or that you own with others."
+        case .support: "Paid to a former or separated partner, also for children under 18."
+        case .inNeed: "For one person who can’t earn a living, not your partner or children. The federation asks for at least CHF 6,800 a year."
+        case .disability: "What you paid yourself. Counts in full, without the 5% for medical costs. Keystone takes it off your Medical costs, so nothing counts twice."
         case .bankFees: "What the bank charges to hold and manage investments, not for trades."
         }
     }
 
-    /// The part that can be deducted; the canton's own cap on the way to work comes later, with the tariffs.
-    func counted(_ amount: Decimal, earners: Int) -> Decimal {
-        switch self {
+    /// The tariffs apply the federation's and the canton's limit to these.
+    var hasLimitsByCanton: Bool { [.training, .parties, .inNeed].contains(self) }
+
+    /// The part that can be deducted, by the federation's or the canton's limit, whichever is higher; the canton's own cap on the way
+    /// to work comes later, with the tariffs.
+    func counted(_ amount: Decimal, earners: Int, canton: String?) -> Decimal {
+        func higher(_ part: (DeductionLimits) -> Double) -> Decimal {
+            Decimal(max(part(.federal), canton.map { part(.canton($0)) } ?? 0))
+        }
+        return switch self {
         case .commuting: earners > 0 ? amount : 0
         case .meals: min(amount, 3_200 * Decimal(earners))
-        case .training: min(amount, 13_000 * Decimal(earners))
-        case .support, .bankFees: amount
+        case .training: higher { $0.trainingCounted(amount.double, earners: earners) }
+        case .parties: higher { $0.partiesCounted(amount.double) }
+        case .inNeed: higher { $0.supportCounted(amount.double) }
+        case .contributions, .property, .support, .disability, .bankFees: amount
         }
     }
 }
@@ -132,12 +152,16 @@ extension AppModel {
 
         // Entered by hand: what each one saves now
         for (kind, amount) in taxExtras(year) {
-            let counted = kind.counted(amount, earners: facts.salaries.count)
             var without = facts
             switch kind {
             case .commuting: without.commuting = 0
             case .meals: without.meals = 0
-            default: without.deductions -= counted
+            case .training: without.training = 0
+            case .parties: without.parties = 0
+            case .inNeed: without.inNeed = 0
+            // Without it, the costs are medical ones again.
+            case .disability: without = taxYearReport(year, today: today, leavingOut: kind).facts
+            case .contributions, .property, .support, .bankFees: without.deductions -= amount
             }
             if let now, let then = taxBreakdown(year, facts: without)?.total { result.entered[kind] = max(0, then - now) }
         }
@@ -146,8 +170,9 @@ extension AppModel {
         func remind(_ id: String, _ title: LocalizedStringResource, _ detail: String) {
             result.reminders.append(.init(id: id, title: String(localized: title), detail: detail))
         }
-        let medical = max(0, total("Medical costs") - claimsPaidBack(in: year))
-        let threshold = TaxRules.medicalThreshold(netIncome: facts.salaries.reduce(facts.otherIncome) { $0 + $1.amount } - facts.deductions - facts.childcare - facts.commuting - facts.meals)
+        let medical = max(0, total("Medical costs") - claimsPaidBack(in: year) - (taxExtras(year)[.disability] ?? 0))
+        let threshold = TaxRules.medicalThreshold(netIncome: facts.salaries.reduce(facts.otherIncome) { $0 + $1.amount } - facts.deductions - facts.childcare - facts.commuting - facts.meals
+            - facts.training - facts.parties - facts.inNeed)
         if medical < threshold {
             remind("medical", "Medical and dental costs",
                    String(localized: "\(Money.text(medical)) recorded; they count above \(Money.text(threshold)). Costs of a disability count from the first franc."))

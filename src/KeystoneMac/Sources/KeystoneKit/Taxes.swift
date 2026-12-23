@@ -13,6 +13,11 @@ public enum TaxRules {
         max(0, costs - medicalThreshold(netIncome: netIncome))
     }
 
+    /// Donations count from CHF 100 in the year, up to 20% of net income.
+    public static func donationsDeductible(paid: Decimal, netIncome: Decimal) -> Decimal {
+        paid < MoneyFinder.donationMinimum ? 0 : min(paid, max(0, netIncome) * 20 / 100)
+    }
+
     public static func medicalThreshold(netIncome: Decimal) -> Decimal { max(0, netIncome) * medicalShare }
 }
 
